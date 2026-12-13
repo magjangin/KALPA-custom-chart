@@ -1,0 +1,108 @@
+using System;
+
+namespace KalpaCustomChartMod.Features
+{
+    /// <summary>
+    /// Pure math helpers for Sudden / Hidden / FadeIn / FadeOut alpha, NoteSway X offset,
+    /// and NoteSpeedChaos multiplier (no Unity/IL2CPP dependency -> unit tested).
+    /// </summary>
+    public static class NoteCoverMath
+    {
+        private static float Clamp01(float v) => v > 0f ? (v < 1f ? v : 1f) : 0f;
+
+        /// <summary>
+        /// Computes note alpha (0..1) from head position along the lane (0 = judgment line, fullRange = spawn edge).
+        /// </summary>
+        public static float ComputeAlpha(
+            float head,
+            float fullRange,
+            float suddenPct,
+            float hiddenPct,
+            float softness,
+            bool fadeIn,
+            float fadeInStart,
+            float fadeInLength,
+            bool fadeOut,
+            float fadeOutStart,
+            float fadeOutLength)
+        {
+            if (!float.IsFinite(head) || !float.IsFinite(fullRange) || fullRange <= 1f)
+                return 1f;
+
+            float pct = Math.Clamp(head / fullRange * 100f, 0f, 100f);
+            float alpha = 1f;
+            float soft = float.IsFinite(softness) && softness > 0f ? softness / fullRange * 100f : 0f;
+
+            if (suddenPct > 0f && float.IsFinite(suddenPct))
+            {
+                float cutoff = 100f - suddenPct;
+                float s = soft > 0.01f
+                    ? Clamp01((cutoff - pct) / soft + 0.5f)
+                    : (pct <= cutoff ? 1f : 0f);
+                if (s < alpha) alpha = s;
+            }
+
+            if (hiddenPct > 0f && float.IsFinite(hiddenPct))
+            {
+                float h = soft > 0.01f
+                    ? Clamp01((pct - hiddenPct) / soft + 0.5f)
+                    : (pct >= hiddenPct ? 1f : 0f);
+                if (h < alpha) alpha = h;
+            }
+
+            if (fadeIn && float.IsFinite(fadeInStart) && float.IsFinite(fadeInLength) && fadeInLength > 0.001f)
+            {
+                float f = Clamp01((fadeInStart - pct) / fadeInLength);
+                if (f < alpha) alpha = f;
+            }
+
+            if (fadeOut && float.IsFinite(fadeOutStart) && float.IsFinite(fadeOutLength) && fadeOutLength > 0.001f)
+            {
+                float f = Clamp01((pct - (fadeOutStart - fadeOutLength)) / fadeOutLength);
+                if (f < alpha) alpha = f;
+            }
+
+            return alpha;
+        }
+
+        /// <summary>
+        /// Computes horizontal sway offset (px) for NoteSway challenge.
+        /// </summary>
+        public static float ComputeSwayOffset(
+            float timeSec,
+            float timeToHitSec,
+            int noteSeed,
+            float amplitude,
+            float speedHz,
+            bool damping,
+            float dampingTimeSec)
+        {
+            if (!float.IsFinite(timeSec) || !float.IsFinite(amplitude) || amplitude <= 0f)
+                return 0f;
+
+            float phase = (noteSeed & 0xFF) * 0.137f;
+            float raw = MathF.Sin(timeSec * speedHz * MathF.PI * 2f + phase) * amplitude;
+            if (!damping || !float.IsFinite(timeToHitSec) || dampingTimeSec <= 0.001f)
+                return raw;
+
+            float factor = Clamp01(timeToHitSec / dampingTimeSec);
+            return raw * factor;
+        }
+
+        /// <summary>
+        /// Deterministic chaos speed multiplier in [min, max] from a note or lane seed.
+        /// </summary>
+        public static float ComputeChaosMultiplier(int seed, float min, float max)
+        {
+            if (max <= min) return min;
+            uint h = (uint)seed;
+            h ^= h >> 16;
+            h *= 0x7FEB352Du;
+            h ^= h >> 15;
+            h *= 0x846CA68Bu;
+            h ^= h >> 16;
+            float t = (h & 0x00FFFFFFu) / (float)0x01000000u;
+            return min + (max - min) * t;
+        }
+    }
+}

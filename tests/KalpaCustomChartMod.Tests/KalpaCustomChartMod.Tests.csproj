@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\mod\Loaders\ChartModels.cs" Link="Loaders\ChartModels.cs" />
+    <Compile Include="..\..\mod\Loaders\TrackInfoParser.cs" Link="Loaders\TrackInfoParser.cs" />
+    <Compile Include="..\..\mod\Loaders\ChartParsers.cs" Link="Loaders\ChartParsers.cs" />
+    <Compile Include="..\..\mod\Loaders\HwaScanner.cs" Link="Loaders\HwaScanner.cs" />
+    <Compile Include="..\..\mod\Managers\ModConfigParser.cs" Link="Managers\ModConfigParser.cs" />
+    <Compile Include="..\..\mod\Managers\ModConfig.cs" Link="Managers\ModConfig.cs" />
+    <Compile Include="..\..\mod\Features\ShapeMask.cs" Link="Features\ShapeMask.cs" />
+    <Compile Include="..\..\mod\Features\KeyLabel.cs" Link="Features\KeyLabel.cs" />
+    <Compile Include="..\..\mod\Features\NoteCoverMath.cs" Link="Features\NoteCoverMath.cs" />
+  </ItemGroup>
+</Project>

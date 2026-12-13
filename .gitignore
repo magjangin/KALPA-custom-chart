@@ -1,0 +1,21 @@
+# Reverse engineering dumps, slices & logs (never commit)
+il2cpp_dump/
+cpp2il_out/
+src_dummy/
+slices/
+logs/
+.reatool/
+
+# Build & release artifacts
+dist/
+mod/bin/
+mod/obj/
+tests/**/bin/
+tests/**/obj/
+
+# IDE & temporary files
+.vs/
+*.user
+*.suo
+*.bak
+*.log

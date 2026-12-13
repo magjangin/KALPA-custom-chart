@@ -1,0 +1,35 @@
+# KALPA: Cosmic Symphony 후킹 파이프라인 & 아키텍처 (`v1.2.0`)
+
+- **대상 엔진 / 백엔드:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
+- **모드 로더:** MelonLoader 0.7.3 (`net6.0` 런타임 + `Il2CppInterop`)
+
+## 1. 곡 목록 · 자켓 · 프리뷰 주입
+
+| 모듈 | 후킹 타깃 | 역할 |
+| :--- | :--- | :--- |
+| `CustomSongListPatches` | `User.set_Packs` / `set_Tracks` / `set_Maps` | `CUSTOM` 팩(`PackItemKey="CUSTOM_PACK"`), 커스텀 트랙(`TrackID < 0`), 4K/5K 맵 주입 (`Track.SegmentMilliseconds` 빈 리스트 초기화 필수) |
+| `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | 커스텀 곡 잠금 해제 처리 |
+| `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | 목록 맨 뒤에 `CUSTOM` 탭(`CUSTOM_PACK`) 추가 및 필터링 정합성 유지 |
+| `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | 로컬 PNG/JPG 자켓을 `Sprite`로 캐싱해 공급 |
+| `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 곡 선택 프리뷰 음원을 FMOD Core System 스트림으로 재생하고 공식 프리뷰/로비 BGM 겹침 차단 |
+
+## 2. 인게임 채보 · FMOD BGM · Save Guard 파이프라인
+
+| 모듈 | 후킹 타깃 | 역할 |
+| :--- | :--- | :--- |
+| `CustomGameplayPatches` | `WebRequest.Send` (`ApiDownloadTrackMapBinary`) | 커스텀 맵 요청을 로컬 `PatternMap.ToBytes()` + 성공 `WebResponse`로 응답 |
+| `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | 커스텀 곡 컨텍스트 초기화, FMOD `CREATESAMPLE` BGM 선행 로드, 일시정지/재개/정리 |
+| `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 커스텀 오디오 키(`CUSTOM_...`)의 FMOD Bank 로드 스킵 및 빈 `EventInstance` 반환 |
+| `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 가상화 3종:** `SceneGamePlay.Load`의 `pos > 0` 대기 루프 통과, `audioLengthInt` 공급, `OnEnterFrame`의 재생 중(`PLAYING`)/종료(`STOPPED`) 상태 동기화 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay`/`CinemaMode` 적용, 타임라인 동기화 |
+| `CustomGameplayPatches` | `IngameLogic.Hit` | `AllPerfect` 최고 배율 등급 오버라이드 및 실시간 `JudgmentBar` FAST/SLOW 오차 등록 |
+| `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — 커스텀 곡 또는 보조 모드 사용 시 기록 저장·서버 업로드 차단 |
+
+## 3. 시네마(BGA) · 오버레이 · 노트 효과 & 성능 최적화
+
+| 모듈 | 구조 / 후킹 타깃 | 핵심 설계 |
+| :--- | :--- | :--- |
+| `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | 커스텀 영상이 있을 때 공용 `PlayVisualPartsType.BACKGROUND` 로딩을 스킵하고, `RectViewportBack`에 풀스크린 `VideoPlayer` + `RenderTexture` + `RawImage`를 부착 (영상 오디오 음소거, 250ms 드리프트 보정) |
+| `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` 풀링 캔버스 | IMGUI 스트립 무관하게 동작; 비플레이 중 `_anyVisible` 플래그로 `HideAll()` IL2CPP 호출 0회 유지 |
+| `NoteEffects` | `ControlIngameNote.UpdateNote` / `Hide` (**동적 패치**) | `ModConfig.AnyNoteVisualEffect`가 `true`일 때만 동적으로 Harmony 패치 적용(OFF 시 트램폴린 오버헤드 0%), `CanvasGroup` 캐싱으로 `GetComponent` 반복 호출 제거 |
+| `CustomAudioManager` | FMOD Core System (`MODE.CREATESAMPLE` + `Time.frameCount` 프레임 캐시) | RAM 선디코딩으로 플레이 중 디스크 I/O·스트림 락 경합 제거, 프레임당 FMOD P/Invoke 최대 1회 |

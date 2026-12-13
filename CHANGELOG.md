@@ -1,0 +1,39 @@
+# Changelog
+
+## [1.2.0] - 2026-12-14
+### Added
+- **기존 커스텀 차트 레포(Sixtar Gate / PIU RISE / DEFLATE) 통합 표준 설정 규격 (`ConfigVersion=3`):**
+  - `ModConfigParser`에 색상 파서(`#RRGGBB`, `#RRGGBBAA`, `R,G,B,A`, 한글/영문 색 이름) 및 부팅 시 도전 토글(`Sudden`/`Hidden`/`FadeIn`/`FadeOut`) 자동 초기화(`ResetChallengeLines`) 추가.
+- **실시간 판정바 (`Overlay.cs`, `JudgmentBar.cs`, `ShapeMask.cs`, `PlayState.cs`):**
+  - IMGUI 스트립에 영향받지 않는 풀링 uGUI ScreenSpaceOverlay 캔버스.
+  - 세로/가로(`JudgmentBarVertical`), 모양 0=사각/1=알약/2=다이아몬드(`JudgmentBarShape`, `JudgmentBarRangeShape`), 위치 `Left`/`Right`/`Center`(`JudgmentBarSide`), FAST/SLOW 실시간 오차(ms) 표시.
+- **실시간 키뷰어 (`KeyViewer.cs`, `KeyLabel.cs`):**
+  - 4K/5K 자동 대응, InputSystem 키 바인딩 자동 읽기, 일반/누름/5K 가운데 키 색상 커스터마이징.
+- **노트 시각 효과 (`NoteEffects.cs`, `NoteCoverMath.cs`):**
+  - `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn`(`Start`/`Length`), `FadeOut`(`Start`/`Length`), `NoteSway`(`Amplitude`/`Speed`/`Damping`/`DampingTime`), `NoteSpeedChaos`(`Min`/`Max`/`PerLane`).
+- 단위 테스트 2종 추가(총 10/10 통과).
+
+## [1.1.0] - 2026-12-14
+### Added
+- **설정 파일 상세화 및 불리언 확장 (`ModConfigParser`, `ModConfig` v2):**
+  - 한국어 상세 설명 주석·섹션 구분이 포함된 `SaveCustomKey\config.txt` 템플릿 및 `ConfigVersion=2` 자동 마이그레이션(기존 값 보존 + `.bak` 백업).
+  - 불리언 파서 확장: 참(`1/true/t/on/yes/y/enable/enabled/켜짐/켜기/사용/활성화/참/트루`), 거짓(`0/false/f/off/no/n/disable/disabled/꺼짐/끄기/미사용/비활성화/거짓/폴스`) 및 인라인 주석(`#`, `//`) 지원.
+- **시네마 / BGA 배경 영상 및 시네마 감상 모드 (`HwaScanner`, `CustomCinema`, `CustomGameplayPatches`):**
+  - `hwa\<곡 폴더>\` 내 `.mp4`/`.webm`/`.mov`/`.m4v` 영상 자동 스캔(`cinema`/`bga`/`video`/`mv`/`pv`/`bg`/`movie` 이름 우선).
+  - 인게임 `RectViewportBack`에 풀스크린 `VideoPlayer` + `RenderTexture` + `RawImage` 재생기 부착(오디오 싱크 드리프트 보정, 일시정지/재개/정리, `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`).
+  - 시네마 감상 모드(`CinemaMode`, `CinemaGearOpacity`): 자동 오토플레이 + HP바/상단 텍스트 UI 숨김 + 기어 불투명도 조절 + Save Guard 강제 활성화.
+- **AllPerfect 판정 훅 연결 (`IngameLogic.Hit`):** `AllPerfect` 활성화 시 `gradeConfigs` 중 최고 배율(`ScoreMultiply`) 등급으로 판정 오버라이드.
+- 단위 테스트 4종 추가(총 8/8 통과).
+
+## [1.0.1] - 2026-12-14
+### Fixed
+- CUSTOM 탭을 골라도 원곡 전체(ALL)가 나오던 문제: 탭 키를 팩 `PackItemKey`(`CUSTOM_PACK`)와 맞춰 게임의 `ALL` 강제 복귀를 막음. 탭은 목록 맨 뒤(FAVORITES 앞)로 이동.
+
+## [1.0.0] - 2026-12-14
+### Added
+- `{GameDir}\hwa\` 커스텀 곡 스캐너(`HwaScanner`), 다국어 `info.txt` 파서(`TrackInfoParser`), 샘플 5K 데모 곡 자동 생성.
+- `{GameDir}\SaveCustomKey\config.txt` 설정 핫리로드(`ModConfig`: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`, `DebugLog`).
+- 네이티브 곡 목록 주입(`User.Packs`, `User.Tracks`, `User.Maps`, `GetTrackUnlock`, `PlayListHelper`), 커스텀 자켓(`TrackCoverManager`, `LoadAssetTrackCover`), 커스텀 프리뷰(`SoundManager.PlayPreviewSound`).
+- JSON + BMS/BME/BML 틱 기반 파서(`ChartParsers`) 및 실측 규격 `PatternMapBuilder`(`SET_BPM` milli-BPM, 롱노트 `durationMs`).
+- `WebRequest.Send`(`ApiDownloadTrackMapBinary`) 로컬 바이너리 공급, FMOD Core System 커스텀 BGM(`ACCURATETIME`) 및 타임라인 동기화, Save Guard(`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`).
+- 게임 DLL 없이 실행되는 순수 단위 테스트 프로젝트(`tests/KalpaCustomChartMod.Tests`, 4/4 통과).

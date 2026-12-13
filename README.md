@@ -1,0 +1,71 @@
+# KALPA: Cosmic Symphony Custom Chart Mod
+
+Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀 차트 로더 & 플레이 보조 모드입니다.  
+기존 리듬게임 커스텀 차트 모드(`Sixtar Gate: STARTRAIL`, `PIU RISE`, `DEFLATE`)와 동일한 `{GameDir}\hwa\` 곡 폴더 구조 및 `{GameDir}\SaveCustomKey\config.txt` 통합 설정 규격을 사용합니다.
+
+## 주요 기능
+
+- **네이티브 곡 선택 목록 (`CUSTOM` 탭):** `{GameDir}\hwa\`의 커스텀 곡을 게임 내 `ScenePlayList`의 `CUSTOM` 탭(4K / 5K 지원)에 직접 주입
+- **자켓 & 프리뷰 음원:** 곡 폴더의 `cover.png`/`jacket.png`/`Thumbnail.png`/`*.png`/`*.jpg` 자동 로드, `preview.*`(없으면 본곡) FMOD 프리뷰 재생
+- **BMS / BME / BML + JSON 듀얼 파서:** 틱 기반 공식(`time = tick * 240 / bpm`)으로 `#BPM`/`#BPMxx`/`#002`/`#003`/`#008` 변속, 3자리 `hwa2.bms`, 4K/5K 탭·롱노트 지원
+- **FMOD Core System 커스텀 BGM & 정밀 싱크:** `.ogg`/`.mp3`/`.wav`/`.flac` RAM 선(先) 디코딩(`CREATESAMPLE`) + 프레임 캐시로 플레이 중 디스크 I/O·스트림 락 병목 제거
+- **실시간 판정바 (`JudgmentBar`):** 풀링 기반 uGUI 오버레이로 세로/가로, 모양(사각·알약·다이아몬드), 위치(`Left`/`Right`/`Center`), FAST/SLOW 오차(ms) 실시간 표시
+- **실시간 4K / 5K 키뷰어 (`KeyViewer`):** 4K/5K 자동 대응, InputSystem 키 바인딩 자동 표시, 일반/누름/5K 가운데 키 색상 커스터마이징
+- **노트 챌린지 효과 (`NoteEffects`):** `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 지원 (효과 OFF 시 동적 언패치로 오버헤드 0%)
+- **시네마 / BGA 배경 영상 & 시네마 감상 모드 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정, `CinemaMode` 지원
+- **플레이 보조 & Save Guard:** `AutoPlay`, `AllPerfect` 지원 및 커스텀 곡 / 보조 모드 사용 시 공식 기록 저장·서버 업로드(`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`) 자동 차단
+
+## 설치 방법
+
+1. 게임 폴더에 **MelonLoader 0.7.3** (`net6` 런타임)을 설치하고 게임을 1회 실행해 `MelonLoader\Il2CppAssemblies\`를 생성합니다.
+2. 빌드된 `KalpaCustomChartMod.dll`을 `{GameDir}\Mods\`에 넣습니다.
+3. 게임을 실행하면 `{GameDir}\hwa\`와 `{GameDir}\SaveCustomKey\config.txt`가 자동 생성됩니다.
+
+## 커스텀 곡 폴더 구조 (`{GameDir}\hwa\<곡폴더>\`)
+
+```text
+hwa/
+  MyCustomSong/
+    info.txt          # 곡 제목 / 아티스트 / 난이도 (한·영·일·중 키 지원, 생략 시 BMS/폴더명 폴백)
+    chart.bms         # .bms / .bme / .bml / .kalpa.json / .json (최대 4개 난이도 슬롯)
+    music.ogg         # .ogg / .mp3 / .wav / .flac
+    preview.ogg       # (선택) 곡 선택 프리뷰 전용 음원
+    cover.png         # (선택) 자켓 이미지 (cover / jacket / thumbnail 우선)
+    cinema.mp4        # (선택) 배경 영상 (.mp4 / .webm / .mov / .m4v)
+```
+
+## 설정 파일 (`{GameDir}\SaveCustomKey\config.txt`)
+
+게임을 재시작하지 않아도 저장 후 다음 곡 진입 시 자동 핫리로드됩니다.  
+켜기/끄기(불리언) 값은 `1/0`, `true/false`, `on/off`, `yes/no`, `enable/disable`, `켜짐/꺼짐`, `사용/미사용`, `참/거짓` 등을 모두 지원하며, 값 뒤에 `#` 또는 `//` 인라인 주석도 쓸 수 있습니다.
+
+| 섹션 | 주요 키 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `[플레이]` | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 오토플레이, 올퍼펙트, 기록 저장 차단, 오디오 오프셋(ms) |
+| `[판정바]` | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 실시간 판정바 표시·방향·모양(0~2)·위치 |
+| `[키뷰어]` | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 실시간 키뷰어 및 색상 |
+| `[노트 효과]` | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 노트 흔들림·속도 카오스·서든·히든·페이드 (`Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 게임 재실행 시 자동 0 초기화) |
+| `[시네마 / BGA]` | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | 커스텀 배경 영상 재생 및 시네마 감상 모드 |
+| `[진단]` | `DebugLog` | `0` | MelonLoader 상세 디버그 로그 출력 |
+
+## 빌드 및 단위 테스트
+
+```powershell
+# 모드 빌드 + $(GameDir)\Mods\KalpaCustomChartMod.dll 자동 배포
+# (게임 경로가 다르면 -p:GameDir="경로" 또는 환경 변수 KALPA_GAME_DIR 지정, 배포 생략은 -p:SkipDeploy=true)
+dotnet build mod/KalpaCustomChartMod.csproj -c Release
+
+# 순수 모듈 단위 테스트 (게임 DLL 불필요, 10/10 통과)
+dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
+```
+
+## 문서
+
+- [커스텀 차트 & 설정 상세 가이드](docs/custom_chart_guide.md)
+- [후킹 파이프라인 & 아키텍처](docs/hooks.md)
+- [변경 이력 (CHANGELOG)](CHANGELOG.md)
+
+## 주의사항
+
+- 이 모드는 **정당하게 소유한 로컬 PC 사본에서의 개인 커스텀 차트 플레이·테스트 목적**으로 제작되었습니다.
+- 게임 원본 에셋·바이너리·디컴파일 덤프는 저장소에 포함하지 않으며, 커스텀 곡 및 보조 기능 사용 시 온라인 기록 업로드와 로컬 베스트 덮어쓰기를 차단합니다.
