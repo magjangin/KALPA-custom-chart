@@ -1,0 +1,29 @@
+# 핵심 후킹 타깃 및 파이프라인
+
+## 1. 곡 목록 주입 (`mod/Features/CustomSongListPatches.cs`, `CustomTrackRegistry.cs`)
+- `User.set_Packs` (`PackID=900000`, 표시명 `"CUSTOM"`, `PackItemKey="CUSTOM_PACK"`)
+- `User.set_Tracks` (`TrackID=900001..`)
+- `User.set_Maps` (`MapID=9000000..`, 4K 차트만 있으면 `lane_4`만, 5K BMS 감지 시 `lane_5` 지원)
+- `User.GetTrackUnlock`, `PlayListHelper.IsTrackUnlock` / `IsTrackStoryLock`
+
+## 2. 자켓 주입 (`mod/Features/CustomJackets.cs`)
+- `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`
+- `LoadAssetTrackCover.TryLoadAssetFromPool`
+
+## 3. 차트 · 오디오 · 프리뷰 · Save Guard (`mod/Features/CustomGameplayPatches.cs`, `Managers/CustomAudioManager.cs`)
+- **차트 바이너리 공급:** `WebRequest.Send` (`ApiDownloadTrackMapBinary` 로컬 `PatternMap.ToBytes()` 공급 + `WebResponse` 성공 콜백)
+- **플레이 씬 생명주기:** `SceneGamePlay.Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose`
+- **배경 비주얼 스킵:** `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` (커스텀 시네마 영상이 있을 때 `AddNotLoadPlayVisualPartsType(PlayVisualPartsType.BACKGROUND)`로 공용 배경 파츠 로딩 스킵)
+- **노트 패널 및 오디오 싱크:** `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync`
+- **판정 및 오차 수집:** `IngameLogic.Hit` (`AllPerfect` 최고 판정 오버라이드 + 실시간 `JudgmentBar` 오차 등록)
+- **uGUI 오버레이 · 판정바 · 키뷰어 (`Overlay.cs`, `JudgmentBar.cs`, `ShapeMask.cs`, `KeyViewer.cs`, `KeyLabel.cs`, `PlayState.cs`):** 풀링 기반 ScreenSpaceOverlay 캔버스로 세로/가로·모양(사각/알약/다이아몬드)·위치(Left/Right/Center) 판정바와 4K/5K 실시간 키뷰어 렌더
+- **노트 효과 (`NoteEffects.cs`, `NoteCoverMath.cs`):** `ControlIngameNote.UpdateNote` / `Hide` 훅으로 `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 적용
+- **시네마 / BGA (`mod/Features/CustomCinema.cs`):** `SceneGamePlay.ControlIngameBase.UI.RectViewportBack`에 `VideoPlayer` + `RenderTexture` + `RawImage` 부착(영상 오디오 음소거, BGM 싱크 드리프트 보정, `CinemaMode` 시 오토플레이 + HP바/텍스트 UI 숨김 + 기어 불투명도 조절)
+- **커스텀 노트 스킨 (`mod/Features/CustomNoteSkin.cs`):** `ControlIngameNote.Setup` Postfix에서 `PageShortNote`/`PageShortNoteMiss`/`PageLongNote`/`PageLongNotePress`/`PageLongNoteMiss`의 `Odd`/`Even` 하위 `Image` 스프라이트를 `{GameDir}\CustomNotes\` PNG로 교체(스탬프 기반 핫리로드)
+- **커스텀 곡 마라톤 (`mod/Features/CustomMarathon.cs`):** `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync` 및 `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` 훅으로 무작위 커스텀 곡 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 지원 (`SceneManager.SceneTo<SceneGamePlay>`)
+- **프리뷰 오디오:** `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume`
+- **Save Guard:** `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord`
+
+## 4. 실측 패턴 규격 (`logs/pattern_math.asm`, `logs/IngameLogic.asm`, `logs/audio_sync.asm`)
+- `Trigger.SET_BPM (32)`: `parameterA = (int)Math.Round(bpm * 1000.0)` (milli-BPM), `parameterB = beat`
+- `Trigger.NOTE (0)`: 0-indexed `lane`, `parameterA = durationMs` (0=탭, >0=롱노트)
