@@ -1,0 +1,75 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
+> 本文是韩文 README 的翻译。链接的文档均为韩文。
+
+# KALPA: Cosmic Symphony Custom Chart Mod
+
+这是基于 Unity 6 IL2CPP（`MelonLoader 0.7.3`）的 **KALPA: Cosmic Symphony** 自制谱面加载器及游玩辅助模组。  
+它与现有的音游自制谱面模组（`Sixtar Gate: STARTRAIL`、`PIU RISE`、`DEFLATE`）使用相同的 `{GameDir}\hwa\` 曲目文件夹结构和 `{GameDir}\SaveCustomKey\config.txt` 统一设置规范。
+
+## 主要功能
+
+- **原生选曲列表（`CUSTOM` 标签页）：** 将 `{GameDir}\hwa\` 中的自制曲目直接注入游戏内 `ScenePlayList` 的 `CUSTOM` 标签页（支持 4K / 5K）
+- **封面与试听音频：** 自动加载曲目文件夹中的 `cover.png`/`jacket.png`/`Thumbnail.png`/`*.png`/`*.jpg`，并通过 FMOD 播放 `preview.*`（若无则使用正曲）作为试听
+- **BMS / BME / BML + JSON 双解析器：** 采用基于 tick 的公式（`time = tick * 240 / bpm`），支持 `#BPM`/`#BPMxx`/`#002`/`#003`/`#008` 变速、3 位数的 `hwa2.bms`，以及 4K/5K 点击音符与长条
+- **基于 FMOD Core System 的自定义 BGM 与精确同步：** 将 `.ogg`/`.mp3`/`.wav`/`.flac` 预先解码到内存（`CREATESAMPLE`）+ 帧缓存，消除游玩期间的磁盘 I/O 和流锁瓶颈
+- **实时判定条（`JudgmentBar`）：** 基于对象池的 uGUI 叠加层，可实时显示 FAST/SLOW 误差（ms），支持纵向/横向、形状（方形·胶囊形·菱形）和位置（`Left`/`Right`/`Center`）设置
+- **实时 4K / 5K 按键显示（`KeyViewer`）：** 自动适配 4K/5K，自动显示 InputSystem 按键绑定，可自定义普通/按下/5K 中间键的颜色
+- **音符挑战效果（`NoteEffects`）：** 支持 `Sudden`、`Hidden`、`FadeIn`、`FadeOut`、`NoteSway`、`NoteSpeedChaos`（效果关闭时通过动态取消补丁实现 0% 开销）
+- **影院 / BGA 背景视频与影院观赏模式（`CustomCinema`）：** 在游戏内背景层播放曲目文件夹中的 `.mp4`/`.webm`/`.mov`/`.m4v` + 音频同步校正，支持 `CinemaMode`
+- **游玩辅助与 Save Guard：** 支持 `AutoPlay`、`AllPerfect`，并在使用自制曲目 / 辅助模式时自动拦截官方记录保存和服务器上传（`IsCanSendApiPlayEnd`、`IsCanSavePlayRecord`）
+
+## 安装方法
+
+1. 在游戏文件夹中安装 **MelonLoader 0.7.3**（`net6` 运行时），并运行一次游戏以生成 `MelonLoader\Il2CppAssemblies\`。
+2. 将构建好的 `KalpaCustomChartMod.dll` 放入 `{GameDir}\Mods\`。
+3. 运行游戏后，会自动生成 `{GameDir}\hwa\` 和 `{GameDir}\SaveCustomKey\config.txt`。
+
+## 自制曲目文件夹结构（`{GameDir}\hwa\<SongFolder>\`）
+
+```text
+hwa/
+  MyCustomSong/
+    info.txt          # 曲名 / 艺术家 / 难度（支持韩·英·日·中键名，省略时回退到 BMS / 文件夹名）
+    chart.bms         # .bms / .bme / .bml / .kalpa.json / .json（最多 4 个难度槽位）
+    music.ogg         # .ogg / .mp3 / .wav / .flac
+    preview.ogg       # （可选）选曲试听专用音频
+    cover.png         # （可选）封面图片（优先使用 cover / jacket / thumbnail）
+    cinema.mp4        # （可选）背景视频（.mp4 / .webm / .mov / .m4v）
+```
+
+## 设置文件（`{GameDir}\SaveCustomKey\config.txt`）
+
+无需重启游戏，保存后进入下一首曲目时会自动热重载。  
+开/关（布尔）值支持 `1/0`、`true/false`、`on/off`、`yes/no`、`enable/disable`、`켜짐/꺼짐`、`사용/미사용`、`참/거짓` 等所有写法，值后面也可以加 `#` 或 `//` 行内注释。
+
+| 节 | 主要键 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `[플레이]`（游玩） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 自动演奏、全完美、拦截记录保存、音频偏移（ms） |
+| `[판정바]`（判定条） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 实时判定条的显示·方向·形状（0~2）·位置 |
+| `[키뷰어]`（按键显示） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 实时按键显示及其颜色 |
+| `[노트 효과]`（音符效果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 音符摇摆·速度混乱·上隐·下隐·渐隐（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` 在游戏重启时自动重置为 0） |
+| `[시네마 / BGA]`（影院 / BGA） | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | 自定义背景视频播放与影院观赏模式 |
+| `[진단]`（诊断） | `DebugLog` | `0` | 输出 MelonLoader 详细调试日志 |
+
+## 构建与单元测试
+
+```powershell
+# 构建模组 + 自动部署 $(GameDir)\Mods\KalpaCustomChartMod.dll
+# （游戏路径不同时，指定 -p:GameDir="路径" 或环境变量 KALPA_GAME_DIR；跳过部署请使用 -p:SkipDeploy=true）
+dotnet build mod/KalpaCustomChartMod.csproj -c Release
+
+# 纯模块单元测试（无需游戏 DLL，10/10 通过）
+dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
+```
+
+## 文档
+
+- [自制谱面与设置详细指南](docs/custom_chart_guide.md)
+- [Hook 管线与架构](docs/hooks.md)
+- [更新日志（CHANGELOG）](CHANGELOG.md)
+
+## 注意事项
+
+- 本模组的制作目的是**在合法拥有的本地 PC 副本上进行个人自制谱面的游玩与测试**。
+- 仓库中不包含游戏原始资源、二进制文件和反编译转储；使用自制曲目及辅助功能时，会拦截在线记录上传和本地最佳成绩的覆盖。
