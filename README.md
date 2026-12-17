@@ -1,3 +1,5 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 # KALPA: Cosmic Symphony Custom Chart Mod
 
 Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀 차트 로더 & 플레이 보조 모드입니다.  
