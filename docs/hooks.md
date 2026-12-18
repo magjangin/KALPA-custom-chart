@@ -1,3 +1,5 @@
+[한국어](hooks.md) · [English](hooks.en.md) · [日本語](hooks.ja.md) · [简体中文](hooks.zh-CN.md)
+
 # KALPA: Cosmic Symphony 후킹 파이프라인 & 아키텍처 (`v1.2.0`)
 
 - **대상 엔진 / 백엔드:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)

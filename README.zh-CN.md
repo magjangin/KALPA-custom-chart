@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> 本文是韩文 README 的翻译。链接的文档均为韩文。
+> 本文是韩文 README 的翻译。（`CHANGELOG.md` 为韩文编写。）
 
 # KALPA: Cosmic Symphony Custom Chart Mod
 
@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## 文档
 
-- [自制谱面与设置详细指南](docs/custom_chart_guide.md)
-- [Hook 管线与架构](docs/hooks.md)
+- [自制谱面与设置详细指南](docs/custom_chart_guide.zh-CN.md)
+- [Hook 管线与架构](docs/hooks.zh-CN.md)
 - [更新日志（CHANGELOG）](CHANGELOG.md)
 
 ## 注意事项

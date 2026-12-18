@@ -1,3 +1,5 @@
+[한국어](custom_chart_guide.md) · [English](custom_chart_guide.en.md) · [日本語](custom_chart_guide.ja.md) · [简体中文](custom_chart_guide.zh-CN.md)
+
 # KALPA Custom Chart Mod v1.2.0 사용 가이드
 
 ## 1. 기본 사용법
