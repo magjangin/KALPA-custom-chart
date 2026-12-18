@@ -1,3 +1,5 @@
+[한국어](PROGRESS.md) · [English](PROGRESS.en.md) · [日本語](PROGRESS.ja.md) · [简体中文](PROGRESS.zh-CN.md)
+
 # KALPA CosmicSymphony Unity IL2CPP 작업 진행 현황
 
 - 대상 게임: `H:\steam\steamapps\common\KALPA CosmicSymphony\KALPA CosmicSymphony.exe`

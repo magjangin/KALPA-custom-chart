@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。（`CHANGELOG.md` は韓国語で書かれています。）
 
 # KALPA: Cosmic Symphony Custom Chart Mod
 
@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## ドキュメント
 
-- [カスタム譜面＆設定の詳細ガイド](docs/custom_chart_guide.md)
-- [フックのパイプライン＆アーキテクチャ](docs/hooks.md)
+- [カスタム譜面＆設定の詳細ガイド](docs/custom_chart_guide.ja.md)
+- [フックのパイプライン＆アーキテクチャ](docs/hooks.ja.md)
 - [変更履歴（CHANGELOG）](CHANGELOG.md)
 
 ## 注意事項

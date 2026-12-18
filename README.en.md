@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README. (`CHANGELOG.md` is written in Korean.)
 
 # KALPA: Cosmic Symphony Custom Chart Mod
 
@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## Documentation
 
-- [Detailed custom chart & settings guide](docs/custom_chart_guide.md)
-- [Hooking pipeline & architecture](docs/hooks.md)
+- [Detailed custom chart & settings guide](docs/custom_chart_guide.en.md)
+- [Hooking pipeline & architecture](docs/hooks.en.md)
 - [Changelog (CHANGELOG)](CHANGELOG.md)
 
 ## Notes
