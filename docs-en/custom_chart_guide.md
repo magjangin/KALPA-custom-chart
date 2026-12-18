@@ -1,4 +1,4 @@
-[한국어](custom_chart_guide.md) · [English](custom_chart_guide.en.md) · [日本語](custom_chart_guide.ja.md) · [简体中文](custom_chart_guide.zh-CN.md)
+[한국어](../docs/custom_chart_guide.md) · [English](../docs-en/custom_chart_guide.md) · [日本語](../docs-ja/custom_chart_guide.md) · [简体中文](../docs-zh-CN/custom_chart_guide.md)
 
 > This is a translation of the Korean document.
 
