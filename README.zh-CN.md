@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## 文档
 
-- [自制谱面与设置详细指南](docs/custom_chart_guide.zh-CN.md)
-- [Hook 管线与架构](docs/hooks.zh-CN.md)
+- [自制谱面与设置详细指南](docs-zh-CN/custom_chart_guide.md)
+- [Hook 管线与架构](docs-zh-CN/hooks.md)
 - [更新日志（CHANGELOG）](CHANGELOG.md)
 
 ## 注意事项

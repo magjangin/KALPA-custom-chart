@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## Documentation
 
-- [Detailed custom chart & settings guide](docs/custom_chart_guide.en.md)
-- [Hooking pipeline & architecture](docs/hooks.en.md)
+- [Detailed custom chart & settings guide](docs-en/custom_chart_guide.md)
+- [Hooking pipeline & architecture](docs-en/hooks.md)
 - [Changelog (CHANGELOG)](CHANGELOG.md)
 
 ## Notes

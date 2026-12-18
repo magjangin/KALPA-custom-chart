@@ -65,8 +65,8 @@ dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c 
 
 ## ドキュメント
 
-- [カスタム譜面＆設定の詳細ガイド](docs/custom_chart_guide.ja.md)
-- [フックのパイプライン＆アーキテクチャ](docs/hooks.ja.md)
+- [カスタム譜面＆設定の詳細ガイド](docs-ja/custom_chart_guide.md)
+- [フックのパイプライン＆アーキテクチャ](docs-ja/hooks.md)
 - [変更履歴（CHANGELOG）](CHANGELOG.md)
 
 ## 注意事項
