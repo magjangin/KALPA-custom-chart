@@ -2,7 +2,7 @@
 
 **KALPA CosmicSymphony** (`QueseraGames`, Steam AppID: `2717010`)용 커스텀 차트·시네마·노트 스킨·마라톤 모드(`KalpaCustomChartMod`) 인수인계 허브 문서.
 - **엔진 / 백엔드:** Unity `6000.3.29f1` · IL2CPP (`global-metadata.dat` v39, `GameAssembly.dll` SHA-256 덤프 기준 `c336f45f...77c8`, 현재 설치본은 업데이트된 `86da95b9...65f1`) · MelonLoader 0.7.3 (`net6.0`, 124개 Interop DLL)
-- **검증 상태:** 순수 단위 테스트 16/16 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`
+- **검증 상태:** 순수 단위 테스트 17/17 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)은 2026-12-19 배포만 했고 실기 미확인**
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 1. **FMOD 가상화 3종 세트 유지:** 커스텀 곡은 빈 `EventInstance`를 반환하므로 `getTimelinePosition` · `EventDescription.getLength` · `getPlaybackState` 3개를 모두 패치해야 0노트 즉시 종료를 막을 수 있다.
@@ -16,7 +16,7 @@
 ## 빌드 · 테스트 · 실행
 - **빌드 & 자동 배포 (`$(GameDir)\Mods\KalpaCustomChartMod.dll`):**
   `dotnet build mod/KalpaCustomChartMod.csproj -c Release` (배포 생략 `-p:SkipDeploy=true`, 경로 오버라이드 `KALPA_GAME_DIR`)
-- **단위 테스트 (16/16 통과):**
+- **단위 테스트 (17/17 통과):**
   `dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release`
 - **런타임 데이터:** `{GameDir}\hwa\` (곡/차트/시네마), `{GameDir}\SaveCustomKey\config.txt` (v4 설정), `{GameDir}\CustomNotes\` (노트 스킨 PNG)
 

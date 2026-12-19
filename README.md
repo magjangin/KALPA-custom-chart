@@ -61,7 +61,7 @@ hwa/
 # (게임 경로가 다르면 -p:GameDir="경로" 또는 환경 변수 KALPA_GAME_DIR 지정, 배포 생략은 -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 순수 모듈 단위 테스트 (게임 DLL 불필요, 11/11 통과)
+# 순수 모듈 단위 테스트 (게임 DLL 불필요, 17/17 통과)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

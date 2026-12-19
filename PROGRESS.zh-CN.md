@@ -17,3 +17,5 @@
 - [完成] 6. v1.1.0 增强 — 配置文件详细模板（`ConfigVersion=2` 自动迁移）+ 布尔解析器扩展（`ModConfigParser`）、Cinema/BGA 背景视频播放与 Cinema 鉴赏模式（`CustomCinema`）、`AllPerfect` 钩子（`IngameLogic.Hit`）实现
 - [完成] 7. v1.2.0 统一标准功能完成 — `SaveCustomKey\config.txt` v3 统一标准规范（含颜色解析器与挑战重置）、uGUI 悬浮实时判定条（`JudgmentBar`/`ShapeMask`）与 4K/5K 键位显示器（`KeyViewer`/`KeyLabel`）、音符视觉效果（`NoteEffects`/`NoteCoverMath`：Sudden/Hidden/FadeIn/FadeOut/NoteSway/NoteSpeedChaos）实现，构建（0 警告 / 0 错误）·部署·单元测试 10/10 通过
 - [完成] 8. 游戏内实机验证与热路径优化完成 — `Track.SegmentMilliseconds` 初始化、`PatternMap` 往返构造函数、FMOD Studio 虚拟化 3 项（`getTimelinePosition`/`getLength`/`getPlaybackState`）、4K 键位显示器修复、`NoteEffects` 动态补丁·`CREATESAMPLE`·帧缓存·`Overlay._anyVisible` 优化完成后确认游戏内正常游玩
+- [完成] 9. v1.3.0 实现自制曲目马拉松（`CustomMarathon`）与自定义音符皮肤（`CustomNoteSkin`），`ConfigVersion=4` 迁移
+- [完成] 10. Sudden、Hidden、Fade 改为按到判定线的实际距离计算（包括按住中的长条），与 v1.3.0 合并并部署，单元测试 17/17 通过（尚未在游戏内确认，`NoteSway`、`NoteSpeedChaos` 的位置计算尚未修复）

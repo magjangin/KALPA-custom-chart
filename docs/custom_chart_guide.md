@@ -1,6 +1,6 @@
 [한국어](../docs/custom_chart_guide.md) · [English](../docs-en/custom_chart_guide.md) · [日本語](../docs-ja/custom_chart_guide.md) · [简体中文](../docs-zh-CN/custom_chart_guide.md)
 
-# KALPA Custom Chart Mod v1.2.0 사용 가이드
+# KALPA Custom Chart Mod v1.3.0 사용 가이드
 
 ## 1. 기본 사용법
 
@@ -73,7 +73,7 @@ hwa/
 ## 3. 설정 파일 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 저장하면 게임을 끄지 않아도 다음 곡 진입 시 자동 반영됩니다.
-- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=3`)으로 자동 마이그레이션됩니다.
+- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=4`)으로 자동 마이그레이션됩니다.
 - **확장 불리언 지원:**
   - 참: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 거짓: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
