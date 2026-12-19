@@ -20,3 +20,11 @@
 - `Il2Cppmscorlib.dll` 참조 시 `<Nullable>enable</Nullable>`은 `CS0656` 유발 → `<Nullable>disable</Nullable>` 유지.
 - `TrackCoverManager.AddTrackCover` / `AddSkipClearKey`는 `static` 메서드.
 - `Pack`/`Track`/`Map` 생성자 메타데이터 참조를 위해 `Il2CppNewtonsoft.Json.dll` 참조 필요.
+
+## 5. 노트 위치와 `UpdateNote` (2026-12-19, buildid 27370358 기계어로 확인)
+- **`ControlIngameNote`의 `anchoredPosition.y`는 화면 위치가 아니다:** `SetPosition(bool isPress)`가 `(CalculateTriggeredTime(머리) - 정지 보정) × PixelsPerSecond`, 즉 곡 시작부터의 절대 위치를 쓰고, 스크롤은 `SetNotePanelPosition`이 패널 전체를 `-현재시각 × PixelsPerSecond`로 내려서 한다. 판정선까지 거리는 둘을 더해야 나온다.
+- **`ControlIngameNote.UpdateNote`는 매 프레임 불리지 않는다:** `PanelNoteInfo.ActionNoteUpdate`에 등록돼 노트 상태가 바뀔 때(`IngameLogic_NoteUpdate`)와 `RefreshAllNoteUpdate`에서만 불린다. 내려오는 동안의 효과를 여기서 계산하면 안 된다.
+- 2026-12-19 이전의 서든·히든·페이드는 위 둘을 모두 잘못 알고 절대 위치 하나로 계산해서, 히든·페이드 아웃은 안 걸리고 서든·페이드 인은 노트를 통째로 숨기는 식이었다 → 매 프레임 거리 계산으로 교체.
+- **누르는 롱노트를 머리로만 재지 말 것:** `isPress`면 머리 시각을 `Math.Max(노트 시각, 현재 시각)`으로 고정해 끝날 때까지 판정선에 붙여 두므로, 히든·페이드 아웃이면 누르는 내내 안 보인다.
+- **남은 문제 — `NoteSway` / `NoteSpeedChaos`:** 아직 `UpdateNote`에서 절대 위치에 배율을 곱하고 있어 위와 같은 이유로 틀린다(속도 카오스는 노트가 제때 안 내려오고, 흔들림은 멈춰 있음). 고치려면 같은 `PanelUpdate_Postfix`로 옮기고 거리에 배율을 곱한 뒤 패널 위치를 다시 빼야 한다. 속도 카오스를 켠 채 레인 가림을 쓰면 가림 위치도 어긋난다.
+- 위 내용은 모두 기계어와 단위 테스트로만 확인했고 **실기로는 보지 못했다**.

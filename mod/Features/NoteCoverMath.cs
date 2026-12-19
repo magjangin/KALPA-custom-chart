@@ -66,6 +66,36 @@ namespace KalpaCustomChartMod.Features
         }
 
         /// <summary>
+        /// Distance (px) from the judgment line to a note head. The game stores note Y as an absolute position from the start of
+        /// the song and scrolls the whole panel down instead, so neither value alone is the on-screen position.
+        /// </summary>
+        public static float DistanceToJudgmentLine(float noteY, float panelY) => noteY + panelY;
+
+        /// <summary>
+        /// Alpha of a long note that is being held. Its head stays pinned to the judgment line until it ends, so effects that make
+        /// notes appear (Sudden / FadeIn) follow the head, effects that make them vanish (Hidden / FadeOut) follow the tail that is
+        /// still coming down, and the fainter of the two wins. Measuring only the head would hide the note for the whole hold.
+        /// </summary>
+        public static float ComputeHeldAlpha(
+            float head,
+            float tail,
+            float fullRange,
+            float suddenPct,
+            float hiddenPct,
+            float softness,
+            bool fadeIn,
+            float fadeInStart,
+            float fadeInLength,
+            bool fadeOut,
+            float fadeOutStart,
+            float fadeOutLength)
+        {
+            float entering = ComputeAlpha(head, fullRange, suddenPct, 0f, softness, fadeIn, fadeInStart, fadeInLength, false, 0f, 0f);
+            float leaving = ComputeAlpha(tail, fullRange, 0f, hiddenPct, softness, false, 0f, 0f, fadeOut, fadeOutStart, fadeOutLength);
+            return Math.Min(entering, leaving);
+        }
+
+        /// <summary>
         /// Computes horizontal sway offset (px) for NoteSway challenge.
         /// </summary>
         public static float ComputeSwayOffset(

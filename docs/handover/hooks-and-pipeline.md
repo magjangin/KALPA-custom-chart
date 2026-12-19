@@ -17,7 +17,11 @@
 - **노트 패널 및 오디오 싱크:** `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync`
 - **판정 및 오차 수집:** `IngameLogic.Hit` (`AllPerfect` 최고 판정 오버라이드 + 실시간 `JudgmentBar` 오차 등록)
 - **uGUI 오버레이 · 판정바 · 키뷰어 (`Overlay.cs`, `JudgmentBar.cs`, `ShapeMask.cs`, `KeyViewer.cs`, `KeyLabel.cs`, `PlayState.cs`):** 풀링 기반 ScreenSpaceOverlay 캔버스로 세로/가로·모양(사각/알약/다이아몬드)·위치(Left/Right/Center) 판정바와 4K/5K 실시간 키뷰어 렌더
-- **노트 효과 (`NoteEffects.cs`, `NoteCoverMath.cs`):** `ControlIngameNote.UpdateNote` / `Hide` 훅으로 `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 적용
+- **노트 효과 (`NoteEffects.cs`, `NoteCoverMath.cs`)** — 켜진 기능에 필요한 훅만 플레이 시작 때 동적으로 붙인다:
+  - `Sudden` / `Hidden` / `FadeIn` / `FadeOut`: `ControlIngameNote.Show(PanelNoteInfo)` / `Hide` Postfix로 떠 있는 노트를 기억하고, `ControlIngameNotePanelLogic.Update` Postfix에서 **매 프레임** `CanvasGroup.alpha`를 정한다
+    - 판정선까지 거리 = `note.rect.anchoredPosition.y + GetRectNotePanel().anchoredPosition.y`, 레인 높이(100%) = `topPos`
+    - 누르는 롱노트(`PanelNoteInfo.Status == PRESS`)는 나타나는 효과를 머리로, 사라지는 효과를 꼬리(`거리 + sizeDelta.y`)로 잰다(`ComputeHeldAlpha`)
+  - `NoteSway` / `NoteSpeedChaos`: `ControlIngameNote.UpdateNote` Postfix (**알려진 문제는 dead-ends 5장**)
 - **시네마 / BGA (`mod/Features/CustomCinema.cs`):** `SceneGamePlay.ControlIngameBase.UI.RectViewportBack`에 `VideoPlayer` + `RenderTexture` + `RawImage` 부착(영상 오디오 음소거, BGM 싱크 드리프트 보정, `CinemaMode` 시 오토플레이 + HP바/텍스트 UI 숨김 + 기어 불투명도 조절)
 - **커스텀 노트 스킨 (`mod/Features/CustomNoteSkin.cs`):** `ControlIngameNote.Setup` Postfix에서 `PageShortNote`/`PageShortNoteMiss`/`PageLongNote`/`PageLongNotePress`/`PageLongNoteMiss`의 `Odd`/`Even` 하위 `Image` 스프라이트를 `{GameDir}\CustomNotes\` PNG로 교체(스탬프 기반 핫리로드)
 - **커스텀 곡 마라톤 (`mod/Features/CustomMarathon.cs`):** `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync` 및 `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` 훅으로 무작위 커스텀 곡 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 지원 (`SceneManager.SceneTo<SceneGamePlay>`)

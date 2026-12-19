@@ -5,6 +5,7 @@
 - **설치 경로:** `H:\steam\steamapps\common\KALPA CosmicSymphony`
 - **엔진 / 백엔드:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
 - **GameAssembly.dll SHA-256:** `c336f45f199c526e14fb5a7b4266eee498eadb84acfea489b907a75a4a3077c8` (ImageBase: `0x180000000`)
+- **⚠ 덤프 뒤에 게임이 업데이트됨:** 덤프·Interop은 2026-12-14 07시에 위 SHA로 만들었고, 같은 날 14:02에 `GameAssembly.dll`이 `86da95b9d96387215a18c24a1a4e0a22a8d9675f787e685bb7c981f8b05165f1`(Steam buildid `27370358`, 자동 업데이트 켜짐)로 바뀌었다. 새 빌드로는 아직 한 번도 실행하지 않았다(Interop 재생성·모드 동작 미확인). `il2cpp_dump`의 RVA는 새 빌드와 맞지 않는다.
 - **모드 로더:** MelonLoader 0.7.3 (`net6.0` 런타임, `MelonLoader\Il2CppAssemblies` 124개 DLL 생성 완료)
 
 ## 2. 런타임 데이터 경로 (기존 리듬게임 커스텀 차트 레포 공통 규격)
@@ -24,7 +25,7 @@
   dotnet build mod/KalpaCustomChartMod.csproj -c Release
   ```
   - 출력/배포 경로: `$(GameDir)\Mods\KalpaCustomChartMod.dll` (배포 생략 시 `-p:SkipDeploy=true`, 게임 경로 오버라이드 시 `KALPA_GAME_DIR` 환경변수/MSBuild 프로퍼티 사용)
-- **순수 단위 테스트 (`InvariantGlobalization=true`, 11/11 통과):**
+- **순수 단위 테스트 (`InvariantGlobalization=true`, 16/16 통과, 커스텀 노트 스킨·마라톤 변경분까지 넣으면 17):**
   ```powershell
   dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
   ```
