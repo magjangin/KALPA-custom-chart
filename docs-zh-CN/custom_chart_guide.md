@@ -2,7 +2,7 @@
 
 > 本文档为韩语原版的翻译。
 
-# KALPA Custom Chart Mod v1.3.0 使用指南
+# KALPA Custom Chart Mod v1.3.1 使用指南
 
 ## 1. 基本用法
 

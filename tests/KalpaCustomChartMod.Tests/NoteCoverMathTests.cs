@@ -65,5 +65,74 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal(1f, Held(0f, 5000f, sudden: 30f), 3);
             Assert.Equal(1f, Held(0f, 5000f, fadeIn: true), 3);
         }
+
+        // 60초 노트, 1000px/s: 노트의 절대 위치는 60000이고 패널이 -1000px/s로 내려온다.
+        private static float DrawnDistance(float seconds, float factor) =>
+            NoteCoverMath.ApplySpeed(NoteCoverMath.DistanceToJudgmentLine(60000f, -seconds * 1000f), factor);
+
+        [Theory]
+        [InlineData(0.6f)]
+        [InlineData(1f)]
+        [InlineData(1.8f)]
+        public void SpeedChaos_EveryFactorReachesTheLineAtTheNoteTime(float factor)
+        {
+            Assert.Equal(500f * factor, DrawnDistance(59.5f, factor), 2);
+            Assert.Equal(0f, DrawnDistance(60f, factor), 2);
+            // 판정선을 지나간 노트는 원래 속도로 빠져나간다.
+            Assert.Equal(-200f, DrawnDistance(60.2f, factor), 2);
+        }
+
+        [Fact]
+        public void SpeedChaos_ScalingTheAbsolutePosition_MissesTheLine()
+        {
+            // 예전 계산: 절대 위치에 배율을 곱하면 노트 시각에 판정선에서 24000px 벗어나 있다.
+            Assert.Equal(-24000f, NoteCoverMath.DistanceToJudgmentLine(60000f * 0.6f, -60000f), 2);
+        }
+
+        [Theory]
+        [InlineData(0.6f)]
+        [InlineData(1.8f)]
+        public void SpeedChaos_LongNoteTailAlsoArrivesOnTime(float factor)
+        {
+            // 내려오는 동안: 머리 500, 꼬리 1500
+            Assert.Equal(1000f * factor, NoteCoverMath.ScaledLength(500f, 1000f, factor), 2);
+            // 누르는 동안: 머리는 판정선, 남은 길이 300 → 꼬리까지 300 × 배율, 다 누르면 0
+            Assert.Equal(300f * factor, NoteCoverMath.ScaledLength(0f, 300f, factor), 2);
+            Assert.Equal(0f, NoteCoverMath.ScaledLength(0f, 0f, factor), 2);
+            // 놓쳐서 머리가 100 지나간 노트: 꼬리는 판정선 위 200 × 배율
+            Assert.Equal(200f * factor + 100f, NoteCoverMath.ScaledLength(-100f, 300f, factor), 2);
+        }
+
+        [Fact]
+        public void SpeedChaos_FactorOne_LeavesLengthUntouched()
+        {
+            Assert.Equal(333.333f, NoteCoverMath.ScaledLength(12345.678f, 333.333f, 1f));
+        }
+
+        [Fact]
+        public void SpeedChaos_SlowedNotesAreShownBeforeTheyEnterTheLane()
+        {
+            // 원래는 판정선까지 1000ms(= 레인 높이 1000px) 남았을 때 나온다.
+            int widened = NoteCoverMath.WidenSpawnOffset(-1000, 0.6f);
+            foreach (float factor in new[] { 0.6f, 0.9f, 1.8f })
+                Assert.True(NoteCoverMath.ApplySpeed(-widened, factor) >= Lane - 1f, $"factor={factor}");
+            // 넓히지 않으면 0.6배 노트는 레인 60% 높이에서 갑자기 나타난다.
+            Assert.Equal(600f, NoteCoverMath.ApplySpeed(1000f, 0.6f), 2);
+
+            Assert.Equal(-1000, NoteCoverMath.WidenSpawnOffset(-1000, 1f));
+            Assert.Equal(-1000, NoteCoverMath.WidenSpawnOffset(-1000, 1.5f));
+        }
+
+        [Fact]
+        public void Sway_MovesWithTime_AndStopsAtTheLine()
+        {
+            float Sway(float songSec, float timeToHit) => NoteCoverMath.ComputeSwayOffset(songSec, timeToHit, 0, 20f, 1f, true, 0.4f);
+
+            Assert.Equal(20f, Sway(0.25f, 1f), 2);
+            Assert.Equal(-20f, Sway(0.75f, 1f), 2);
+            Assert.Equal(10f, Sway(0.25f, 0.2f), 2);
+            Assert.Equal(0f, Sway(0.25f, 0f), 3);
+            Assert.Equal(0f, Sway(0.25f, -0.5f), 3);
+        }
     }
 }

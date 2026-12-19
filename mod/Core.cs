@@ -4,7 +4,7 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(KalpaCustomChartMod.Core), "KalpaCustomChartMod", "1.3.0", "화영왕")]
+[assembly: MelonInfo(typeof(KalpaCustomChartMod.Core), "KalpaCustomChartMod", "1.3.1", "화영왕")]
 [assembly: MelonGame("QueseraGames", "KALPA CosmicSymphony")]
 
 namespace KalpaCustomChartMod
@@ -18,7 +18,7 @@ namespace KalpaCustomChartMod
             CustomTrackRegistry.Initialize(gameDir);
             CustomNoteSkin.Initialize(gameDir);
 
-            LoggerInstance.Msg($"KalpaCustomChartMod v1.3.0 ready. Custom songs folder: '{CustomTrackRegistry.HwaRoot}' ({CustomTrackRegistry.Songs.Count} song(s)), config: '{ModConfig.ConfigPath}'.");
+            LoggerInstance.Msg($"KalpaCustomChartMod v1.3.1 ready. Custom songs folder: '{CustomTrackRegistry.HwaRoot}' ({CustomTrackRegistry.Songs.Count} song(s)), config: '{ModConfig.ConfigPath}'.");
         }
 
         public override void OnUpdate()

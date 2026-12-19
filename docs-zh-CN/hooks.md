@@ -2,7 +2,7 @@
 
 > 本文档为韩语原版的翻译。
 
-# KALPA: Cosmic Symphony 挂钩管线与架构 (`v1.3.0`)
+# KALPA: Cosmic Symphony 挂钩管线与架构 (`v1.3.1`)
 
 - **目标引擎 / 后端：** Unity `6000.3.29f1` / IL2CPP（`global-metadata.dat` v39）
 - **模组加载器：** MelonLoader 0.7.3（`net6.0` 运行时 + `Il2CppInterop`）
@@ -35,7 +35,7 @@
 | :--- | :--- | :--- |
 | `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | 存在自定义视频时跳过公共 `PlayVisualPartsType.BACKGROUND` 加载，并在 `RectViewportBack` 挂载全屏 `VideoPlayer` + `RenderTexture` + `RawImage`（视频音频静音，250ms 漂移校正） |
 | `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` 对象池画布 | 不受 IMGUI 裁剪影响；非游玩期间通过 `_anyVisible` 标志保持 `HideAll()` 的 IL2CPP 调用次数为 0 |
-| `NoteEffects` | `ControlIngameNote.UpdateNote`（摇摆、速度混乱），`ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update`（Sudden、Hidden、Fade）（**动态补丁**） | 开始游玩时只挂载已启用功能所需的钩子（关闭时跳板开销 0%）。轨道遮挡每帧按音符位置 + 面板位置 = 到判定线的实际距离计算，按住中的长条的 Hidden、Fade Out 以尾部为准 |
+| `NoteEffects` | `ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update`（**动态补丁**） | 仅在至少启用一种效果时于开始游玩时挂载（关闭时跳板开销 0%）。摇摆、速度混乱、轨道遮挡都按每帧音符位置 + 面板位置 = 到判定线的实际距离计算。速度混乱对距离和长条长度乘以倍率并提前显示音符；按住中的长条的 Hidden、Fade Out 以尾部为准 |
 | `CustomNoteSkin` | `ControlIngameNote.Setup` | 扫描 `{GameDir}\CustomNotes\` 的 PNG，替换 5 个 `ControlIngameNotePage`（`Odd`/`Even`）下的 `Image` 精灵 |
 | `CustomMarathon` | `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync`, `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` | 自制曲目随机连续游玩、结算画面 `Overlay` 横幅、`Esc` 中止、`CustomMarathonAutoNext` 自动切换 |
 | `CustomAudioManager` | FMOD Core System（`MODE.CREATESAMPLE` + `Time.frameCount` 帧缓存） | 预解码至内存以消除游玩期间的磁盘 I/O 与流锁竞争，每帧最多 1 次 FMOD P/Invoke |

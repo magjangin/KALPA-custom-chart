@@ -2,7 +2,7 @@
 
 > This is a translation of the Korean document.
 
-# KALPA Custom Chart Mod v1.3.0 User Guide
+# KALPA Custom Chart Mod v1.3.1 User Guide
 
 ## 1. Basic Usage
 

@@ -63,7 +63,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 # (If your game path differs, specify -p:GameDir="path" or the environment variable KALPA_GAME_DIR; to skip deployment, use -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# Pure module unit tests (no game DLLs required, 17/17 passing)
+# Pure module unit tests (no game DLLs required, 26/26 passing)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

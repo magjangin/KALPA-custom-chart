@@ -2,7 +2,7 @@
 
 **KALPA CosmicSymphony** (`QueseraGames`, Steam AppID: `2717010`)용 커스텀 차트·시네마·노트 스킨·마라톤 모드(`KalpaCustomChartMod`) 인수인계 허브 문서.
 - **엔진 / 백엔드:** Unity `6000.3.29f1` · IL2CPP (`global-metadata.dat` v39, `GameAssembly.dll` SHA-256 덤프 기준 `c336f45f...77c8`, 현재 설치본은 업데이트된 `86da95b9...65f1`) · MelonLoader 0.7.3 (`net6.0`, 124개 Interop DLL)
-- **검증 상태:** 순수 단위 테스트 17/17 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)은 2026-12-19 배포만 했고 실기 미확인**
+- **검증 상태:** 순수 단위 테스트 26/26 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)과 v1.3.1(속도 카오스·흔들림 수정)은 2026-12-19 배포만 했고 실기 미확인**
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 1. **FMOD 가상화 3종 세트 유지:** 커스텀 곡은 빈 `EventInstance`를 반환하므로 `getTimelinePosition` · `EventDescription.getLength` · `getPlaybackState` 3개를 모두 패치해야 0노트 즉시 종료를 막을 수 있다.
@@ -11,12 +11,12 @@
 4. **CUSTOM 탭 키 & 순서 보존:** 탭 키는 `PackItemKey`와 동일한 `"CUSTOM_PACK"`을 사용하고, 기존 탭 인덱스 밀림 방지를 위해 카테고리 목록 맨 뒤에 `Add`한다.
 5. **Save Guard 및 원곡 비파괴:** 커스텀 곡 플레이 시 `IsCanSendApiPlayEnd` / `IsCanSavePlayRecord`로 서버 기록 전송을 차단하고, 4K/5K 자동 감지 및 시네마 배경 파츠 스킵을 유지한다.
 6. **IL2CPP 빌드 제약 준수:** `.csproj`는 `<Nullable>disable</Nullable>` 유지(`CS0656` 회피) 및 `Il2CppNewtonsoft.Json.dll` 참조를 유지한다. (`TrackCoverManager.AddTrackCover` / `AddSkipClearKey`는 `static`)
-7. **노트 위치는 패널 위치와 더해야 화면 거리:** `note.anchoredPosition.y`는 곡 시작부터의 절대 위치이고 `UpdateNote`는 매 프레임 불리지 않는다. 레인 가림은 `ControlIngameNotePanelLogic.Update` Postfix에서 계산한다([dead-ends.md](docs/handover/dead-ends.md) 5장).
+7. **노트 위치는 패널 위치와 더해야 화면 거리:** `note.anchoredPosition.y`는 곡 시작부터의 절대 위치이고 `UpdateNote`는 매 프레임 불리지 않는다. 레인 가림·속도 카오스·흔들림은 모두 `ControlIngameNotePanelLogic.Update` Postfix에서 판정선까지 거리로 계산한다([dead-ends.md](docs/handover/dead-ends.md) 5장).
 
 ## 빌드 · 테스트 · 실행
 - **빌드 & 자동 배포 (`$(GameDir)\Mods\KalpaCustomChartMod.dll`):**
   `dotnet build mod/KalpaCustomChartMod.csproj -c Release` (배포 생략 `-p:SkipDeploy=true`, 경로 오버라이드 `KALPA_GAME_DIR`)
-- **단위 테스트 (17/17 통과):**
+- **단위 테스트 (26/26 통과):**
   `dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release`
 - **런타임 데이터:** `{GameDir}\hwa\` (곡/차트/시네마), `{GameDir}\SaveCustomKey\config.txt` (v4 설정), `{GameDir}\CustomNotes\` (노트 스킨 PNG)
 
