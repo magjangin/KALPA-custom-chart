@@ -102,6 +102,12 @@ namespace KalpaCustomChartMod.Features
                 CustomTrackRegistry.ActiveCustomTrackId = 0;
                 CustomTrackRegistry.ActiveCustomMapId = 0;
                 EnsureCustomContextFromScene(__instance);
+                CustomNoteSkin.PrepareForPlay();
+
+                HwaSongEntry song = null;
+                bool isCustom = CustomTrackRegistry.ActiveCustomTrackId != 0 &&
+                                CustomTrackRegistry.TryGetSongByTrackId(CustomTrackRegistry.ActiveCustomTrackId, out song);
+                CustomMarathon.OnPlayStarting(__instance, song, isCustom);
             }
         }
 
@@ -356,7 +362,7 @@ namespace KalpaCustomChartMod.Features
                 if (!IsActiveCustomPlay || __instance.handle != IntPtr.Zero)
                     return true;
 
-                if (!CustomAudioManager.IsBgmChannelActive && CustomAudioManager.IsBgmLoaded)
+                if (!CustomAudioManager.IsBgmChannelActive && CustomAudioManager.IsBgmLoaded && !CustomAudioManager.IsBgmPaused)
                     CustomAudioManager.PlayBgm(false);
 
                 if (CustomAudioManager.TryGetBgmPositionMs(out int posMs))
@@ -418,6 +424,22 @@ namespace KalpaCustomChartMod.Features
 
                 if (CustomCinema.IsActive)
                     CustomCinema.SetPaused(false);
+            }
+        }
+
+        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.SetBgmPause))]
+        private static class Patch_SoundManager_SetBgmPause
+        {
+            private static void Postfix(bool __0)
+            {
+                if (_suppressStopPreview)
+                    return;
+
+                if (CustomAudioManager.IsBgmChannelActive)
+                    CustomAudioManager.SetBgmPaused(__0);
+
+                if (CustomCinema.IsActive)
+                    CustomCinema.SetPaused(__0);
             }
         }
 
@@ -562,6 +584,54 @@ namespace KalpaCustomChartMod.Features
                 __result = false;
                 return false;
             }
+        }
+
+        [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.SinglePlayEnd))]
+        private static class Patch_SceneGamePlay_SinglePlayEnd
+        {
+            private static void Prefix() => CustomMarathon.OnPlayCompletedNormally();
+        }
+
+        [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.Exit))]
+        private static class Patch_SceneGamePlay_Exit
+        {
+            private static void Prefix() => CustomMarathon.OnPlayAbortedOrExited();
+        }
+
+        [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.AbandonAsync))]
+        private static class Patch_SceneGamePlay_AbandonAsync
+        {
+            private static void Prefix() => CustomMarathon.OnPlayAbortedOrExited();
+        }
+
+        [HarmonyPatch(typeof(ScenePlayResult), nameof(ScenePlayResult.OnInit))]
+        private static class Patch_ScenePlayResult_OnInit
+        {
+            private static void Postfix(ScenePlayResult __instance) => CustomMarathon.OnResultShown(__instance);
+        }
+
+        [HarmonyPatch(typeof(ScenePlayResult), nameof(ScenePlayResult.MoveSceneToPlayList))]
+        private static class Patch_ScenePlayResult_MoveSceneToPlayList
+        {
+            private static bool Prefix() => !CustomMarathon.TryContinue();
+        }
+
+        [HarmonyPatch(typeof(ScenePlayResult), nameof(ScenePlayResult.MoveSceneToPlayListAsync))]
+        private static class Patch_ScenePlayResult_MoveSceneToPlayListAsync
+        {
+            private static bool Prefix(ref Il2CppSystem.Collections.IEnumerator __result)
+            {
+                if (!CustomMarathon.TryContinue())
+                    return true;
+                __result = new Il2CppSystem.Collections.Generic.List<Il2CppSystem.Object>().GetEnumerator().Cast<Il2CppSystem.Collections.IEnumerator>();
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(ControlIngameNote), nameof(ControlIngameNote.Setup))]
+        private static class Patch_ControlIngameNote_Setup
+        {
+            private static void Postfix(ControlIngameNote __instance) => CustomNoteSkin.ApplyToNote(__instance);
         }
     }
 }

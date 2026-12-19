@@ -34,4 +34,6 @@
 | `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | 커스텀 영상이 있을 때 공용 `PlayVisualPartsType.BACKGROUND` 로딩을 스킵하고, `RectViewportBack`에 풀스크린 `VideoPlayer` + `RenderTexture` + `RawImage`를 부착 (영상 오디오 음소거, 250ms 드리프트 보정) |
 | `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` 풀링 캔버스 | IMGUI 스트립 무관하게 동작; 비플레이 중 `_anyVisible` 플래그로 `HideAll()` IL2CPP 호출 0회 유지 |
 | `NoteEffects` | `ControlIngameNote.UpdateNote` / `Hide` (**동적 패치**) | `ModConfig.AnyNoteVisualEffect`가 `true`일 때만 동적으로 Harmony 패치 적용(OFF 시 트램폴린 오버헤드 0%), `CanvasGroup` 캐싱으로 `GetComponent` 반복 호출 제거 |
+| `CustomNoteSkin` | `ControlIngameNote.Setup` | `{GameDir}\CustomNotes\` PNG를 스캔해 5개 `ControlIngameNotePage`(`Odd`/`Even`) 하위 `Image` 스프라이트 교체 |
+| `CustomMarathon` | `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync`, `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` | 커스텀 곡 무작위 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 |
 | `CustomAudioManager` | FMOD Core System (`MODE.CREATESAMPLE` + `Time.frameCount` 프레임 캐시) | RAM 선디코딩으로 플레이 중 디스크 I/O·스트림 락 경합 제거, 프레임당 FMOD P/Invoke 최대 1회 |

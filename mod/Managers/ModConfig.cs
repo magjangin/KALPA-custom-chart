@@ -29,7 +29,7 @@ namespace KalpaCustomChartMod.Managers
     /// </summary>
     public static class ModConfig
     {
-        public const int TemplateVersion = 3;
+        public const int TemplateVersion = 4;
 
         public static string ConfigPath { get; private set; } = "";
         private static DateTime _lastWriteUtc = DateTime.MinValue;
@@ -91,6 +91,13 @@ namespace KalpaCustomChartMod.Managers
         public static bool CinemaMode { get; set; } = false;
         public static float CinemaGearOpacity { get; set; } = 0.0f;
 
+        // ===== [커스텀 노트 스킨] =====
+        public static bool CustomNotes { get; set; } = true;
+
+        // ===== [커스텀 곡 마라톤] =====
+        public static bool CustomMarathon { get; set; } = false;
+        public static float CustomMarathonAutoNext { get; set; } = 0f;
+
         // ===== [진단] =====
         public static bool DebugLog { get; set; } = false;
 
@@ -108,7 +115,7 @@ namespace KalpaCustomChartMod.Managers
 # # 또는 // 로 시작하는 줄은 주석입니다. 값 뒤에 한 칸 띄우고 # 또는 // 메모를 붙일 수도 있습니다.
 
 # 설정 파일 형식 버전 (모드가 자동 관리합니다. 임의로 바꾸지 마세요)
-ConfigVersion=3
+ConfigVersion=4
 
 # ===== [플레이] =====
 
@@ -250,6 +257,23 @@ CinemaMode=0
 # 시네마 감상 모드(CinemaMode=1)일 때 노트 기어 패널 불투명도 (0.0 = 완전 숨김 ~ 1.0 = 그대로 표시)
 CinemaGearOpacity=0.0
 
+# ===== [커스텀 노트 스킨] =====
+
+# 게임 폴더 CustomNotes 폴더의 PNG로 노트 모양을 바꿈 (1 = 켜짐, 0 = 꺼짐)
+# 지원 파일명: Note.png / Short.png / Long.png / Head.png / Hold.png / Body.png / Tail.png / Odd.png / Even.png
+# (Sixtar Gate 호환용 Blue.png / Red.png / Gate.png / BlueHold.png / RedHold.png 등도 폴백으로 인식)
+CustomNotes=1
+
+# ===== [커스텀 곡 마라톤] =====
+
+# 마라톤 (1 = 켜짐, 0 = 꺼짐). 커스텀 곡 하나를 시작하면 결과창에서 목록으로 나갈 때(Enter 등) 아직 안 친 다음 커스텀 곡이 바로 시작됩니다.
+# 모든 커스텀 곡을 한 번씩 돌면 목록으로 돌아갑니다. 고른 곡이 1번, 나머지는 매번 무작위(같은 곡은 다시 안 나옴).
+# 결과창에서 Esc = 마라톤 그만하고 목록으로
+CustomMarathon=0
+
+# 결과창에서 몇 초 뒤 자동으로 다음 곡으로 넘어갈지 (0 = 수동으로 결과창을 나갈 때만)
+CustomMarathonAutoNext=0
+
 # ===== [진단] =====
 
 # 상세 디버그 로그를 MelonLoader 콘솔/로그에 출력 (1 = 켜짐, 0 = 꺼짐)
@@ -332,7 +356,7 @@ DebugLog=0
                 _lastLength = length;
 
                 log?.Invoke(string.Create(CultureInfo.InvariantCulture,
-                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##},mode={CinemaMode}), DebugLog={DebugLog}"));
+                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##},mode={CinemaMode}), CustomNotes={CustomNotes}, Marathon={CustomMarathon}(auto={CustomMarathonAutoNext:0.##}s), DebugLog={DebugLog}"));
             }
             catch (Exception ex)
             {
@@ -387,6 +411,11 @@ DebugLog=0
             CinemaLoop = false;
             CinemaMode = false;
             CinemaGearOpacity = 0.0f;
+
+            CustomNotes = true;
+
+            CustomMarathon = false;
+            CustomMarathonAutoNext = 0f;
 
             DebugLog = false;
 
@@ -448,6 +477,11 @@ DebugLog=0
             CinemaLoop = ReadBool(map, "CinemaLoop", false, log);
             CinemaMode = ReadBool(map, "CinemaMode", false, log);
             CinemaGearOpacity = Math.Clamp(ReadFloat(map, "CinemaGearOpacity", 0.0f, log), 0f, 1f);
+
+            CustomNotes = ReadBool(map, "CustomNotes", true, log);
+
+            CustomMarathon = ReadBool(map, "CustomMarathon", false, log);
+            CustomMarathonAutoNext = Math.Clamp(ReadFloat(map, "CustomMarathonAutoNext", 0f, log), 0f, 3600f);
 
             DebugLog = ReadBool(map, "DebugLog", false, log);
         }

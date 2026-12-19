@@ -24,6 +24,9 @@ namespace KalpaCustomChartMod.Features
         private static readonly Dictionary<string, HwaSongEntry> ByPreviewKey = new(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, (HwaSongEntry song, HwaChartSlot slot)> ByMapFile = new(StringComparer.OrdinalIgnoreCase);
 
+        private static readonly Dictionary<long, Track> InjectedTracks = new();
+        private static readonly Dictionary<long, List<Map>> InjectedMapsByTrack = new();
+
         public static long ActiveCustomTrackId { get; set; } = 0;
         public static long ActiveCustomMapId { get; set; } = 0;
 
@@ -49,18 +52,26 @@ namespace KalpaCustomChartMod.Features
                 ByCoverKey[song.CoverKey] = song;
                 ByPreviewKey[song.PreviewKey] = song;
 
+                var charts4K = GetChartsForLane(song, "4K");
+                var charts5K = GetChartsForLane(song, "5K");
                 for (byte mode = 0; mode < 3; mode++)
                 {
-                    var slot = song.Charts[Math.Min(mode, song.Charts.Count - 1)];
-                    long mapId5K = -((i + 1) * 10L + mode);
-                    string mapKey5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{mode}";
-                    ByMapId[mapId5K] = (song, slot);
-                    ByMapFile[mapKey5K] = (song, slot);
-
-                    long mapId4K = -((i + 1) * 10L + 5 + mode);
-                    string mapKey4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{mode}";
-                    ByMapId[mapId4K] = (song, slot);
-                    ByMapFile[mapKey4K] = (song, slot);
+                    if (charts5K.Count > 0)
+                    {
+                        var slot5K = charts5K[Math.Min(mode, charts5K.Count - 1)];
+                        long mapId5K = -((i + 1) * 10L + mode);
+                        string mapKey5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{mode}";
+                        ByMapId[mapId5K] = (song, slot5K);
+                        ByMapFile[mapKey5K] = (song, slot5K);
+                    }
+                    if (charts4K.Count > 0)
+                    {
+                        var slot4K = charts4K[Math.Min(mode, charts4K.Count - 1)];
+                        long mapId4K = -((i + 1) * 10L + 5 + mode);
+                        string mapKey4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{mode}";
+                        ByMapId[mapId4K] = (song, slot4K);
+                        ByMapFile[mapKey4K] = (song, slot4K);
+                    }
                 }
                 MelonLogger.Msg($"[CustomTrackRegistry]   '{song.Title}' - {song.Artist} | BPM={song.MinBpm} | Charts={song.Charts.Count} ({song.Charts[0].Data.Notes.Count}N, {song.Charts[0].LaneType}, Lv.{song.Charts[0].Difficulty}) | Audio='{Path.GetFileName(song.AudioPath)}' | Jacket='{Path.GetFileName(song.JacketPath)}'");
             }
@@ -138,38 +149,93 @@ namespace KalpaCustomChartMod.Features
                 track.CreatedAtTicks = DateTime.UtcNow.Ticks;
                 track.PlayVisualPartsSetType = (TrackPlayVisualPartsSetType)0;
                 track.OrderString = song.Title;
+                InjectedTracks[song.TrackId] = track;
                 list.Add(track);
             }
             return list;
         }
 
+        public static bool TryGetInjectedTrackAndMap(long trackId, string preferredLaneType, byte preferredMode, out Track track, out Map map)
+        {
+            track = null;
+            map = null;
+            if (!InjectedTracks.TryGetValue(trackId, out track) || track == null)
+                return false;
+            if (!InjectedMapsByTrack.TryGetValue(trackId, out var maps) || maps.Count == 0)
+                return false;
+
+            string lane = string.IsNullOrEmpty(preferredLaneType) ? "lane_4" : preferredLaneType;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                if (maps[i].LaneType == lane && maps[i].Mode == preferredMode)
+                {
+                    map = maps[i];
+                    return true;
+                }
+            }
+            for (int i = 0; i < maps.Count; i++)
+            {
+                if (maps[i].LaneType == lane)
+                {
+                    map = maps[i];
+                    return true;
+                }
+            }
+            map = maps[0];
+            return true;
+        }
+
         public static List<Map> CreateCustomMaps(Il2CppSystem.Collections.Generic.List<Map> officialMaps = null)
         {
             byte[] modes = DetectOfficialModes(officialMaps);
+            InjectedMapsByTrack.Clear();
             var list = new List<Map>(Songs.Count * 6);
             for (int i = 0; i < Songs.Count; i++)
             {
                 var song = Songs[i];
+                var charts4K = GetChartsForLane(song, "4K");
+                var charts5K = GetChartsForLane(song, "5K");
+                var trackMaps = new List<Map>(modes.Length * ((charts4K.Count > 0 ? 1 : 0) + (charts5K.Count > 0 ? 1 : 0)));
+                InjectedMapsByTrack[song.TrackId] = trackMaps;
                 for (int m = 0; m < modes.Length; m++)
                 {
                     byte mode = modes[m];
-                    var slot = song.Charts[Math.Min(m, song.Charts.Count - 1)];
-                    // 5K slot (KALPA uses "lane_5")
-                    long mapId5K = -((i + 1) * 10L + m);
-                    string key5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{m}";
-                    ByMapId[mapId5K] = (song, slot);
-                    ByMapFile[key5K] = (song, slot);
-                    list.Add(BuildMapModel(mapId5K, song.TrackId, key5K, mode, slot.Difficulty, "lane_5"));
-
-                    // 4K slot (KALPA uses "lane_4")
-                    long mapId4K = -((i + 1) * 10L + 5 + m);
-                    string key4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{m}";
-                    ByMapId[mapId4K] = (song, slot);
-                    ByMapFile[key4K] = (song, slot);
-                    list.Add(BuildMapModel(mapId4K, song.TrackId, key4K, mode, slot.Difficulty, "lane_4"));
+                    if (charts5K.Count > 0)
+                    {
+                        var slot5K = charts5K[Math.Min(m, charts5K.Count - 1)];
+                        long mapId5K = -((i + 1) * 10L + m);
+                        string key5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{m}";
+                        ByMapId[mapId5K] = (song, slot5K);
+                        ByMapFile[key5K] = (song, slot5K);
+                        var map5K = BuildMapModel(mapId5K, song.TrackId, key5K, mode, slot5K.Difficulty, "lane_5");
+                        trackMaps.Add(map5K);
+                        list.Add(map5K);
+                    }
+                    if (charts4K.Count > 0)
+                    {
+                        var slot4K = charts4K[Math.Min(m, charts4K.Count - 1)];
+                        long mapId4K = -((i + 1) * 10L + 5 + m);
+                        string key4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{m}";
+                        ByMapId[mapId4K] = (song, slot4K);
+                        ByMapFile[key4K] = (song, slot4K);
+                        var map4K = BuildMapModel(mapId4K, song.TrackId, key4K, mode, slot4K.Difficulty, "lane_4");
+                        trackMaps.Add(map4K);
+                        list.Add(map4K);
+                    }
                 }
             }
             return list;
+        }
+
+        private static List<HwaChartSlot> GetChartsForLane(HwaSongEntry song, string laneLabel)
+        {
+            var matched = new List<HwaChartSlot>();
+            for (int i = 0; i < song.Charts.Count; i++)
+            {
+                if (string.Equals(song.Charts[i].LaneType, laneLabel, StringComparison.OrdinalIgnoreCase))
+                    matched.Add(song.Charts[i]);
+            }
+            return matched;
         }
 
         private static byte[] DetectOfficialModes(Il2CppSystem.Collections.Generic.List<Map> officialMaps)
