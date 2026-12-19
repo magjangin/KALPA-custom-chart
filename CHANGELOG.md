@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0] - 2026-12-14
+### Added
+- **커스텀 곡 마라톤 (`CustomMarathon.cs`, `ModConfig` v4):**
+  - 커스텀 곡 시작 시 나머지 커스텀 곡을 무작위 순서로 대기열에 넣고, 결과창(`ScenePlayResult`)에서 목록으로 나갈 때(또는 `CustomMarathonAutoNext` 초 경과 시) `SceneManager.SceneTo<SceneGamePlay>`로 다음 곡을 바로 시작.
+  - 결과창 상단 `Overlay` 배너(진행률·다음 곡·카운트다운) 표시 및 `Esc` 키 중단 지원.
+- **커스텀 노트 스킨 (`CustomNoteSkin.cs`):**
+  - `{GameDir}\CustomNotes\` 폴더의 PNG(`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 및 Sixtar Gate 호환 `Blue`/`Red` 등)를 스캔해 `ControlIngameNote.Setup` 시점에 각 노트 페이지(`PageShortNote`, `PageShortNoteMiss`, `PageLongNote`, `PageLongNotePress`, `PageLongNoteMiss`)의 `Image` 스프라이트 교체.
+- 단위 테스트 1종 추가(총 11/11 통과).
+
 ## [1.2.0] - 2026-12-14
 ### Added
 - **기존 커스텀 차트 레포(Sixtar Gate / PIU RISE / DEFLATE) 통합 표준 설정 규격 (`ConfigVersion=3`):**

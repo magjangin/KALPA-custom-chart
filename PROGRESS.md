@@ -15,3 +15,4 @@
 - [완료] 6. v1.1.0 고도화 — 설정 파일 상세 템플릿(`ConfigVersion=2` 자동 마이그레이션) + 불리언 파서 확장(`ModConfigParser`), 시네마/BGA 배경 영상 재생 및 시네마 감상 모드(`CustomCinema`), `AllPerfect` 훅(`IngameLogic.Hit`) 구현
 - [완료] 7. v1.2.0 통합 표준 기능 완성 — `SaveCustomKey\config.txt` v3 통합 표준 규격(색상 파서·도전 초기화 포함), uGUI 오버레이 실시간 판정바(`JudgmentBar`/`ShapeMask`)·4K/5K 키뷰어(`KeyViewer`/`KeyLabel`), 노트 시각 효과(`NoteEffects`/`NoteCoverMath`: Sudden/Hidden/FadeIn/FadeOut/NoteSway/NoteSpeedChaos) 구현, 빌드(경고 0/오류 0)·배포·단위 테스트 10/10 통과
 - [완료] 8. 인게임 실기 검증 및 핫패스 최적화 완료 — `Track.SegmentMilliseconds` 초기화, `PatternMap` 라운드트립 생성자, FMOD Studio 가상화 3종(`getTimelinePosition`/`getLength`/`getPlaybackState`), 4K 키뷰어 수정, `NoteEffects` 동적 패치·`CREATESAMPLE`·프레임 캐싱·`Overlay._anyVisible` 최적화 완료 후 인게임 정상 플레이 확인
+- [완료] 9. v1.3.0 커스텀 곡 마라톤(`CustomMarathon`) & 커스텀 노트 스킨(`CustomNoteSkin`) 구현, `ConfigVersion=4` 마이그레이션, 빌드(경고 0/오류 0) 및 단위 테스트 11/11 통과 (인게임 실기 확인 대기)

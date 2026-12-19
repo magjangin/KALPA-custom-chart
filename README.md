@@ -15,6 +15,8 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 - **실시간 4K / 5K 키뷰어 (`KeyViewer`):** 4K/5K 자동 대응, InputSystem 키 바인딩 자동 표시, 일반/누름/5K 가운데 키 색상 커스터마이징
 - **노트 챌린지 효과 (`NoteEffects`):** `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 지원 (효과 OFF 시 동적 언패치로 오버헤드 0%)
 - **시네마 / BGA 배경 영상 & 시네마 감상 모드 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정, `CinemaMode` 지원
+- **커스텀 노트 스킨 (`CustomNoteSkin`):** `{GameDir}\CustomNotes\` 폴더의 PNG(`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 등)로 인게임 노트 스프라이트 교체
+- **커스텀 곡 마라톤 (`CustomMarathon`):** 커스텀 곡 시작 시 나머지 커스텀 곡을 무작위 대기열로 구성해 결과창에서 연속 플레이(`CustomMarathonAutoNext` 자동 전환 및 `Esc` 중단 지원)
 - **플레이 보조 & Save Guard:** `AutoPlay`, `AllPerfect` 지원 및 커스텀 곡 / 보조 모드 사용 시 공식 기록 저장·서버 업로드(`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`) 자동 차단
 
 ## 설치 방법
@@ -48,6 +50,8 @@ hwa/
 | `[키뷰어]` | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 실시간 키뷰어 및 색상 |
 | `[노트 효과]` | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 노트 흔들림·속도 카오스·서든·히든·페이드 (`Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 게임 재실행 시 자동 0 초기화) |
 | `[시네마 / BGA]` | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | 커스텀 배경 영상 재생 및 시네마 감상 모드 |
+| `[커스텀 노트 스킨]` | `CustomNotes` | `1` | `{GameDir}\CustomNotes\` PNG 노트 스킨 적용 |
+| `[커스텀 곡 마라톤]` | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | 커스텀 곡 연속 플레이 및 결과창 자동 전환 시간(초) |
 | `[진단]` | `DebugLog` | `0` | MelonLoader 상세 디버그 로그 출력 |
 
 ## 빌드 및 단위 테스트
@@ -57,7 +61,7 @@ hwa/
 # (게임 경로가 다르면 -p:GameDir="경로" 또는 환경 변수 KALPA_GAME_DIR 지정, 배포 생략은 -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 순수 모듈 단위 테스트 (게임 DLL 불필요, 10/10 통과)
+# 순수 모듈 단위 테스트 (게임 DLL 불필요, 11/11 통과)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

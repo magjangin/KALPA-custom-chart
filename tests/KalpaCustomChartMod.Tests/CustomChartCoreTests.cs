@@ -327,5 +327,27 @@ namespace KalpaCustomChartMod.Tests
             float mult = NoteCoverMath.ComputeChaosMultiplier(42, 0.6f, 1.8f);
             Assert.InRange(mult, 0.6f, 1.8f);
         }
+
+        [Fact]
+        public void ModConfig_ParsesCustomNotesAndMarathonSettings()
+        {
+            ModConfig.ApplyText(
+                "CustomNotes=꺼짐\n" +
+                "CustomMarathon=켜짐\n" +
+                "CustomMarathonAutoNext=5.5\n");
+
+            Assert.False(ModConfig.CustomNotes);
+            Assert.True(ModConfig.CustomMarathon);
+            Assert.Equal(5.5f, ModConfig.CustomMarathonAutoNext, 3);
+
+            ModConfig.ApplyText(
+                "CustomNotes=1\n" +
+                "CustomMarathon=0\n" +
+                "CustomMarathonAutoNext=-3\n");
+
+            Assert.True(ModConfig.CustomNotes);
+            Assert.False(ModConfig.CustomMarathon);
+            Assert.Equal(0f, ModConfig.CustomMarathonAutoNext, 3);
+        }
     }
 }

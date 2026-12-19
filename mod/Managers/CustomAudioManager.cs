@@ -17,6 +17,7 @@ namespace KalpaCustomChartMod.Managers
         private static Channel _bgmChannel;
         private static bool _hasBgmSound;
         private static bool _hasBgmChannel;
+        private static bool _isBgmPaused;
         private static uint _bgmLengthMs;
 
         private static Sound _previewSound;
@@ -30,6 +31,7 @@ namespace KalpaCustomChartMod.Managers
 
         public static bool IsBgmLoaded => _hasBgmSound;
         public static bool IsBgmChannelActive => _hasBgmChannel;
+        public static bool IsBgmPaused => _isBgmPaused;
         public static uint BgmLengthMs => _bgmLengthMs;
         public static bool IsPreviewPlaying => _hasPreviewChannel;
 
@@ -109,6 +111,7 @@ namespace KalpaCustomChartMod.Managers
             {
                 if (isResume && _hasBgmChannel)
                 {
+                    _isBgmPaused = false;
                     _bgmChannel.setPaused(false);
                     return;
                 }
@@ -132,6 +135,7 @@ namespace KalpaCustomChartMod.Managers
                 ch.setVolume(Math.Clamp(vol, 0f, 1f));
                 _bgmChannel = ch;
                 _hasBgmChannel = true;
+                _isBgmPaused = false;
                 _cachedFrame = -1;
             }
             catch (Exception ex)
@@ -142,6 +146,7 @@ namespace KalpaCustomChartMod.Managers
 
         public static void SetBgmPaused(bool paused)
         {
+            _isBgmPaused = paused;
             if (!_hasBgmChannel) return;
             try { _bgmChannel.setPaused(paused); } catch { }
         }
@@ -163,6 +168,7 @@ namespace KalpaCustomChartMod.Managers
             _cachedPosMs = 0;
             try { if (_hasBgmChannel) _bgmChannel.stop(); } catch { }
             _hasBgmChannel = false;
+            _isBgmPaused = false;
             try { if (_hasBgmSound) _bgmSound.release(); } catch { }
             _hasBgmSound = false;
             _bgmLengthMs = 0;
