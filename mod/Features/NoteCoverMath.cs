@@ -72,6 +72,24 @@ namespace KalpaCustomChartMod.Features
         public static float DistanceToJudgmentLine(float noteY, float panelY) => noteY + panelY;
 
         /// <summary>
+        /// NoteSpeedChaos: where a point that is really <paramref name="distance"/> px above the judgment line is drawn. Scaling the
+        /// distance (not the absolute position) is what makes every note still reach the line at its own time. Past the line the
+        /// game's own speed is kept, so missed notes leave the screen as usual.
+        /// </summary>
+        public static float ApplySpeed(float distance, float factor) => distance > 0f ? distance * factor : distance;
+
+        /// <summary>Drawn length of a note whose head is at <paramref name="head"/>: both ends move at the same factor.</summary>
+        public static float ScaledLength(float head, float length, float factor)
+            => factor == 1f ? length : ApplySpeed(head + length, factor) - ApplySpeed(head, factor);
+
+        /// <summary>
+        /// The game shows a note this many ms before it reaches the line (negative). Slowed notes cover less distance in that time
+        /// and would pop up in the middle of the lane, so they have to be shown earlier.
+        /// </summary>
+        public static int WidenSpawnOffset(int offsetMs, float minFactor)
+            => minFactor > 0f && minFactor < 1f ? (int)(offsetMs / minFactor) : offsetMs;
+
+        /// <summary>
         /// Alpha of a long note that is being held. Its head stays pinned to the judgment line until it ends, so effects that make
         /// notes appear (Sudden / FadeIn) follow the head, effects that make them vanish (Hidden / FadeOut) follow the tail that is
         /// still coming down, and the fainter of the two wins. Measuring only the head would hide the note for the whole hold.

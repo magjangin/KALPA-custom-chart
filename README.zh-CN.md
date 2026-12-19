@@ -63,7 +63,7 @@ hwa/
 # （游戏路径不同时，指定 -p:GameDir="路径" 或环境变量 KALPA_GAME_DIR；跳过部署请使用 -p:SkipDeploy=true）
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 纯模块单元测试（无需游戏 DLL，17/17 通过）
+# 纯模块单元测试（无需游戏 DLL，26/26 通过）
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

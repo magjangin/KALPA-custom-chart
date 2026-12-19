@@ -1,6 +1,6 @@
 [한국어](../docs/hooks.md) · [English](../docs-en/hooks.md) · [日本語](../docs-ja/hooks.md) · [简体中文](../docs-zh-CN/hooks.md)
 
-# KALPA: Cosmic Symphony 후킹 파이프라인 & 아키텍처 (`v1.3.0`)
+# KALPA: Cosmic Symphony 후킹 파이프라인 & 아키텍처 (`v1.3.1`)
 
 - **대상 엔진 / 백엔드:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
 - **모드 로더:** MelonLoader 0.7.3 (`net6.0` 런타임 + `Il2CppInterop`)
@@ -33,7 +33,7 @@
 | :--- | :--- | :--- |
 | `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | 커스텀 영상이 있을 때 공용 `PlayVisualPartsType.BACKGROUND` 로딩을 스킵하고, `RectViewportBack`에 풀스크린 `VideoPlayer` + `RenderTexture` + `RawImage`를 부착 (영상 오디오 음소거, 250ms 드리프트 보정) |
 | `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` 풀링 캔버스 | IMGUI 스트립 무관하게 동작; 비플레이 중 `_anyVisible` 플래그로 `HideAll()` IL2CPP 호출 0회 유지 |
-| `NoteEffects` | `ControlIngameNote.UpdateNote`(흔들림·속도 카오스), `ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update`(서든·히든·페이드) (**동적 패치**) | 켜진 기능에 필요한 훅만 플레이 시작 때 붙임(OFF 시 트램폴린 오버헤드 0%). 레인 가림은 매 프레임 노트 위치 + 패널 위치 = 판정선까지 거리로 계산하고, 누르는 롱노트의 히든·페이드 아웃은 꼬리로 잰다 |
+| `NoteEffects` | `ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update` (**동적 패치**) | 효과가 하나라도 켜져 있을 때만 플레이 시작 때 붙임(OFF 시 트램폴린 오버헤드 0%). 흔들림·속도 카오스·레인 가림을 모두 매 프레임 노트 위치 + 패널 위치 = 판정선까지 거리로 계산한다. 속도 카오스는 거리와 롱노트 길이에 배율을 곱하고 노트를 더 일찍 꺼내며, 누르는 롱노트의 히든·페이드 아웃은 꼬리로 잰다 |
 | `CustomNoteSkin` | `ControlIngameNote.Setup` | `{GameDir}\CustomNotes\` PNG를 스캔해 5개 `ControlIngameNotePage`(`Odd`/`Even`) 하위 `Image` 스프라이트 교체 |
 | `CustomMarathon` | `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync`, `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` | 커스텀 곡 무작위 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 |
 | `CustomAudioManager` | FMOD Core System (`MODE.CREATESAMPLE` + `Time.frameCount` 프레임 캐시) | RAM 선디코딩으로 플레이 중 디스크 I/O·스트림 락 경합 제거, 프레임당 FMOD P/Invoke 최대 1회 |

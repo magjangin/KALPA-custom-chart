@@ -18,4 +18,5 @@
 - [完了] 7. v1.2.0 統合標準機能の完成 — `SaveCustomKey\config.txt` v3 統合標準規格（カラーパーサー・チャレンジ初期化含む）、uGUI オーバーレイリアルタイム判定バー（`JudgmentBar`/`ShapeMask`）・4K/5K キービューア（`KeyViewer`/`KeyLabel`）、ノーツ視覚効果（`NoteEffects`/`NoteCoverMath`: Sudden/Hidden/FadeIn/FadeOut/NoteSway/NoteSpeedChaos）実装、ビルド（警告 0 / エラー 0）・デプロイ・単体テスト 10/10 通過
 - [完了] 8. ゲーム内実機検証およびホットパス最適化完了 — `Track.SegmentMilliseconds` 初期化、`PatternMap` ラウンドトリップコンストラクタ、FMOD Studio 仮想化 3 種（`getTimelinePosition`/`getLength`/`getPlaybackState`）、4K キービューア修正、`NoteEffects` 動的パッチ・`CREATESAMPLE`・フレームキャッシング・`Overlay._anyVisible` 最適化完了後、ゲーム内正常プレイ確認
 - [完了] 9. v1.3.0 カスタム曲マラソン（`CustomMarathon`）とカスタムノーツスキン（`CustomNoteSkin`）を実装、`ConfigVersion=4` マイグレーション
-- [完了] 10. サドゥン・ヒドゥン・フェードを判定線までの実距離で計算するよう修正（押下中のロングノーツを含む）、v1.3.0 と統合してデプロイ、単体テスト 17/17 通過（ゲーム内確認は未実施、`NoteSway`・`NoteSpeedChaos` の位置計算は未修正）
+- [完了] 10. サドゥン・ヒドゥン・フェードを判定線までの実距離で計算するよう修正（押下中のロングノーツを含む）、v1.3.0 と統合してデプロイ、単体テスト 17/17 通過（ゲーム内確認は未実施）
+- [完了] 11. v1.3.1 `NoteSway`・`NoteSpeedChaos` を毎フレーム判定線までの実距離で計算するよう修正（ロングノーツの長さ・ノーツの出現距離を含む）、単体テスト 26/26 通過（ゲーム内確認は未実施）
