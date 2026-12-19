@@ -25,7 +25,7 @@
   dotnet build mod/KalpaCustomChartMod.csproj -c Release
   ```
   - 출력/배포 경로: `$(GameDir)\Mods\KalpaCustomChartMod.dll` (배포 생략 시 `-p:SkipDeploy=true`, 게임 경로 오버라이드 시 `KALPA_GAME_DIR` 환경변수/MSBuild 프로퍼티 사용)
-- **순수 단위 테스트 (`InvariantGlobalization=true`, 16/16 통과, 커스텀 노트 스킨·마라톤 변경분까지 넣으면 17):**
+- **순수 단위 테스트 (`InvariantGlobalization=true`, 17/17 통과):**
   ```powershell
   dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
   ```

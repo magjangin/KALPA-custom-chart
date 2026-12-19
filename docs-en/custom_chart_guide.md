@@ -2,7 +2,7 @@
 
 > This is a translation of the Korean document.
 
-# KALPA Custom Chart Mod v1.2.0 User Guide
+# KALPA Custom Chart Mod v1.3.0 User Guide
 
 ## 1. Basic Usage
 
@@ -75,7 +75,7 @@ hwa/
 ## 3. Configuration File (`{GameDir}\SaveCustomKey\config.txt`)
 
 - Any saved changes automatically apply the next time you enter a song without restarting the game.
-- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=3`) while preserving existing values.
+- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=4`) while preserving existing values.
 - **Extended Boolean Support:**
   - True: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - False: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`

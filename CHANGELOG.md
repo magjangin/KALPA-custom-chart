@@ -7,7 +7,15 @@
   - 결과창 상단 `Overlay` 배너(진행률·다음 곡·카운트다운) 표시 및 `Esc` 키 중단 지원.
 - **커스텀 노트 스킨 (`CustomNoteSkin.cs`):**
   - `{GameDir}\CustomNotes\` 폴더의 PNG(`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 및 Sixtar Gate 호환 `Blue`/`Red` 등)를 스캔해 `ControlIngameNote.Setup` 시점에 각 노트 페이지(`PageShortNote`, `PageShortNoteMiss`, `PageLongNote`, `PageLongNotePress`, `PageLongNoteMiss`)의 `Image` 스프라이트 교체.
-- 단위 테스트 1종 추가(총 11/11 통과).
+
+### Changed
+- 4K·5K 채보를 나눠서 실제로 있는 쪽만 곡 목록에 넣고, 일시정지하면 커스텀 음원과 배경 영상도 함께 멈춥니다.
+
+### Fixed (2026-12-19)
+- **서든·히든·페이드 인·페이드 아웃이 제대로 걸리지 않던 문제 (`NoteEffects.cs`, `NoteCoverMath.cs`):** 곡 시작부터의 절대 위치로 계산하던 것을, 매 프레임 판정선까지의 실제 거리로 계산합니다. 누르고 있는 롱노트는 히든·페이드 아웃을 꼬리 위치로 재서 누르는 내내 사라지지 않습니다.
+
+### 검증
+- 단위 테스트 17/17 통과, Release 빌드 경고 0 / 오류 0. **인게임 실기는 아직 확인하지 않았습니다**(2026-12-14 게임 업데이트 이후 모드를 켠 적이 없음).
 
 ## [1.2.0] - 2026-12-14
 ### Added

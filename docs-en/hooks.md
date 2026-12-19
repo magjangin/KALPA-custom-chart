@@ -2,7 +2,7 @@
 
 > This is a translation of the Korean document.
 
-# KALPA: Cosmic Symphony Hooking Pipeline & Architecture (`v1.2.0`)
+# KALPA: Cosmic Symphony Hooking Pipeline & Architecture (`v1.3.0`)
 
 - **Target Engine / Backend:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
 - **Mod Loader:** MelonLoader 0.7.3 (`net6.0` runtime + `Il2CppInterop`)
@@ -35,5 +35,7 @@
 | :--- | :--- | :--- |
 | `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | Skips shared `PlayVisualPartsType.BACKGROUND` loading when a custom video exists, and attaches a fullscreen `VideoPlayer` + `RenderTexture` + `RawImage` to `RectViewportBack` (video audio muted, 250ms drift correction) |
 | `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` pooled canvas | Works regardless of IMGUI stripping; keeps `HideAll()` IL2CPP calls at zero outside gameplay via `_anyVisible` flag |
-| `NoteEffects` | `ControlIngameNote.UpdateNote` / `Hide` (**dynamic patch**) | Dynamically applies Harmony patches only when `ModConfig.AnyNoteVisualEffect` is `true` (0% trampoline overhead when OFF), and caches `CanvasGroup` to eliminate repeated `GetComponent` calls |
+| `NoteEffects` | `ControlIngameNote.UpdateNote` (sway / speed chaos), `ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update` (Sudden / Hidden / Fade) (**dynamic patch**) | Attaches only the hooks the enabled features need when play starts (0% trampoline overhead when OFF). Lane cover uses the real distance to the judgment line (note position + panel position) every frame; Hidden / Fade Out on a held long note follow its tail |
+| `CustomNoteSkin` | `ControlIngameNote.Setup` | Scans `{GameDir}\CustomNotes\` PNGs and replaces the `Image` sprites under the 5 `ControlIngameNotePage`s (`Odd`/`Even`) |
+| `CustomMarathon` | `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync`, `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` | Random back-to-back custom songs, result-screen `Overlay` banner, `Esc` to stop, `CustomMarathonAutoNext` auto-advance |
 | `CustomAudioManager` | FMOD Core System (`MODE.CREATESAMPLE` + `Time.frameCount` frame cache) | Pre-decodes to RAM to eliminate disk I/O and stream lock contention during play; at most 1 FMOD P/Invoke per frame |

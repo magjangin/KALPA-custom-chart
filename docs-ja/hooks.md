@@ -2,7 +2,7 @@
 
 > このドキュメントは韓国語版の翻訳です。
 
-# KALPA: Cosmic Symphony フックパイプライン & アーキテクチャ (`v1.2.0`)
+# KALPA: Cosmic Symphony フックパイプライン & アーキテクチャ (`v1.3.0`)
 
 - **対象エンジン / バックエンド:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
 - **Mod ローダー:** MelonLoader 0.7.3 (`net6.0` ランタイム + `Il2CppInterop`)
@@ -35,5 +35,7 @@
 | :--- | :--- | :--- |
 | `CustomCinema` | `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` + `ControlIngameBase.UI.RectViewportBack` | カスタム動画がある場合は共用 `PlayVisualPartsType.BACKGROUND` の読み込みをスキップし、`RectViewportBack` にフルスクリーン `VideoPlayer` + `RenderTexture` + `RawImage` を配置（動画音声ミュート、250ms ドリフト補正） |
 | `Overlay` / `JudgmentBar` / `KeyViewer` | `Core.OnUpdate` + uGUI `ScreenSpaceOverlay` プールキャンバス | IMGUI ストリッピングに非依存で動作; 非プレイ時は `_anyVisible` フラグにより `HideAll()` の IL2CPP 呼び出しを 0 回に維持 |
-| `NoteEffects` | `ControlIngameNote.UpdateNote` / `Hide` (**動的パッチ**) | `ModConfig.AnyNoteVisualEffect` が `true` のときのみ動的に Harmony パッチを適用（OFF 時はトランポリンオーバーヘッド 0%）、`CanvasGroup` キャッシングで反復 `GetComponent` 呼び出しを除去 |
+| `NoteEffects` | `ControlIngameNote.UpdateNote`（揺れ・速度カオス）、`ControlIngameNote.Show`/`Hide` + `ControlIngameNotePanelLogic.Update`（サドゥン・ヒドゥン・フェード） (**動的パッチ**) | 有効な機能に必要なフックだけをプレイ開始時に適用（OFF 時はトランポリンオーバーヘッド 0%）。レーンカバーは毎フレーム、ノーツ位置 + パネル位置 = 判定線までの実距離で計算し、押下中のロングノーツのヒドゥン・フェードアウトは末尾で測る |
+| `CustomNoteSkin` | `ControlIngameNote.Setup` | `{GameDir}\CustomNotes\` の PNG を読み込み、5 つの `ControlIngameNotePage`（`Odd`/`Even`）配下の `Image` スプライトを差し替え |
+| `CustomMarathon` | `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync`, `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` | カスタム曲のランダム連続プレイ、リザルト画面の `Overlay` バナー、`Esc` で中断、`CustomMarathonAutoNext` 自動切り替え |
 | `CustomAudioManager` | FMOD Core System (`MODE.CREATESAMPLE` + `Time.frameCount` フレームキャッシュ) | RAM 事前デコードによりプレイ中のディスク I/O・ストリームロック競合を排除、フレームあたり FMOD P/Invoke 最大 1 回 |
