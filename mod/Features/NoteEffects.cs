@@ -193,8 +193,8 @@ namespace KalpaCustomChartMod.Features
         private static Vector2 Move(TrackedNote note, Vector2 pos, float panelY, float factor, bool sway, float songSec, float pixelsPerSec)
         {
             Vector2 size = note.Rect.sizeDelta;
-            if (!note.Moved || !Same(pos, note.WrittenPos)) note.BasePos = pos;
-            if (!note.Moved || !Same(size, note.WrittenSize)) note.BaseSize = size;
+            if (!note.Moved || !IsOwnWrite(pos, note.WrittenPos)) note.BasePos = pos;
+            if (!note.Moved || !IsOwnWrite(size, note.WrittenSize)) note.BaseSize = size;
 
             float head = NoteCoverMath.DistanceToJudgmentLine(note.BasePos.y, panelY);
             Vector2 newPos = note.BasePos;
@@ -218,13 +218,21 @@ namespace KalpaCustomChartMod.Features
 
             if (!Same(newPos, pos)) note.Rect.anchoredPosition = newPos;
             if (!Same(newSize, size)) note.Rect.sizeDelta = newSize;
-            note.WrittenPos = newPos;
-            note.WrittenSize = newSize;
+            // Unity hands a written rect back slightly rounded, so remember what it returns, not what was asked for.
+            note.WrittenPos = note.Rect.anchoredPosition;
+            note.WrittenSize = note.Rect.sizeDelta;
             note.Moved = true;
             return newPos;
         }
 
         private static bool Same(Vector2 a, Vector2 b) => a.x == b.x && a.y == b.y;
+
+        /// <summary>
+        /// Positions count from the start of the song (hundreds of thousands of px), where a float is only good to a fraction of a px.
+        /// Mistaking our own rounded value for a fresh one would apply the factor again every frame and throw the note off the lane.
+        /// </summary>
+        private static bool IsOwnWrite(Vector2 current, Vector2 written)
+            => Math.Abs(current.x - written.x) < 0.5f && Math.Abs(current.y - written.y) < 0.5f;
 
         /// <summary>
         /// Shows notes early enough for the slowest NoteSpeedChaos factor. The game rewrites this value at the end of every running

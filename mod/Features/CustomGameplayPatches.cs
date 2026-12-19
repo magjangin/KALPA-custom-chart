@@ -404,26 +404,16 @@ namespace KalpaCustomChartMod.Features
         [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.SetPause))]
         private static class Patch_SceneGamePlay_SetPause
         {
+            // Pausing only: Patch_NotePanelLogic_AudioSync starts the music again.
             private static void Postfix(bool pause)
             {
+                if (!pause) return;
+
                 if (CustomAudioManager.IsBgmChannelActive)
-                    CustomAudioManager.SetBgmPaused(pause);
+                    CustomAudioManager.SetBgmPaused(true);
 
                 if (CustomCinema.IsActive)
-                    CustomCinema.SetPaused(pause);
-            }
-        }
-
-        [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.UnPause))]
-        private static class Patch_SceneGamePlay_UnPause
-        {
-            private static void Postfix()
-            {
-                if (CustomAudioManager.IsBgmChannelActive)
-                    CustomAudioManager.SetBgmPaused(false);
-
-                if (CustomCinema.IsActive)
-                    CustomCinema.SetPaused(false);
+                    CustomCinema.SetPaused(true);
             }
         }
 
@@ -443,28 +433,35 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
+        /// <summary>
+        /// The game's own sync runs for custom songs too: it reads the position through EventInstance.getTimelinePosition, which is
+        /// patched above. Do not recompute playTime here - its type and the correction formula change with game updates.
+        /// </summary>
         [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.SetPlayTimeFromAudioSync))]
         private static class Patch_NotePanelLogic_AudioSync
         {
-            private static bool Prefix(ControlIngameNotePanelLogic __instance)
+            private static bool Prefix()
             {
                 if (!IsActiveCustomPlay || !CustomAudioManager.IsBgmChannelActive)
                     return true;
 
-                if (CustomAudioManager.TryGetBgmPositionMs(out int posMs))
+                // Resuming never calls Play(isResume: true), so the music is started here.
+                // KNOWN ISSUE (measured 2026-12-19): the game syncs once more before it starts its 3 s rewind, so the music starts then
+                // and the chart jumps 3 s ahead when the rewind ends. It has to start after isResumeAnimating has gone back to false.
+                if (CustomAudioManager.IsBgmPaused)
                 {
-                    int syncedMs = posMs + __instance.sync;
-                    __instance.audioTime = syncedMs;
-
-                    int currentPlayMs = (int)(__instance.playTime * 1000f);
-                    if (Math.Abs(syncedMs - currentPlayMs) > __instance.audioTimeModifyConstant)
-                        __instance.playTime = syncedMs * 0.001f;
-
+                    CustomAudioManager.PlayBgm(true);
                     if (CustomCinema.IsActive)
-                        CustomCinema.SyncWithAudioTime(posMs);
+                        CustomCinema.Play(true);
                 }
 
-                return false;
+                // Once the music has ended the patched position reads 1 ms and the game would rewind the chart: let playTime run on.
+                if (!CustomAudioManager.TryGetBgmPositionMs(out int posMs))
+                    return false;
+
+                if (CustomCinema.IsActive)
+                    CustomCinema.SyncWithAudioTime(posMs);
+                return true;
             }
         }
 

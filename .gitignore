@@ -12,6 +12,8 @@ mod/bin/
 mod/obj/
 tests/**/bin/
 tests/**/obj/
+tools/**/bin/
+tools/**/obj/
 
 # IDE & temporary files
 .vs/
