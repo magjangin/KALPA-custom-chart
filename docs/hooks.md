@@ -23,8 +23,10 @@
 | `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | 커스텀 곡 컨텍스트 초기화, FMOD `CREATESAMPLE` BGM 선행 로드, 일시정지/재개/정리 |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 커스텀 오디오 키(`CUSTOM_...`)의 FMOD Bank 로드 스킵 및 빈 `EventInstance` 반환 |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 가상화 3종:** `SceneGamePlay.Load`의 `pos > 0` 대기 루프 통과, `audioLengthInt` 공급, `OnEnterFrame`의 재생 중(`PLAYING`)/종료(`STOPPED`) 상태 동기화 |
-| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay`/`CinemaMode` 적용, 타임라인 동기화 |
-| `CustomGameplayPatches` | `IngameLogic.Hit` | `AllPerfect` 최고 배율 등급 오버라이드 및 실시간 `JudgmentBar` FAST/SLOW 오차 등록 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `SetPlayTimeFromAudioSync` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay`/`CinemaMode` 적용, 타임라인 동기화 |
+| `CustomGameplayPatches` | `EventInstance.setPitch` | 커스텀 곡의 빈 핸들에 온 `setPitch(0)`/`setPitch(1)`로 음악·영상을 멈추고 다시 튼다(일시정지, 되감기 뒤 재개, 게임 오버) |
+| `CustomGameplayPatches` | `ControlIngameActionManager.ActionPress` | 키뷰어 레인 상태 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.IngameLogic_OnNoteHit` / `IngameLogic.AddInput` | 실시간 `JudgmentBar` FAST/SLOW 오차 등록(`AddInput`은 롱노트를 뗀 시각 기록용). `AllPerfect`는 `Setup` 뒤 판정 범위를 바꾼 사본으로 처리 |
 | `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — 커스텀 곡 또는 보조 모드 사용 시 기록 저장·서버 업로드 차단 |
 
 ## 3. 시네마(BGA) · 오버레이 · 노트 효과 & 성능 최적화

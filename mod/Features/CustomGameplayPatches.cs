@@ -239,7 +239,7 @@ namespace KalpaCustomChartMod.Features
         [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.Setup))]
         private static class Patch_NotePanelLogic_Setup
         {
-            private static void Prefix(ref PatternMap patternMap, string laneType, ref bool autoMode)
+            private static void Prefix(ControlIngameNotePanelLogic __instance, ref PatternMap patternMap, string laneType, ref bool autoMode)
             {
                 ModConfig.ReloadIfChanged(msg => MelonLogger.Msg(msg));
 
@@ -251,7 +251,12 @@ namespace KalpaCustomChartMod.Features
                 }
 
                 if (ModConfig.AutoPlay || ModConfig.CinemaMode)
-                    autoMode = true;
+                {
+                    if (IsInSceneGamePlay(__instance))
+                        autoMode = true;
+                    else
+                        MelonLogger.Msg("[AutoPlay] Ignored: only normal play blocks record upload (not ghost, multiplayer, practice or tutorial).");
+                }
 
                 if (CustomTrackRegistry.TryGetMapById(CustomTrackRegistry.ActiveCustomMapId, out var song, out var slot))
                 {
@@ -262,62 +267,98 @@ namespace KalpaCustomChartMod.Features
 
             private static void Postfix(ControlIngameNotePanelLogic __instance, string laneType)
             {
-                PlayState.BeginPlay(__instance, laneType);
+                PlayState.BeginPlay(__instance, laneType); // reads the original judgment ranges, so it has to run first
+                if (ModConfig.AllPerfect && IsInSceneGamePlay(__instance))
+                    ApplyAllPerfect(__instance.ingameLogic);
             }
         }
 
-        [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.PressAction))]
-        private static class Patch_NotePanelLogic_PressAction
+        /// <summary>
+        /// The game invokes this through a delegate for every lane event, autoplay included. Do not hook
+        /// ControlIngameNotePanelLogic.PressAction instead: it is inlined when one frame has 2 or more inputs.
+        /// </summary>
+        [HarmonyPatch(typeof(ControlIngameActionManager), nameof(ControlIngameActionManager.ActionPress))]
+        private static class Patch_IngameActionManager_ActionPress
         {
-            private static void Postfix(byte lane, bool isDown)
-            {
-                PlayState.SetLanePressed(lane, isDown);
-            }
+            private static void Postfix(int lane, bool isPress) => PlayState.SetLanePressed(lane, isPress);
         }
 
-        [HarmonyPatch(typeof(IngameLogic), nameof(IngameLogic.Hit))]
-        private static class Patch_IngameLogic_Hit
+        /// <summary>
+        /// IngameLogic.Hit is inlined into AddInput and Seek (build 27654747), so a patch on it never runs. AllPerfect therefore widens
+        /// the best grade up to the last range that still counts as a hit; index 3 is the game's "too early / too late" miss.
+        /// The game's config objects are static and shared, so this play gets its own copy.
+        /// </summary>
+        private static void ApplyAllPerfect(IngameLogic logic)
         {
-            private static void Prefix(IngameLogic __instance, ref IngameLogicConfig.GradeConfig gradeConfig, ref int gradeIndex)
+            try
             {
-                if (!ModConfig.AllPerfect || __instance?.config?.gradeConfigs == null)
+                var original = logic?.config;
+                var grades = original?.gradeConfigs;
+                if (grades == null || grades.Length == 0)
                     return;
 
-                var grades = __instance.config.gradeConfigs;
-                int bestIndex = -1;
-                double bestMultiply = double.MinValue;
-                IngameLogicConfig.GradeConfig bestConfig = null;
+                int widest = 0;
+                for (int i = 0; i < grades.Length && i < MissGradeIndex; i++)
+                    widest = Math.Max(widest, grades[i].RangeTimeMilliseconds);
 
+                var copy = new Il2CppReferenceArray<IngameLogicConfig.GradeConfig>(grades.Length);
                 for (int i = 0; i < grades.Length; i++)
                 {
                     var g = grades[i];
-                    if (g != null && g.ScoreMultiply > bestMultiply)
+                    copy[i] = new IngameLogicConfig.GradeConfig(i == 0 ? widest : g.RangeTimeMilliseconds, g.ScoreMultiply, g.PreserveCombo)
                     {
-                        bestMultiply = g.ScoreMultiply;
-                        bestIndex = i;
-                        bestConfig = g;
-                    }
+                        _Positive_k__BackingField = g.Positive,
+                    };
                 }
-
-                if (bestConfig != null)
-                {
-                    gradeConfig = bestConfig;
-                    gradeIndex = bestIndex;
-                }
+                logic.config = new IngameLogicConfig(copy, original.MaxBaseScore);
             }
-
-            private static void Postfix(INoteInfoReadOnly targetNote, int gradeIndex, bool longNoteIng, bool longNoteEnd, int timeMilliseconds)
+            catch (Exception ex)
             {
-                if (!ModConfig.EnableJudgmentBar || targetNote == null)
-                    return;
+                MelonLogger.Warning($"[AllPerfect] Could not change the judgment ranges: {ex.Message}");
+            }
+        }
 
+        private const int MissGradeIndex = 3;
+
+        /// <summary>
+        /// AutoPlay and AllPerfect only work here: ghost and multiplayer scenes upload results without going through the save guard below.
+        /// Compare the panel itself. Its own ControlIngameBase is still null in a Setup prefix.
+        /// </summary>
+        private static bool IsInSceneGamePlay(ControlIngameNotePanelLogic logic)
+        {
+            var scenePanel = UnityEngine.Object.FindObjectOfType<SceneGamePlay>()?.ControlIngameBase?.ControlIngameNotePanelLogic;
+            return scenePanel != null && logic != null && scenePanel.Pointer == logic.Pointer;
+        }
+
+        // Time of the input AddInput is handling right now (ms), or null outside of it (e.g. a hold that Seek completes).
+        private static int? _currentInputMs;
+
+        [HarmonyPatch(typeof(IngameLogic), nameof(IngameLogic.AddInput))]
+        private static class Patch_IngameLogic_AddInput
+        {
+            private static void Prefix(int timeMilliSeconds) => _currentInputMs = timeMilliSeconds;
+            private static void Postfix() => _currentInputMs = null;
+        }
+
+        [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.IngameLogic_OnNoteHit))]
+        private static class Patch_NotePanelLogic_OnNoteHit
+        {
+            private static void Postfix(IngameLogic.NoteHitEventArgs e)
+            {
                 // Skip intermediate long-note hold ticks so JudgmentBar tracks actual hit/release timing
-                if (longNoteIng && !longNoteEnd)
+                if (!ModConfig.EnableJudgmentBar || e == null || (e.LongIng && !e.LongEnd))
                     return;
 
-                int targetTime = longNoteEnd ? targetNote.TimeMilliseconds + targetNote.ParameterA : targetNote.TimeMilliseconds;
-                float deltaMs = timeMilliseconds - targetTime;
-                JudgmentBar.RegisterHit(deltaMs, gradeIndex);
+                // For a press the event already carries input time - note time. For a release it carries 0.
+                int deltaMs = e.TimeMilliseconds;
+                if (e.LongEnd)
+                {
+                    var note = e.NoteInfo;
+                    if (_currentInputMs == null || note == null)
+                        return;
+                    deltaMs = _currentInputMs.Value - (note.TimeMilliseconds + note.ParameterA);
+                }
+                JudgmentBar.RegisterHit(deltaMs, e.GradeIndex);
             }
         }
 
@@ -375,16 +416,50 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
+        /// <summary>
+        /// The game stops its music with setPitch(0) (pause, game over, leaving) and starts it again with setPitch(1), which on resume
+        /// comes after the 3 s rewind. A custom song's event handle is empty, so the same calls drive our music and video here.
+        /// </summary>
+        [HarmonyPatch(typeof(Il2CppFMOD.Studio.EventInstance), nameof(Il2CppFMOD.Studio.EventInstance.setPitch))]
+        private static class Patch_EventInstance_SetPitch
+        {
+            private static bool Prefix(ref Il2CppFMOD.Studio.EventInstance __instance, float pitch, ref Il2CppFMOD.RESULT __result)
+            {
+                if (!PlayState.IsPlaying || !IsActiveCustomPlay || __instance.handle != IntPtr.Zero)
+                    return true;
+
+                // Other empty handles (a missing sound effect) also get pitch 1: they must not start the music while the game is stopped.
+                if (pitch <= 0f)
+                    SetCustomPlaybackPaused(true);
+                else if (CustomAudioManager.IsBgmPaused && !PlayState.IsPaused && !PlayState.IsRewinding)
+                    SetCustomPlaybackPaused(false);
+
+                __result = Il2CppFMOD.RESULT.OK;
+                return false;
+            }
+        }
+
+        private static void SetCustomPlaybackPaused(bool paused)
+        {
+            if (CustomAudioManager.IsBgmChannelActive)
+                CustomAudioManager.SetBgmPaused(paused);
+
+            if (CustomCinema.IsActive)
+                CustomCinema.SetPaused(paused);
+        }
+
         [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.Play))]
         private static class Patch_NotePanelLogic_Play
         {
             private static void Postfix(bool isResume)
             {
-                if (IsActiveCustomPlay && CustomAudioManager.IsBgmLoaded && (isResume || !CustomAudioManager.IsBgmChannelActive))
-                    CustomAudioManager.PlayBgm(isResume);
+                if (isResume) return; // the setPitch(1) that follows starts the music again
+
+                if (IsActiveCustomPlay && CustomAudioManager.IsBgmLoaded && !CustomAudioManager.IsBgmChannelActive)
+                    CustomAudioManager.PlayBgm(false);
 
                 if (CustomCinema.IsActive)
-                    CustomCinema.Play(isResume);
+                    CustomCinema.Play(false);
             }
         }
 
@@ -393,27 +468,18 @@ namespace KalpaCustomChartMod.Features
         {
             private static void Postfix()
             {
-                if (CustomAudioManager.IsBgmChannelActive)
-                    CustomAudioManager.SetBgmPaused(true);
-
-                if (CustomCinema.IsActive)
-                    CustomCinema.SetPaused(true);
+                SetCustomPlaybackPaused(true);
+                PlayState.ReleaseAllLanes(); // a key let go while paused sends no event
             }
         }
 
         [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.SetPause))]
         private static class Patch_SceneGamePlay_SetPause
         {
-            // Pausing only: Patch_NotePanelLogic_AudioSync starts the music again.
+            // Pausing only: Patch_EventInstance_SetPitch starts the music again.
             private static void Postfix(bool pause)
             {
-                if (!pause) return;
-
-                if (CustomAudioManager.IsBgmChannelActive)
-                    CustomAudioManager.SetBgmPaused(true);
-
-                if (CustomCinema.IsActive)
-                    CustomCinema.SetPaused(true);
+                if (pause) SetCustomPlaybackPaused(true);
             }
         }
 
@@ -444,16 +510,6 @@ namespace KalpaCustomChartMod.Features
             {
                 if (!IsActiveCustomPlay || !CustomAudioManager.IsBgmChannelActive)
                     return true;
-
-                // Resuming never calls Play(isResume: true), so the music is started here.
-                // KNOWN ISSUE (measured 2026-12-19): the game syncs once more before it starts its 3 s rewind, so the music starts then
-                // and the chart jumps 3 s ahead when the rewind ends. It has to start after isResumeAnimating has gone back to false.
-                if (CustomAudioManager.IsBgmPaused)
-                {
-                    CustomAudioManager.PlayBgm(true);
-                    if (CustomCinema.IsActive)
-                        CustomCinema.Play(true);
-                }
 
                 // Once the music has ended the patched position reads 1 ms and the game would rewind the chart: let playTime run on.
                 if (!CustomAudioManager.TryGetBgmPositionMs(out int posMs))

@@ -20,6 +20,7 @@
 - `Il2Cppmscorlib.dll` 참조 시 `<Nullable>enable</Nullable>`은 `CS0656` 유발 → `<Nullable>disable</Nullable>` 유지.
 - `TrackCoverManager.AddTrackCover` / `AddSkipClearKey`는 `static` 메서드.
 - `Pack`/`Track`/`Map` 생성자 메타데이터 참조를 위해 `Il2CppNewtonsoft.Json.dll` 참조 필요.
+- **코루틴·람다 클래스를 `typeof(..._d__53)`처럼 번호까지 써서 참조하지 말 것:** 번호는 게임 업데이트 때마다 바뀔 수 있다(빌드 27370358 `d__53` → 27654747 `d__51`). 이름 앞부분으로 찾아 `TargetMethod`로 넘긴다(`CustomJackets.Patch_PlayListItem_LoadTrackThumbnailAsync_MoveNext`).
 
 ## 5. 노트 위치와 `UpdateNote` (2026-12-19, buildid 27370358 기계어로 확인)
 - **`ControlIngameNote`의 `anchoredPosition.y`는 화면 위치가 아니다:** `SetPosition(bool isPress)`가 `(CalculateTriggeredTime(머리) - 정지 보정) × PixelsPerSecond`, 즉 곡 시작부터의 절대 위치를 쓰고, 스크롤은 `SetNotePanelPosition`이 패널 전체를 `-현재시각 × PixelsPerSecond`로 내려서 한다. 판정선까지 거리는 둘을 더해야 나온다.
@@ -31,3 +32,20 @@
   - 게임은 노트를 **시간**으로 꺼낸다(`ControlIngameNoteLogic.offsetTimeMilliseconds.Item1 = -(topPos + NOTE_MARGIN) / PPS`). 0.6배 노트는 레인 60% 높이에서 튀어나오므로 이 값을 최소 배율로 나눠 넓힌다. 게임이 `Update` 끝에서 매 프레임 다시 쓰고(일시정지 중에는 안 씀) 모드는 그 뒤에 고쳐 쓰므로, 내가 쓴 값과 같으면 건너뛰어야 계속 커지지 않는다. 노트 풀이 모자라면 게임이 `CreateControlNote`로 새로 만든다.
   - 게임은 노트 위치·길이를 `SetPosition(bool)`에서만 쓴다(x는 늘 0). 읽은 값이 내가 마지막에 쓴 값과 다르면 게임이 새로 쓴 것으로 보고 기준값을 갱신한다.
 - 위 내용은 모두 기계어와 단위 테스트로만 확인했고 **실기로는 보지 못했다**.
+
+## 6. 인라인으로 죽은 훅 (2026-12-28, buildid 27654747 기계어로 확인)
+- **증상:** 오류가 하나도 없는데 기능만 안 된다. IL2CPP 컴파일러가 함수를 호출부에 합치면 원래 함수는 남아 있지만 아무도 부르지 않아, 거기에 건 Harmony 패치는 성공하고도 불리지 않는다.
+- **이름 대조로는 못 찾는다.** 인터롭에 타입·메서드가 있는지 보는 점검은 모두 통과한다. `GameAssembly.dll`에서 그 함수 주소로 가는 `call`/`jmp`(E8/E9 상대 주소)를 세어 0곳인지 볼 것. 델리게이트·가상 함수·코루틴 생성은 0곳이 정상이다. Cpp2IL ISIL 글자 검색으로 세면 큰 코루틴의 점프 테이블을 못 따라가 0으로 잘못 나온다.
+- **이번 빌드에서 죽은 것:** `IngameLogic.Hit`(12-14 빌드에서는 2곳, 지금 0곳. `AddInput`·`Seek`에 합쳐짐), `ControlIngameNotePanelLogic.PressAction`(한 프레임에 입력이 하나일 때만 불리고 둘 이상이면 합쳐진 코드가 돈다), `SceneGamePlay.LoadPlayBGM`(`Load`에 합쳐짐. 커스텀 음악은 `EnsureCustomContextFromScene`이 대신 불러와 문제없음), `IsCanSavePlayRecord`(앞에 있는 `IsCanSendApiPlayEnd`가 막으므로 저장 차단은 유지됨).
+- **일시정지 재개를 `SetPlayTimeFromAudioSync`에서 처리하지 말 것:** 게임은 되감기를 시작하기 직전에 이 함수를 한 번 부른다. 거기서 음악을 틀면 3초 먼저 나온다. `Play(isResume: true)`도 일반 플레이의 재개에서는 불리지 않는다.
+- **고스트·멀티 플레이에는 기록 차단이 없다:** `SceneGhostPlay`·`SceneMultiPlay`는 `ApiPlayEnd`를 직접 만들고, Save Guard는 `SceneGamePlay`에만 걸려 있다. 판정이나 입력을 바꾸는 기능은 `IsInSceneGamePlay`로 막을 것(`AutoPlay`·`CinemaMode`·`AllPerfect`가 쓴다). 패널의 `ControlIngameBase`는 `Setup` 안에서 채워져 Prefix에서는 비어 있으므로, 장면이 들고 있는 패널과 포인터를 견준다.
+
+## 7. 커스텀 곡이 찢어져 들릴 때 (2026-12-28, 게임의 `fmodstudio.dll` 2.03.09로 측정)
+- **결론: 헤드셋 문제였다(사용자 판단).** 모드를 뜯기 전에 `music.ogg`를 게임 밖에서, 다른 스피커로도 들어 볼 것. summertime 실기 42초에서 끊김·음악 멈춤·넘침은 0이었고, 음악만 출력한 결과는 `음원 × 0.6`과 같았다(차이 0.000015).
+- 아래 둘은 실제로 있는 결함이지만 그 찢어짐의 원인은 아니었다. v1.3.6·v1.3.7에서 고쳤다가 사용자 요청으로 되돌려 **지금 코드(v1.3.5)에는 남아 있다.**
+  - **낱개 `.ogg`·`.mp3`는 FMOD가 언제나 PCM16으로 풀어** 0dB를 넘는 꼭대기가 잘린다(`CREATESOUNDEXINFO.format`을 `PCMFLOAT`로 줘도 무시). 공식 곡(FSB)은 float다. 고칠 때는 NVorbis(`ClipSamples = false`)로 풀어 `OPENMEMORY | OPENRAW` + `PCMFLOAT`로 넣으면 된다. 인터롭의 `CREATESOUNDEXINFO`는 콜백 델리게이트가 있어 `ref`로 못 넘기니, 같은 배치의 구조체로 `fmodstudio.dll`을 직접 부른다.
+  - **커스텀 음악은 게임의 리미터를 거치지 않는다.** 공식 곡과 타격음은 스튜디오 `bus:/`의 리미터(-0.1dB)를 거치지만 `default(ChannelGroup)`에 재생한 음악은 그 뒤에 더해져, 타격음이 겹치면 1.0을 넘는다(재현에서 Discotic Night 15곳, どりーむもーど 8곳, summertime 1곳). `bus:/`를 `lockChannelGroup` → `flushCommands` → `getChannelGroup`으로 얻어 거기에 재생하면 0곳, 지연 0샘플.
+- 아닌 것으로 확인: 음악 두 번 겹쳐 재생, 음량 0.6이 안 걸림, 발음 수 초과로 음악이 밀려남, 재생 중 일시정지·재개 반복.
+- 게임의 소리 버퍼 기본값은 256샘플 × 2개(약 10.7ms)이다(`UserBurfferSize`=2, 0~5가 64·128·256·512·1024·2048).
+- **끊김을 매 프레임 한 번 읽어 재지 말 것:** FMOD는 약 10ms마다 몰아서 섞으므로 10ms 끊김과 읽은 시점 차이를 구분할 수 없다. 작업 스레드에서 1ms 간격으로 읽어야 한다.
+- **이 프로젝트에서 `record`와 이벤트 람다는 `CS0656`이 날 수 있다**(4장의 `Nullable`과 같은 원인). 보통 클래스와 이름 있는 메서드로 쓸 것.

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using HarmonyLib;
 using Il2CppGameBase;
+using Il2CppInterop.Runtime.InteropTypes;
 using Il2CppKalpaCosmicSymphony.UI;
 using KalpaCustomChartMod.Loaders;
 using MelonLoader;
@@ -146,12 +148,44 @@ namespace KalpaCustomChartMod.Features
             private static void Postfix(ControlPlayListItem __instance) => ApplyRowThumbnail(__instance);
         }
 
-        [HarmonyPatch(typeof(ControlPlayListItem._LoadTrackThumbnailAsync_d__53), nameof(ControlPlayListItem._LoadTrackThumbnailAsync_d__53.MoveNext))]
+        /// <summary>
+        /// The compiler numbers this coroutine class (_LoadTrackThumbnailAsync_d__NN) and the number moves when the game updates
+        /// (53 on build 27370358, 51 on 27654747), so it is looked up by name prefix instead of being referenced at compile time.
+        /// </summary>
+        [HarmonyPatch]
         private static class Patch_PlayListItem_LoadTrackThumbnailAsync_MoveNext
         {
-            private static bool Prefix(ControlPlayListItem._LoadTrackThumbnailAsync_d__53 __instance, ref bool __result)
+            private const string TypePrefix = "_LoadTrackThumbnailAsync_d__";
+
+            private static MethodInfo _moveNext;
+            private static PropertyInfo _owner;
+
+            private static bool Prepare()
             {
-                var item = __instance?.__4__this;
+                if (_moveNext != null) return true;
+
+                foreach (var type in typeof(ControlPlayListItem).GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
+                {
+                    if (!type.Name.StartsWith(TypePrefix, StringComparison.Ordinal)) continue;
+
+                    var moveNext = type.GetMethod("MoveNext", Type.EmptyTypes);
+                    var owner = type.GetProperty("__4__this");
+                    if (moveNext == null || owner?.PropertyType != typeof(ControlPlayListItem)) continue;
+
+                    _owner = owner;
+                    _moveNext = moveNext;
+                    return true;
+                }
+
+                MelonLogger.Warning($"[CustomJackets] ControlPlayListItem.{TypePrefix}* not found: custom jackets may be missing in the song list.");
+                return false;
+            }
+
+            private static MethodBase TargetMethod() => _moveNext;
+
+            private static bool Prefix(Il2CppObjectBase __instance, ref bool __result)
+            {
+                var item = __instance == null ? null : _owner.GetValue(__instance) as ControlPlayListItem;
                 var track = item?.CurrentPlayListTrackPC?.Track;
                 if (track == null || !HwaSongEntry.IsCustomTrackId(track.TrackID))
                     return true;

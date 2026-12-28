@@ -15,6 +15,12 @@ namespace KalpaCustomChartMod.Features
         public static readonly float[] RangeMs = { 42f, 84f, 126f, 170f };
         public static ControlIngameNotePanelLogic ActivePanelLogic { get; set; }
 
+        /// <summary>True while the pause menu or the game over screen is up.</summary>
+        public static bool IsPaused => ActivePanelLogic != null && ActivePanelLogic.IsPaused;
+
+        /// <summary>True during the 3 s rewind after "resume": the chart moves but the music has not started yet.</summary>
+        public static bool IsRewinding => ActivePanelLogic != null && ActivePanelLogic.isResumeAnimating;
+
         public static void BeginPlay(ControlIngameNotePanelLogic logic, string laneType)
         {
             ActivePanelLogic = logic;
@@ -22,7 +28,7 @@ namespace KalpaCustomChartMod.Features
             LaneCount = cfgLanes is 4 or 5
                 ? cfgLanes
                 : (!string.IsNullOrEmpty(laneType) && laneType.Contains("4") ? 4 : 5);
-            Array.Clear(LanePressed, 0, LanePressed.Length);
+            ReleaseAllLanes();
             IsPlaying = true;
             UpdateRangesFromConfig(logic?.ingameLogic?.config);
             JudgmentBar.Reset();
@@ -34,10 +40,12 @@ namespace KalpaCustomChartMod.Features
         {
             IsPlaying = false;
             ActivePanelLogic = null;
-            Array.Clear(LanePressed, 0, LanePressed.Length);
+            ReleaseAllLanes();
             JudgmentBar.Reset();
             Overlay.HideAll();
         }
+
+        public static void ReleaseAllLanes() => Array.Clear(LanePressed, 0, LanePressed.Length);
 
         public static void SetLanePressed(int lane, bool down)
         {
