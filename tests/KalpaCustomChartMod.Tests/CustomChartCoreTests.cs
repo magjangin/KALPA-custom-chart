@@ -196,36 +196,6 @@ namespace KalpaCustomChartMod.Tests
             Assert.False(ModConfig.ShouldBlockRecord);
         }
 
-        [Theory]
-        [InlineData("-1", -1f)]
-        [InlineData("-1.5dB", -1.5f)]
-        [InlineData("-3 db   # 메모", -3f)]
-        [InlineData("+2", 2f)]
-        [InlineData("50", 6f)]
-        [InlineData("-200", -60f)]
-        [InlineData("", 0f)]
-        [InlineData("dB", 0f)]
-        [InlineData("작게", 0f)]
-        public void ModConfig_ReadsBgmVolumeDb(string raw, float expected)
-        {
-            ModConfig.ApplyText("BgmVolumeDb=" + raw + "\n");
-            Assert.Equal(expected, ModConfig.BgmVolumeDb);
-
-            ModConfig.ApplyText("AutoPlay=0\n");
-            Assert.Equal(0f, ModConfig.BgmVolumeDb);
-        }
-
-        [Theory]
-        [InlineData(0f, 1.0)]
-        [InlineData(-1f, 0.8913)]
-        [InlineData(-6f, 0.5012)]
-        [InlineData(6f, 1.9953)]
-        [InlineData(-60f, 0.0)]
-        public void DecibelsToGain_MatchesAmplitudeRatio(float decibels, double expected)
-        {
-            Assert.Equal(expected, ModConfigParser.DecibelsToGain(decibels), 4);
-        }
-
         [Fact]
         public void ModConfig_MigratesLegacyConfigWhilePreservingUserValues()
         {
@@ -250,7 +220,6 @@ namespace KalpaCustomChartMod.Tests
                 Assert.Contains($"ConfigVersion={ModConfig.TemplateVersion}", migrated);
                 Assert.Contains("EnableCinema=1", migrated);
                 Assert.Contains("CinemaMode=0", migrated);
-                Assert.Contains("BgmVolumeDb=0", migrated);
                 Assert.True(ModConfig.AutoPlay);
                 Assert.Equal(35, ModConfig.AudioOffsetMs);
                 Assert.True(ModConfig.DebugLog);

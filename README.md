@@ -45,7 +45,7 @@ hwa/
 
 | 섹션 | 주요 키 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `[플레이]` | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`, `BgmVolumeDb` | `0`, `0`, `1`, `0`, `0` | 오토플레이, 올퍼펙트, 기록 저장 차단, 오디오 오프셋(ms), 플레이 중 음악만 음량 조절(dB, 예: `-1`) |
+| `[플레이]` | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 오토플레이, 올퍼펙트, 기록 저장 차단, 오디오 오프셋(ms) |
 | `[판정바]` | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 실시간 판정바 표시·방향·모양(0~2)·위치 |
 | `[키뷰어]` | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 실시간 키뷰어 및 색상 |
 | `[노트 효과]` | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 노트 흔들림·속도 카오스·서든·히든·페이드 (`Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 게임 재실행 시 자동 0 초기화) |
@@ -61,7 +61,7 @@ hwa/
 # (게임 경로가 다르면 -p:GameDir="경로" 또는 환경 변수 KALPA_GAME_DIR 지정, 배포 생략은 -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 순수 모듈 단위 테스트 (게임 DLL 불필요, 40/40 통과)
+# 순수 모듈 단위 테스트 (게임 DLL 불필요, 26/26 통과)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

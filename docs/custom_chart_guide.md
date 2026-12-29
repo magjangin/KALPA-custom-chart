@@ -73,14 +73,14 @@ hwa/
 ## 3. 설정 파일 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 저장하면 게임을 끄지 않아도 다음 곡 진입 시 자동 반영됩니다.
-- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=5`)으로 자동 마이그레이션됩니다.
+- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=4`)으로 자동 마이그레이션됩니다.
 - **확장 불리언 지원:**
   - 참: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 거짓: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
 - **색상 형식 지원 (키뷰어):** `#RRGGBB`, `#RRGGBBAA`, `R,G,B,A`(0~1 또는 0~255), 색 이름(`시안`, `마젠타`, `노랑`, `빨강`, `파랑`, `초록`, `흰색`, `검정`, `주황`, `보라`, `분홍`, `하늘`, `민트`).
 
 ### 주요 설정 항목
-- **`[플레이]`**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`, `BgmVolumeDb`(플레이 중 음악만 dB로 조절, -60~6, 공식·커스텀 곡 모두, 타격음·미리듣기는 그대로)
+- **`[플레이]`**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`
 - **`[판정바]`**: `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`(0=사각, 1=알약, 2=다이아몬드), `JudgmentBarRangeShape`(-1=따라감), `JudgmentBarSide`(`Left`/`Right`/`Center`)
 - **`[키뷰어]`**: `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor`(5K 가운데 레인)
 - **`[노트 흔들림]`**: `NoteSway`, `NoteSwayAmplitude`, `NoteSwaySpeed`, `NoteSwayDamping`, `NoteSwayDampingTime`

@@ -75,14 +75,14 @@ hwa/
 ## 3. 設定ファイル (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存すればゲームを終了しなくても次の曲へ入る際に自動反映されます。
-- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=5`）へ自動マイグレーションされます。
+- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=4`）へ自動マイグレーションされます。
 - **拡張ブーリアン対応:**
   - 真: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 偽: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
 - **カラー形式対応（キービューア）:** `#RRGGBB`, `#RRGGBBAA`, `R,G,B,A`（0〜1 または 0〜255）、韓国語の色名（`시안`, `마젠타`, `노랑`, `빨강`, `파랑`, `초록`, `흰색`, `검정`, `주황`, `보라`, `분홍`, `하늘`, `민트`）。
 
 ### 主な設定項目
-- **`[플레이]` (プレイ)**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`, `BgmVolumeDb`（プレイ中の音楽のみを dB で調整、-60〜6、公式・カスタム曲共通、打撃音と試聴は変わらない）
+- **`[플레이]` (プレイ)**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`
 - **`[판정바]` (判定バー)**: `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`（0=四角, 1=ピル, 2=ダイヤ）, `JudgmentBarRangeShape`（-1=追従）, `JudgmentBarSide`（`Left`/`Right`/`Center`）
 - **`[키뷰어]` (キービューア)**: `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor`（5K 中央レーン）
 - **`[노트 흔들림]` (ノーツ揺れ)**: `NoteSway`, `NoteSwayAmplitude`, `NoteSwaySpeed`, `NoteSwayDamping`, `NoteSwayDampingTime`

@@ -545,41 +545,6 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
-        private static bool _skipBgmGain;
-
-        /// <summary>
-        /// BgmVolumeDb. Every play scene reads its music volume here (official songs through GetSfx, segment resume, and
-        /// CustomAudioManager.PlayBgm), while menu music, song previews and hit sounds use other volumes.
-        /// </summary>
-        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.GetPlayBGMVolume))]
-        private static class Patch_SoundManager_GetPlayBGMVolume
-        {
-            private static void Postfix(ref float __result)
-            {
-                if (_skipBgmGain) return;
-
-                // Ghost and multiplayer scenes load their music before anything else reloads the config. Never reload during play:
-                // turning AutoPlay off halfway would also lift the record block.
-                if (!PlayState.IsPlaying)
-                    ModConfig.ReloadIfChanged(msg => MelonLogger.Msg(msg));
-                float gain = ModConfigParser.DecibelsToGain(ModConfig.BgmVolumeDb);
-                if (gain == 1f) return;
-
-                float original = __result;
-                __result = original * gain;
-                if (ModConfig.DebugLog)
-                    MelonLogger.Msg($"[BgmVolume] {original:0.###} -> {__result:0.###} ({ModConfig.BgmVolumeDb:0.##} dB)");
-            }
-        }
-
-        /// <summary>The game's own play-music volume, for the song-select preview.</summary>
-        internal static float GetPlayBgmVolumeWithoutGain()
-        {
-            _skipBgmGain = true;
-            try { return SoundManager.GetPlayBGMVolume(); }
-            finally { _skipBgmGain = false; }
-        }
-
         private static bool _suppressStopPreview;
 
         private static void StopAllOfficialFmodPreviewsAndBgm()

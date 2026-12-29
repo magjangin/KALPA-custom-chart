@@ -75,14 +75,14 @@ hwa/
 ## 3. 配置文件 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存后无需关闭游戏，进入下一首曲目时即自动生效。
-- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=5`）。
+- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=4`）。
 - **扩展布尔值支持：**
   - 真：`1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 假：`0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
 - **颜色格式支持（键位显示器）：** `#RRGGBB`、`#RRGGBBAA`、`R,G,B,A`（0~1 或 0~255）、韩文颜色名（`시안`, `마젠타`, `노랑`, `빨강`, `파랑`, `초록`, `흰색`, `검정`, `주황`, `보라`, `분홍`, `하늘`, `민트`）。
 
 ### 主要配置项
-- **`[플레이]`（游玩）**：`AutoPlay`、`AllPerfect`、`BlockSave`、`AudioOffsetMs`、`BgmVolumeDb`（仅以 dB 调整游玩中的音乐，-60~6，官方与自定义曲目均适用，打击音和试听不变）
+- **`[플레이]`（游玩）**：`AutoPlay`、`AllPerfect`、`BlockSave`、`AudioOffsetMs`
 - **`[판정바]`（判定条）**：`EnableJudgmentBar`、`JudgmentBarVertical`、`JudgmentBarShape`（0=矩形、1=胶囊、2=菱形）、`JudgmentBarRangeShape`（-1=跟随）、`JudgmentBarSide`（`Left`/`Right`/`Center`）
 - **`[키뷰어]`（键位显示器）**：`EnableKeyViewer`、`KeyViewerPressedColor`、`KeyViewerNormalColor`、`KeyViewerGatePressedColor`（5K 中央轨道）
 - **`[노트 흔들림]`（音符晃动）**：`NoteSway`、`NoteSwayAmplitude`、`NoteSwaySpeed`、`NoteSwayDamping`、`NoteSwayDampingTime`

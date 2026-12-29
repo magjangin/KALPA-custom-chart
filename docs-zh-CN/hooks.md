@@ -15,7 +15,6 @@
 | `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | 处理自定义曲目解锁 |
 | `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | 在列表末尾追加 `CUSTOM` 标签页（`CUSTOM_PACK`）并保持筛选一致性 |
 | `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | 将本地 PNG/JPG 封面缓存为 `Sprite` 并提供 |
-| `CustomGameplayPatches` | `SoundManager.GetPlayBGMVolume` | 将 `BgmVolumeDb` 增益应用于游玩中的音乐音量（官方与自定义曲目通用，不含打击音、菜单音乐和试听） |
 | `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 通过 FMOD Core System 流播放选曲试听音频，并拦截官方试听/大厅 BGM 重叠 |
 
 ## 2. 局内谱面 · FMOD BGM · Save Guard 管线

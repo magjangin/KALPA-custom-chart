@@ -13,7 +13,6 @@
 | `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | 커스텀 곡 잠금 해제 처리 |
 | `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | 목록 맨 뒤에 `CUSTOM` 탭(`CUSTOM_PACK`) 추가 및 필터링 정합성 유지 |
 | `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | 로컬 PNG/JPG 자켓을 `Sprite`로 캐싱해 공급 |
-| `CustomGameplayPatches` | `SoundManager.GetPlayBGMVolume` | 플레이 음악의 음량에 `BgmVolumeDb` 배율을 곱함 (공식·커스텀 곡 공통, 타격음·메뉴 음악·미리듣기 제외) |
 | `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 곡 선택 프리뷰 음원을 FMOD Core System 스트림으로 재생하고 공식 프리뷰/로비 BGM 겹침 차단 |
 
 ## 2. 인게임 채보 · FMOD BGM · Save Guard 파이프라인
