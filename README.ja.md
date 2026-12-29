@@ -47,7 +47,7 @@ hwa/
 
 | セクション | 主なキー | デフォルト値 | 説明 |
 | :--- | :--- | :--- | :--- |
-| `[플레이]`（プレイ） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | オートプレイ、オールパーフェクト、記録保存のブロック、オーディオオフセット（ms） |
+| `[플레이]`（プレイ） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`, `BgmVolumeDb` | `0`, `0`, `1`, `0`, `0` | オートプレイ、オールパーフェクト、記録保存のブロック、オーディオオフセット（ms）、プレイ中の音楽のみの音量（dB、例: `-1`） |
 | `[판정바]`（判定バー） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | リアルタイム判定バーの表示・向き・形状（0～2）・位置 |
 | `[키뷰어]`（キービューア） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K リアルタイムキービューアとその色 |
 | `[노트 효과]`（ノーツ効果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | ノーツの揺れ・速度カオス・サドゥン・ヒドゥン・フェード（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` はゲーム再起動時に自動で 0 にリセット） |
@@ -63,7 +63,7 @@ hwa/
 # （ゲームのパスが異なる場合は -p:GameDir="パス" または環境変数 KALPA_GAME_DIR を指定、配置を省略するには -p:SkipDeploy=true）
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 純粋モジュールの単体テスト（ゲームの DLL 不要、26/26 合格）
+# 純粋モジュールの単体テスト（ゲームの DLL 不要、40/40 合格）
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

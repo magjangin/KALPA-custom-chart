@@ -3,6 +3,7 @@ using System.IO;
 using Il2CppFMOD;
 using Il2CppFMODUnity;
 using Il2CppKalpaCosmicSymphony;
+using KalpaCustomChartMod.Features;
 using MelonLoader;
 
 namespace KalpaCustomChartMod.Managers
@@ -131,8 +132,8 @@ namespace KalpaCustomChartMod.Managers
                 }
 
                 float vol = 1.0f;
-                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
-                ch.setVolume(Math.Clamp(vol, 0f, 1f));
+                try { vol = SoundManager.GetPlayBGMVolume(); } catch { } // BgmVolumeDb is already in it (Patch_SoundManager_GetPlayBGMVolume)
+                ch.setVolume(Math.Clamp(vol, 0f, ModConfigParser.DecibelsToGain(ModConfigParser.MaxDecibels)));
                 _bgmChannel = ch;
                 _hasBgmChannel = true;
                 _isBgmPaused = false;
@@ -194,7 +195,7 @@ namespace KalpaCustomChartMod.Managers
                 }
 
                 float vol = 0.7f;
-                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
+                try { vol = CustomGameplayPatches.GetPlayBgmVolumeWithoutGain(); } catch { }
                 ch.setVolume(Math.Clamp(vol, 0f, 1f));
 
                 _previewSound = snd;

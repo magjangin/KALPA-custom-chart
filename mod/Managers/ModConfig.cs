@@ -29,7 +29,7 @@ namespace KalpaCustomChartMod.Managers
     /// </summary>
     public static class ModConfig
     {
-        public const int TemplateVersion = 4;
+        public const int TemplateVersion = 5;
 
         public static string ConfigPath { get; private set; } = "";
         private static DateTime _lastWriteUtc = DateTime.MinValue;
@@ -40,6 +40,7 @@ namespace KalpaCustomChartMod.Managers
         public static bool AllPerfect { get; set; } = false;
         public static bool BlockSave { get; set; } = true;
         public static int AudioOffsetMs { get; set; } = 0;
+        public static float BgmVolumeDb { get; set; } = 0f;
 
         // ===== [판정바] =====
         public static bool EnableJudgmentBar { get; set; } = true;
@@ -115,7 +116,7 @@ namespace KalpaCustomChartMod.Managers
 # # 또는 // 로 시작하는 줄은 주석입니다. 값 뒤에 한 칸 띄우고 # 또는 // 메모를 붙일 수도 있습니다.
 
 # 설정 파일 형식 버전 (모드가 자동 관리합니다. 임의로 바꾸지 마세요)
-ConfigVersion=4
+ConfigVersion=5
 
 # ===== [플레이] =====
 
@@ -131,6 +132,11 @@ BlockSave=1
 
 # 커스텀 곡 오디오·채보 싱크 오프셋 (ms, 정수). 예: -25 또는 30
 AudioOffsetMs=0
+
+# 플레이 중 음악(BGM)만 키우거나 줄이기 (dB, 소수 가능, -60 ~ 6, 0 = 게임 설정 그대로)
+# 타격음·메뉴 음악·곡 미리듣기는 그대로이고, 공식 곡과 커스텀 곡에 모두 적용됩니다.
+# 예: -1 = 아주 조금 작게, -3 = 확실히 작게, -6 = 많이 작게. 0보다 크게 하면 소리가 찢어질 수 있습니다.
+BgmVolumeDb=0
 
 # ===== [판정바] =====
 
@@ -356,7 +362,7 @@ DebugLog=0
                 _lastLength = length;
 
                 log?.Invoke(string.Create(CultureInfo.InvariantCulture,
-                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##},mode={CinemaMode}), CustomNotes={CustomNotes}, Marathon={CustomMarathon}(auto={CustomMarathonAutoNext:0.##}s), DebugLog={DebugLog}"));
+                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, BgmVolumeDb={BgmVolumeDb:0.##}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##},mode={CinemaMode}), CustomNotes={CustomNotes}, Marathon={CustomMarathon}(auto={CustomMarathonAutoNext:0.##}s), DebugLog={DebugLog}"));
             }
             catch (Exception ex)
             {
@@ -370,6 +376,7 @@ DebugLog=0
             AllPerfect = false;
             BlockSave = true;
             AudioOffsetMs = 0;
+            BgmVolumeDb = 0f;
 
             EnableJudgmentBar = true;
             JudgmentBarVertical = true;
@@ -429,6 +436,7 @@ DebugLog=0
             AllPerfect = ReadBool(map, "AllPerfect", false, log);
             BlockSave = ReadBool(map, "BlockSave", true, log);
             AudioOffsetMs = ReadInt(map, "AudioOffsetMs", 0, log);
+            BgmVolumeDb = ReadDecibels(map, "BgmVolumeDb", 0f, log);
 
             EnableJudgmentBar = ReadBool(map, "EnableJudgmentBar", true, log);
             JudgmentBarVertical = ReadBool(map, "JudgmentBarVertical", true, log);
@@ -510,6 +518,15 @@ DebugLog=0
                 return value;
 
             log?.Invoke($"[Config] Warning: {key}='{bad}' 값을 실수로 해석할 수 없어 기본값({def})을 사용합니다.");
+            return def;
+        }
+
+        private static float ReadDecibels(IReadOnlyDictionary<string, string> map, string key, float def, Action<string> log)
+        {
+            if (ModConfigParser.TryParseDecibels(map, key, def, out float value, out string bad))
+                return Math.Clamp(value, ModConfigParser.MinDecibels, ModConfigParser.MaxDecibels);
+
+            log?.Invoke($"[Config] Warning: {key}='{bad}' 값을 dB 숫자로 해석할 수 없어 기본값({def})을 사용합니다.");
             return def;
         }
 

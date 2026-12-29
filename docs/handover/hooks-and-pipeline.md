@@ -28,6 +28,10 @@
 - **커스텀 노트 스킨 (`mod/Features/CustomNoteSkin.cs`):** `ControlIngameNote.Setup` Postfix에서 `PageShortNote`/`PageShortNoteMiss`/`PageLongNote`/`PageLongNotePress`/`PageLongNoteMiss`의 `Odd`/`Even` 하위 `Image` 스프라이트를 `{GameDir}\CustomNotes\` PNG로 교체(스탬프 기반 핫리로드)
 - **커스텀 곡 마라톤 (`mod/Features/CustomMarathon.cs`):** `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync` 및 `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` 훅으로 무작위 커스텀 곡 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 지원 (`SceneManager.SceneTo<SceneGamePlay>`)
 - **프리뷰 오디오:** `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume`
+- **플레이 음악 음량 (`BgmVolumeDb`):** `SoundManager.GetPlayBGMVolume` Postfix에서 dB 배율을 곱한다. 빌드 27654747에서 이 함수(마스터 × 플레이 BGM)를 부르는 곳은 각 플레이 장면의 곡 로딩(`GetSfx`의 음량 인자), 구간 재개(`SetSegmentResumeAsync`), 튜토리얼·연습·싱크 조절·꾸미기 창뿐이다. 메뉴 음악·공식 미리듣기·타격음은 다른 음량을 쓴다
+  - 커스텀 곡은 `CustomAudioManager.PlayBgm`이 같은 함수를 읽어 배율이 함께 걸린다. 여기서 또 곱하지 말 것
+  - 커스텀 미리듣기도 이 함수를 쓰므로 `GetPlayBgmVolumeWithoutGain`으로 배율을 빼고 읽는다
+  - 플레이 중에는 여기서 설정을 다시 읽지 않는다(중간에 `AutoPlay`를 끄면 기록 차단이 함께 풀린다)
 - **Save Guard:** `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord`
 
 ## 4. 실측 패턴 규격 (`logs/pattern_math.asm`, `logs/IngameLogic.asm`, `logs/audio_sync.asm`)

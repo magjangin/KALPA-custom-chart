@@ -15,6 +15,7 @@
 | `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | Unlocks custom tracks |
 | `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | Appends the `CUSTOM` tab (`CUSTOM_PACK`) to the end of the list and maintains filtering consistency |
 | `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | Caches and supplies local PNG/JPG jackets as `Sprite` |
+| `CustomGameplayPatches` | `SoundManager.GetPlayBGMVolume` | Applies the `BgmVolumeDb` gain to the in-play music volume (official and custom songs; not hit sounds, menu music or previews) |
 | `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | Plays song-select preview audio via FMOD Core System stream and prevents overlapping with official preview/lobby BGM |
 
 ## 2. In-Game Chart, FMOD BGM & Save Guard Pipeline

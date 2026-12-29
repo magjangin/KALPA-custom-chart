@@ -144,6 +144,38 @@ namespace KalpaCustomChartMod.Managers
             return false;
         }
 
+        public const float MinDecibels = -60f;
+        public const float MaxDecibels = 6f;
+
+        /// <summary>Reads a dB value such as "-1", "-1.5dB" or "-3 db".</summary>
+        public static bool TryParseDecibels(IReadOnlyDictionary<string, string> map, string key, float defaultValue, out float value, out string unrecognizedRaw)
+        {
+            if (map != null && !string.IsNullOrEmpty(key) && map.TryGetValue(key, out var raw) && raw != null)
+            {
+                string trimmed = raw.Trim();
+                if (trimmed.EndsWith("dB", StringComparison.OrdinalIgnoreCase))
+                {
+                    var bare = new Dictionary<string, string> { [key] = trimmed.Substring(0, trimmed.Length - 2) };
+                    if (!string.IsNullOrWhiteSpace(bare[key]) && TryParseFloat(bare, key, defaultValue, out value, out unrecognizedRaw))
+                        return true;
+
+                    value = defaultValue;
+                    unrecognizedRaw = raw;
+                    return false;
+                }
+            }
+
+            return TryParseFloat(map, key, defaultValue, out value, out unrecognizedRaw);
+        }
+
+        /// <summary>Volume multiplier for a dB value: 0 dB = 1, -6 dB is about half. The lowest setting is silence.</summary>
+        public static float DecibelsToGain(float decibels)
+        {
+            if (decibels == 0f) return 1f;
+            if (decibels <= MinDecibels) return 0f;
+            return (float)Math.Pow(10.0, Math.Min(decibels, MaxDecibels) / 20.0);
+        }
+
         public static bool TryParseRgba(string raw, out (float R, float G, float B, float A) rgba)
         {
             rgba = default;

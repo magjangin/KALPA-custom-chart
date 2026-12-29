@@ -15,6 +15,7 @@
 | `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | カスタム曲のロック解除処理 |
 | `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | 一覧末尾に `CUSTOM` タブ (`CUSTOM_PACK`) を追加し、フィルタリング整合性を維持 |
 | `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | ローカル PNG/JPG ジャケットを `Sprite` としてキャッシュし供給 |
+| `CustomGameplayPatches` | `SoundManager.GetPlayBGMVolume` | プレイ中の音楽の音量に `BgmVolumeDb` の倍率を掛ける（公式・カスタム曲共通、打撃音・メニュー音楽・試聴は対象外） |
 | `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 選曲プレビュー音源を FMOD Core System ストリームで再生し、公式プレビュー/ロビー BGM の重複を遮断 |
 
 ## 2. インゲーム譜面 · FMOD BGM · Save Guard パイプライン
