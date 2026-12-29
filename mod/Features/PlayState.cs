@@ -42,6 +42,7 @@ namespace KalpaCustomChartMod.Features
             ActivePanelLogic = null;
             ReleaseAllLanes();
             JudgmentBar.Reset();
+            SoundSettingsNotice.Hide();
             Overlay.HideAll();
         }
 

@@ -75,7 +75,7 @@ hwa/
 ## 3. 設定ファイル (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存すればゲームを終了しなくても次の曲へ入る際に自動反映されます。
-- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=4`）へ自動マイグレーションされます。
+- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=5`）へ自動マイグレーションされます。
 - **拡張ブーリアン対応:**
   - 真: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 偽: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -83,6 +83,7 @@ hwa/
 
 ### 主な設定項目
 - **`[플레이]` (プレイ)**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`
+- **`[사운드 설정 안내]` (サウンド設定の案内)**: `SoundSettingsNotice`（プレイ開始時にゲームのサウンド設定値を表示し、おすすめと違えば知らせる）
 - **`[판정바]` (判定バー)**: `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`（0=四角, 1=ピル, 2=ダイヤ）, `JudgmentBarRangeShape`（-1=追従）, `JudgmentBarSide`（`Left`/`Right`/`Center`）
 - **`[키뷰어]` (キービューア)**: `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor`（5K 中央レーン）
 - **`[노트 흔들림]` (ノーツ揺れ)**: `NoteSway`, `NoteSwayAmplitude`, `NoteSwaySpeed`, `NoteSwayDamping`, `NoteSwayDampingTime`

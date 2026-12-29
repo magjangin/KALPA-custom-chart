@@ -44,6 +44,8 @@
 
 声音设备（`사운드 장치`）请选择实际使用的音箱或耳机。只想调整游玩中的音乐时调游玩 BGM 音量，只想调整打击音时调游玩音效音量。
 
+开始游玩时，模组会在轨道旁显示当前设置值几秒钟。与推荐值不同的项目以黄色标出并提示修改（文字为韩文）。模组不会自行更改游戏设置。在 `config.txt` 中设为 `SoundSettingsNotice=0` 即可关闭。
+
 ## 自制曲目文件夹结构（`{GameDir}\hwa\<SongFolder>\`）
 
 ```text
@@ -65,6 +67,7 @@ hwa/
 | 节 | 主要键 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `[플레이]`（游玩） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 自动演奏、全完美、拦截记录保存、音频偏移（ms） |
+| `[사운드 설정 안내]`（声音设置提示） | `SoundSettingsNotice` | `1` | 开始游玩时显示游戏的声音设置值与推荐值 |
 | `[판정바]`（判定条） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 实时判定条的显示·方向·形状（0~2）·位置 |
 | `[키뷰어]`（按键显示） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 实时按键显示及其颜色 |
 | `[노트 효과]`（音符效果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 音符摇摆·速度混乱·上隐·下隐·渐隐（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` 在游戏重启时自动重置为 0） |
@@ -80,7 +83,7 @@ hwa/
 # （游戏路径不同时，指定 -p:GameDir="路径" 或环境变量 KALPA_GAME_DIR；跳过部署请使用 -p:SkipDeploy=true）
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 纯模块单元测试（无需游戏 DLL，26/26 通过）
+# 纯模块单元测试（无需游戏 DLL，33/33 通过）
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

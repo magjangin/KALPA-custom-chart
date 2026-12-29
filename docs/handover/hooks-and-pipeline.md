@@ -28,6 +28,10 @@
 - **커스텀 노트 스킨 (`mod/Features/CustomNoteSkin.cs`):** `ControlIngameNote.Setup` Postfix에서 `PageShortNote`/`PageShortNoteMiss`/`PageLongNote`/`PageLongNotePress`/`PageLongNoteMiss`의 `Odd`/`Even` 하위 `Image` 스프라이트를 `{GameDir}\CustomNotes\` PNG로 교체(스탬프 기반 핫리로드)
 - **커스텀 곡 마라톤 (`mod/Features/CustomMarathon.cs`):** `SceneGamePlay.OnInit`/`SinglePlayEnd`/`Exit`/`AbandonAsync` 및 `ScenePlayResult.OnInit`/`MoveSceneToPlayList`/`MoveSceneToPlayListAsync` 훅으로 무작위 커스텀 곡 연속 플레이, 결과창 `Overlay` 배너, `Esc` 중단, `CustomMarathonAutoNext` 자동 전환 지원 (`SceneManager.SceneTo<SceneGamePlay>`)
 - **프리뷰 오디오:** `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume`
+- **사운드 설정 안내 (`SoundSettingsNotice.cs`, `SoundSettingsCheck.cs`):** `ControlIngameNotePanelLogic.Play(false)` Postfix에서 값을 읽어 몇 초 표시한다(추천값이면 3.5초, 아니면 7초). 읽기만 하고 게임 설정은 바꾸지 않는다
+  - 볼륨: `SettingOptionManager`의 정적 `MasterVolume`·`SystemBGM`·`SystemSFX`·`PlayBGM`·`Charming`(플레이 효과음 볼륨), 0~1이며 설정 화면은 ×100. 버퍼는 `BufferSizeType` 0~5 = 64~2048
+  - 플레이 효과음 켜기는 `Global.User.UserSettingInfo.PlaySE`, 노트 패널 가로 위치는 `VerticalPanelPositionX`(양수 = 오른쪽). 패널을 오른쪽으로 옮긴 사람에게는 안내를 왼쪽에 띄운다
+  - 한글은 내장 글꼴 대신 `Malgun Gothic`으로 그린다(`Overlay.Label`의 `korean`)
 - **Save Guard:** `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord`
 
 ## 4. 실측 패턴 규격 (`logs/pattern_math.asm`, `logs/IngameLogic.asm`, `logs/audio_sync.asm`)

@@ -23,6 +23,7 @@
 | :--- | :--- | :--- |
 | `CustomGameplayPatches` | `WebRequest.Send` (`ApiDownloadTrackMapBinary`) | 使用本地 `PatternMap.ToBytes()` + 成功 `WebResponse` 响应自定义谱面下载请求 |
 | `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | 初始化自定义曲目上下文、预加载 FMOD `CREATESAMPLE` BGM、处理暂停/恢复/清理 |
+| `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | 开始游玩时从 `SettingOptionManager` 读取声音设置，并与推荐值一起显示几秒（只读） |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 跳过自定义音频键（`CUSTOM_...`）的 FMOD Bank 加载并返回空 `EventInstance` |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 虚拟化 3 项：** 通过 `SceneGamePlay.Load` 中的 `pos > 0` 等待循环、提供 `audioLengthInt`、同步 `OnEnterFrame` 的播放中（`PLAYING`）/结束（`STOPPED`）状态 |
 | `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | 注入 `PatternMap` 往返构造函数（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）、应用 `AutoPlay`/`CinemaMode`、同步时间线 |

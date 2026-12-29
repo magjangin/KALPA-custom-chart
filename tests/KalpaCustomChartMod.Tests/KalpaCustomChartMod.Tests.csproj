@@ -21,6 +21,7 @@
     <Compile Include="..\..\mod\Loaders\HwaScanner.cs" Link="Loaders\HwaScanner.cs" />
     <Compile Include="..\..\mod\Managers\ModConfigParser.cs" Link="Managers\ModConfigParser.cs" />
     <Compile Include="..\..\mod\Managers\ModConfig.cs" Link="Managers\ModConfig.cs" />
+    <Compile Include="..\..\mod\Features\SoundSettingsCheck.cs" Link="Features\SoundSettingsCheck.cs" />
     <Compile Include="..\..\mod\Features\ShapeMask.cs" Link="Features\ShapeMask.cs" />
     <Compile Include="..\..\mod\Features\KeyLabel.cs" Link="Features\KeyLabel.cs" />
     <Compile Include="..\..\mod\Features\NoteCoverMath.cs" Link="Features\NoteCoverMath.cs" />

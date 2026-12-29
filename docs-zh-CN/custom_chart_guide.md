@@ -75,7 +75,7 @@ hwa/
 ## 3. 配置文件 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存后无需关闭游戏，进入下一首曲目时即自动生效。
-- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=4`）。
+- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=5`）。
 - **扩展布尔值支持：**
   - 真：`1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 假：`0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -83,6 +83,7 @@ hwa/
 
 ### 主要配置项
 - **`[플레이]`（游玩）**：`AutoPlay`、`AllPerfect`、`BlockSave`、`AudioOffsetMs`
+- **`[사운드 설정 안내]`（声音设置提示）**：`SoundSettingsNotice`（开始游玩时显示游戏的声音设置值，与推荐值不同时提示）
 - **`[판정바]`（判定条）**：`EnableJudgmentBar`、`JudgmentBarVertical`、`JudgmentBarShape`（0=矩形、1=胶囊、2=菱形）、`JudgmentBarRangeShape`（-1=跟随）、`JudgmentBarSide`（`Left`/`Right`/`Center`）
 - **`[키뷰어]`（键位显示器）**：`EnableKeyViewer`、`KeyViewerPressedColor`、`KeyViewerNormalColor`、`KeyViewerGatePressedColor`（5K 中央轨道）
 - **`[노트 흔들림]`（音符晃动）**：`NoteSway`、`NoteSwayAmplitude`、`NoteSwaySpeed`、`NoteSwayDamping`、`NoteSwayDampingTime`

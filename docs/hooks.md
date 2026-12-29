@@ -21,6 +21,7 @@
 | :--- | :--- | :--- |
 | `CustomGameplayPatches` | `WebRequest.Send` (`ApiDownloadTrackMapBinary`) | 커스텀 맵 요청을 로컬 `PatternMap.ToBytes()` + 성공 `WebResponse`로 응답 |
 | `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | 커스텀 곡 컨텍스트 초기화, FMOD `CREATESAMPLE` BGM 선행 로드, 일시정지/재개/정리 |
+| `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | 플레이 시작 때 `SettingOptionManager`의 사운드 설정을 읽어 추천값과 함께 몇 초 표시 (읽기만 함) |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 커스텀 오디오 키(`CUSTOM_...`)의 FMOD Bank 로드 스킵 및 빈 `EventInstance` 반환 |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 가상화 3종:** `SceneGamePlay.Load`의 `pos > 0` 대기 루프 통과, `audioLengthInt` 공급, `OnEnterFrame`의 재생 중(`PLAYING`)/종료(`STOPPED`) 상태 동기화 |
 | `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `SetPlayTimeFromAudioSync` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay`/`CinemaMode` 적용, 타임라인 동기화 |

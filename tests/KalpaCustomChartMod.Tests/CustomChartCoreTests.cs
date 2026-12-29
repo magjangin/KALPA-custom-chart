@@ -77,6 +77,50 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal(-25, ModConfig.AudioOffsetMs);
             Assert.True(ModConfig.DebugLog);
             Assert.True(ModConfig.ShouldBlockRecord); // AutoPlay=1 forces SaveGuard
+            Assert.True(ModConfig.SoundSettingsNotice);
+
+            ModConfig.ApplyText("SoundSettingsNotice=0\n");
+            Assert.False(ModConfig.SoundSettingsNotice);
+        }
+
+        private static SoundSettingsCheck.Values RecommendedSound() => new()
+        {
+            Master = 0.5f, SystemBgm = 0.5f, SystemSfx = 0.5f, PlayBgm = 0.5f, PlaySfx = 0.5f,
+            BackgroundSound = true, PlaySfxOn = true, BufferIndex = 3,
+        };
+
+        [Fact]
+        public void SoundSettingsCheck_AcceptsRecommendedValues()
+        {
+            var lines = SoundSettingsCheck.Compare(RecommendedSound());
+
+            Assert.Equal(8, lines.Count);
+            Assert.Equal(0, SoundSettingsCheck.CountDifferent(lines));
+            Assert.Equal("512", lines[7].Current);
+        }
+
+        [Fact]
+        public void SoundSettingsCheck_ReportsEachDifference()
+        {
+            var v = RecommendedSound();
+            v.PlayBgm = 0.52f;
+            v.PlaySfxOn = false;
+            v.BufferIndex = 2;
+
+            var different = SoundSettingsCheck.Compare(v).Where(l => !l.IsRecommended).Select(l => $"{l.Name}:{l.Current}>{l.Recommended}");
+
+            Assert.Equal(new[] { "플레이 BGM 볼륨:52>50", "플레이 효과음:OFF>ON", "사운드 버퍼:256>512" }, different);
+        }
+
+        [Theory]
+        [InlineData(0.5000001f, 50)]
+        [InlineData(0.4999f, 50)]
+        [InlineData(0.29f, 29)]
+        [InlineData(1f, 100)]
+        [InlineData(0f, 0)]
+        public void SoundSettingsCheck_PercentMatchesSlider(float volume, int expected)
+        {
+            Assert.Equal(expected, SoundSettingsCheck.Percent(volume));
         }
 
         [Fact]
@@ -220,6 +264,7 @@ namespace KalpaCustomChartMod.Tests
                 Assert.Contains($"ConfigVersion={ModConfig.TemplateVersion}", migrated);
                 Assert.Contains("EnableCinema=1", migrated);
                 Assert.Contains("CinemaMode=0", migrated);
+                Assert.Contains("SoundSettingsNotice=1", migrated);
                 Assert.True(ModConfig.AutoPlay);
                 Assert.Equal(35, ModConfig.AudioOffsetMs);
                 Assert.True(ModConfig.DebugLog);

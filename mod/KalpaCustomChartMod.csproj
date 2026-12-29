@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <Version>1.3.5</Version>
+    <Version>1.5.0</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -57,6 +57,10 @@
     </Reference>
     <Reference Include="Il2CppNewtonsoft.Json">
       <HintPath>$(Il2CppDir)\Il2CppNewtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppUniRx">
+      <HintPath>$(Il2CppDir)\Il2CppUniRx.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Il2CppFMODUnity">

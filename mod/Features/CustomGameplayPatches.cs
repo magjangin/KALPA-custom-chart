@@ -455,6 +455,8 @@ namespace KalpaCustomChartMod.Features
             {
                 if (isResume) return; // the setPitch(1) that follows starts the music again
 
+                SoundSettingsNotice.OnPlayStarted();
+
                 if (IsActiveCustomPlay && CustomAudioManager.IsBgmLoaded && !CustomAudioManager.IsBgmChannelActive)
                     CustomAudioManager.PlayBgm(false);
 
