@@ -36,7 +36,7 @@ In the game, open **Settings → SOUND** and use the values below. If the music 
 | Master volume (`마스터 볼륨`) | 50 |
 | System BGM volume (`시스템 BGM 볼륨`) | 50 |
 | System SFX volume (`시스템 효과음 볼륨`) | 50 |
-| Play BGM volume (`플레이 BGM 볼륨`) | **52** |
+| Play BGM volume (`플레이 BGM 볼륨`) | 50 |
 | Background sound playback (`백그라운드 사운드 재생`) | ON |
 | Play SFX (`플레이 효과음`) | ON |
 | Play SFX volume (`플레이 효과음 볼륨`) | 50 |
