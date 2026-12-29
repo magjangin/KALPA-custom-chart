@@ -250,12 +250,18 @@ namespace KalpaCustomChartMod.Features
                         EnsureCustomContextFromScene(scene);
                 }
 
-                if (ModConfig.AutoPlay || ModConfig.CinemaMode)
+                if (IsInSceneGamePlay(__instance))
                 {
-                    if (IsInSceneGamePlay(__instance))
+                    if (ModConfig.AutoPlay || ModConfig.CinemaMode)
                         autoMode = true;
-                    else
-                        MelonLogger.Msg("[AutoPlay] Ignored: only normal play blocks record upload (not ghost, multiplayer, practice or tutorial).");
+                }
+                else
+                {
+                    string versus = VersusSceneName();
+                    if (versus != null)
+                        autoMode = false; // these scenes upload the result, so nothing may play for the user here
+                    if (ModConfig.AutoPlay || ModConfig.CinemaMode)
+                        MelonLogger.Msg($"[AutoPlay] {versus ?? "연습·튜토리얼"}에서는 오토 플레이가 자동으로 꺼집니다. 일반 플레이에서는 다시 켜집니다.");
                 }
 
                 if (CustomTrackRegistry.TryGetMapById(CustomTrackRegistry.ActiveCustomMapId, out var song, out var slot))
@@ -329,6 +335,12 @@ namespace KalpaCustomChartMod.Features
             var scenePanel = UnityEngine.Object.FindObjectOfType<SceneGamePlay>()?.ControlIngameBase?.ControlIngameNotePanelLogic;
             return scenePanel != null && logic != null && scenePanel.Pointer == logic.Pointer;
         }
+
+        /// <summary>Name of the ghost or multiplayer scene that is open, or null.</summary>
+        private static string VersusSceneName()
+            => UnityEngine.Object.FindObjectOfType<SceneMultiPlay>() != null ? "멀티 플레이"
+             : UnityEngine.Object.FindObjectOfType<SceneGhostPlay>() != null ? "고스트 플레이"
+             : null;
 
         // Time of the input AddInput is handling right now (ms), or null outside of it (e.g. a hold that Seek completes).
         private static int? _currentInputMs;

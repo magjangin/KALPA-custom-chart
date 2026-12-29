@@ -22,7 +22,7 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 ## 설치 방법
 
 1. 게임 폴더에 **MelonLoader 0.7.3** (`net6` 런타임)을 설치하고 게임을 1회 실행해 `MelonLoader\Il2CppAssemblies\`를 생성합니다.
-2. 빌드된 `KalpaCustomChartMod.dll`을 `{GameDir}\Mods\`에 넣습니다.
+2. [릴리즈](https://github.com/magjangin/KALPA-custom-chart/releases/latest)에서 받은(또는 직접 빌드한) `KalpaCustomChartMod.dll`을 `{GameDir}\Mods\`에 넣습니다.
 3. 게임을 실행하면 `{GameDir}\hwa\`와 `{GameDir}\SaveCustomKey\config.txt`가 자동 생성됩니다.
 
 ## 추천 사운드 설정
@@ -42,7 +42,7 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 
 `사운드 장치`는 실제로 쓰는 스피커나 헤드폰을 고르면 됩니다. 플레이 중 음악만 조절하고 싶으면 `플레이 BGM 볼륨`을, 타격음만 조절하고 싶으면 `플레이 효과음 볼륨`을 움직이세요.
 
-플레이를 시작하면 모드가 지금 설정값을 화면 옆에 몇 초 보여 주고, 추천값과 다른 항목은 노란색으로 표시해 바꿔 달라고 알립니다. 게임 설정을 직접 바꾸지는 않습니다. 끄려면 `config.txt`에서 `SoundSettingsNotice=0`으로 하세요.
+플레이를 시작할 때마다 모드가 지금 설정값을 로그(MelonLoader 콘솔 창과 `MelonLoader\Latest.log`)에 `[SoundSettings]`로 남기고, 추천값과 다르면 어느 항목을 얼마로 바꾸면 되는지도 적습니다. 화면에는 아무것도 나오지 않고 게임 설정도 바꾸지 않습니다.
 
 ## 커스텀 곡 폴더 구조 (`{GameDir}\hwa\<곡폴더>\`)
 
@@ -64,8 +64,7 @@ hwa/
 
 | 섹션 | 주요 키 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `[플레이]` | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 오토플레이, 올퍼펙트, 기록 저장 차단, 오디오 오프셋(ms) |
-| `[사운드 설정 안내]` | `SoundSettingsNotice` | `1` | 플레이 시작 때 게임 사운드 설정값과 추천값 안내 표시 |
+| `[플레이]` | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 오토플레이, 올퍼펙트(둘 다 고스트·멀티 플레이에서는 자동으로 꺼짐), 기록 저장 차단, 오디오 오프셋(ms) |
 | `[판정바]` | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 실시간 판정바 표시·방향·모양(0~2)·위치 |
 | `[키뷰어]` | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 실시간 키뷰어 및 색상 |
 | `[노트 효과]` | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 노트 흔들림·속도 카오스·서든·히든·페이드 (`Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 게임 재실행 시 자동 0 초기화) |

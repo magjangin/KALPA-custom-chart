@@ -24,7 +24,7 @@
 ## 安装方法
 
 1. 在游戏文件夹中安装 **MelonLoader 0.7.3**（`net6` 运行时），并运行一次游戏以生成 `MelonLoader\Il2CppAssemblies\`。
-2. 将构建好的 `KalpaCustomChartMod.dll` 放入 `{GameDir}\Mods\`。
+2. 将从[发布页](https://github.com/magjangin/KALPA-custom-chart/releases/latest)下载的（或自行构建的）`KalpaCustomChartMod.dll` 放入 `{GameDir}\Mods\`。
 3. 运行游戏后，会自动生成 `{GameDir}\hwa\` 和 `{GameDir}\SaveCustomKey\config.txt`。
 
 ## 推荐声音设置
@@ -44,7 +44,7 @@
 
 声音设备（`사운드 장치`）请选择实际使用的音箱或耳机。只想调整游玩中的音乐时调游玩 BGM 音量，只想调整打击音时调游玩音效音量。
 
-开始游玩时，模组会在轨道旁显示当前设置值几秒钟。与推荐值不同的项目以黄色标出并提示修改（文字为韩文）。模组不会自行更改游戏设置。在 `config.txt` 中设为 `SoundSettingsNotice=0` 即可关闭。
+每次开始游玩时，模组会把当前设置值以 `[SoundSettings]` 写入日志（MelonLoader 控制台窗口和 `MelonLoader\Latest.log`）。如有与推荐值不同的项目，还会写明应改哪一项、改成多少（文字为韩文）。画面上不显示任何内容，也不会更改游戏设置。
 
 ## 自制曲目文件夹结构（`{GameDir}\hwa\<SongFolder>\`）
 
@@ -66,8 +66,7 @@ hwa/
 
 | 节 | 主要键 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `[플레이]`（游玩） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 自动演奏、全完美、拦截记录保存、音频偏移（ms） |
-| `[사운드 설정 안내]`（声音设置提示） | `SoundSettingsNotice` | `1` | 开始游玩时显示游戏的声音设置值与推荐值 |
+| `[플레이]`（游玩） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | 自动演奏、全完美（两者在幽灵对战和多人游玩中自动关闭）、拦截记录保存、音频偏移（ms） |
 | `[판정바]`（判定条） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 实时判定条的显示·方向·形状（0~2）·位置 |
 | `[키뷰어]`（按键显示） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 实时按键显示及其颜色 |
 | `[노트 효과]`（音符效果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 音符摇摆·速度混乱·上隐·下隐·渐隐（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` 在游戏重启时自动重置为 0） |

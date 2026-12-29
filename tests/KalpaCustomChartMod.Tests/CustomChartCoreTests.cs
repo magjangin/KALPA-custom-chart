@@ -77,10 +77,6 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal(-25, ModConfig.AudioOffsetMs);
             Assert.True(ModConfig.DebugLog);
             Assert.True(ModConfig.ShouldBlockRecord); // AutoPlay=1 forces SaveGuard
-            Assert.True(ModConfig.SoundSettingsNotice);
-
-            ModConfig.ApplyText("SoundSettingsNotice=0\n");
-            Assert.False(ModConfig.SoundSettingsNotice);
         }
 
         private static SoundSettingsCheck.Values RecommendedSound() => new()
@@ -95,8 +91,8 @@ namespace KalpaCustomChartMod.Tests
             var lines = SoundSettingsCheck.Compare(RecommendedSound());
 
             Assert.Equal(8, lines.Count);
-            Assert.Equal(0, SoundSettingsCheck.CountDifferent(lines));
-            Assert.Equal("512", lines[7].Current);
+            Assert.Null(SoundSettingsCheck.Request(lines));
+            Assert.Equal("현재 설정: 마스터 볼륨 50, 시스템 BGM 볼륨 50, 시스템 효과음 볼륨 50, 플레이 BGM 볼륨 50, 백그라운드 사운드 재생 ON, 플레이 효과음 ON, 플레이 효과음 볼륨 50, 사운드 버퍼 512", SoundSettingsCheck.Describe(lines));
         }
 
         [Fact]
@@ -107,9 +103,8 @@ namespace KalpaCustomChartMod.Tests
             v.PlaySfxOn = false;
             v.BufferIndex = 2;
 
-            var different = SoundSettingsCheck.Compare(v).Where(l => !l.IsRecommended).Select(l => $"{l.Name}:{l.Current}>{l.Recommended}");
-
-            Assert.Equal(new[] { "플레이 BGM 볼륨:52>50", "플레이 효과음:OFF>ON", "사운드 버퍼:256>512" }, different);
+            Assert.Equal("추천 설정이 아닙니다. Settings → SOUND에서 바꿔 주세요: 플레이 BGM 볼륨 52 → 50, 플레이 효과음 OFF → ON, 사운드 버퍼 256 → 512",
+                SoundSettingsCheck.Request(SoundSettingsCheck.Compare(v)));
         }
 
         [Theory]
@@ -264,7 +259,6 @@ namespace KalpaCustomChartMod.Tests
                 Assert.Contains($"ConfigVersion={ModConfig.TemplateVersion}", migrated);
                 Assert.Contains("EnableCinema=1", migrated);
                 Assert.Contains("CinemaMode=0", migrated);
-                Assert.Contains("SoundSettingsNotice=1", migrated);
                 Assert.True(ModConfig.AutoPlay);
                 Assert.Equal(35, ModConfig.AudioOffsetMs);
                 Assert.True(ModConfig.DebugLog);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KalpaCustomChartMod.Features
 {
@@ -39,12 +40,14 @@ namespace KalpaCustomChartMod.Features
             new Line { Name = "사운드 버퍼", Current = BufferText(v.BufferIndex), Recommended = RecommendedBuffer.ToString() },
         };
 
-        public static int CountDifferent(List<Line> lines)
+        /// <summary>Every current value on one line.</summary>
+        public static string Describe(List<Line> lines) => "현재 설정: " + string.Join(", ", lines.Select(l => $"{l.Name} {l.Current}"));
+
+        /// <summary>What to change to match the recommendation, or null when everything already matches.</summary>
+        public static string Request(List<Line> lines)
         {
-            int n = 0;
-            for (int i = 0; i < lines.Count; i++)
-                if (!lines[i].IsRecommended) n++;
-            return n;
+            var different = lines.Where(l => !l.IsRecommended).Select(l => $"{l.Name} {l.Current} → {l.Recommended}").ToList();
+            return different.Count == 0 ? null : "추천 설정이 아닙니다. Settings → SOUND에서 바꿔 주세요: " + string.Join(", ", different);
         }
 
         /// <summary>Same number as the slider in Settings → SOUND.</summary>

@@ -24,7 +24,7 @@ It uses the same `{GameDir}\hwa\` song folder structure and the same unified `{G
 ## Installation
 
 1. Install **MelonLoader 0.7.3** (`net6` runtime) in the game folder and launch the game once to generate `MelonLoader\Il2CppAssemblies\`.
-2. Put the built `KalpaCustomChartMod.dll` into `{GameDir}\Mods\`.
+2. Put `KalpaCustomChartMod.dll` from the [latest release](https://github.com/magjangin/KALPA-custom-chart/releases/latest) (or your own build) into `{GameDir}\Mods\`.
 3. When you launch the game, `{GameDir}\hwa\` and `{GameDir}\SaveCustomKey\config.txt` are created automatically.
 
 ## Recommended sound settings
@@ -44,7 +44,7 @@ In the game, open **Settings → SOUND** and use the values below. If the music 
 
 For the sound device (`사운드 장치`), pick the speakers or headphones you actually use. To change only the in-play music, move the play BGM volume; to change only the hit sounds, move the play SFX volume.
 
-When a play starts, the mod shows your current values beside the lanes for a few seconds. Values that differ from the recommendation are shown in yellow with a request to change them (the text is in Korean). The mod never changes the game settings itself. Set `SoundSettingsNotice=0` in `config.txt` to turn this off.
+Each time a play starts, the mod writes your current values to the log (the MelonLoader console window and `MelonLoader\Latest.log`) as `[SoundSettings]`. If some differ from the recommendation, it also lists which ones to change and to what (the text is in Korean). Nothing appears on screen and the game settings are not changed.
 
 ## Custom song folder structure (`{GameDir}\hwa\<SongFolder>\`)
 
@@ -66,8 +66,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 
 | Section | Main keys | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `[플레이]` (Play) | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | Autoplay, all perfect, record save blocking, audio offset (ms) |
-| `[사운드 설정 안내]` (Sound settings notice) | `SoundSettingsNotice` | `1` | Shows the game's sound settings and the recommended values when a play starts |
+| `[플레이]` (Play) | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | Autoplay, all perfect (both turn off automatically in ghost and multiplayer), record save blocking, audio offset (ms) |
 | `[판정바]` (Judgment bar) | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | Real-time judgment bar display, orientation, shape (0–2) and position |
 | `[키뷰어]` (Key viewer) | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K real-time key viewer and its colors |
 | `[노트 효과]` (Note effects) | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | Note sway, speed chaos, sudden, hidden and fade (`Sudden`/`Hidden`/`FadeIn`/`FadeOut` are automatically reset to 0 when the game is restarted) |

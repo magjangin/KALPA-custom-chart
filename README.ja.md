@@ -24,7 +24,7 @@ Unity 6 IL2CPP（`MelonLoader 0.7.3`）ベースの **KALPA: Cosmic Symphony** �
 ## インストール方法
 
 1. ゲームフォルダに **MelonLoader 0.7.3**（`net6` ランタイム）をインストールし、ゲームを一度起動して `MelonLoader\Il2CppAssemblies\` を生成します。
-2. ビルドした `KalpaCustomChartMod.dll` を `{GameDir}\Mods\` に入れます。
+2. [リリース](https://github.com/magjangin/KALPA-custom-chart/releases/latest)からダウンロードした（または自分でビルドした）`KalpaCustomChartMod.dll` を `{GameDir}\Mods\` に入れます。
 3. ゲームを起動すると、`{GameDir}\hwa\` と `{GameDir}\SaveCustomKey\config.txt` が自動生成されます。
 
 ## おすすめのサウンド設定
@@ -44,7 +44,7 @@ Unity 6 IL2CPP（`MelonLoader 0.7.3`）ベースの **KALPA: Cosmic Symphony** �
 
 サウンドデバイス（`사운드 장치`）は実際に使うスピーカーやヘッドホンを選んでください。プレイ中の音楽だけを変えたいときはプレイBGM音量を、打撃音だけを変えたいときはプレイ効果音音量を動かします。
 
-プレイを始めると、MOD が現在の設定値をレーンの横に数秒表示します。おすすめと違う項目は黄色で示し、変更をお願いします（表示は韓国語）。ゲームの設定を MOD が変えることはありません。`config.txt` で `SoundSettingsNotice=0` にすると表示しません。
+プレイを始めるたびに、MOD が現在の設定値をログ（MelonLoader のコンソール画面と `MelonLoader\Latest.log`）に `[SoundSettings]` として残します。おすすめと違う項目があれば、どれをいくつに変えればよいかも書きます（表示は韓国語）。画面には何も表示せず、ゲームの設定も変えません。
 
 ## カスタム曲のフォルダ構造（`{GameDir}\hwa\<SongFolder>\`）
 
@@ -66,8 +66,7 @@ hwa/
 
 | セクション | 主なキー | デフォルト値 | 説明 |
 | :--- | :--- | :--- | :--- |
-| `[플레이]`（プレイ） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | オートプレイ、オールパーフェクト、記録保存のブロック、オーディオオフセット（ms） |
-| `[사운드 설정 안내]`（サウンド設定の案内） | `SoundSettingsNotice` | `1` | プレイ開始時にゲームのサウンド設定値とおすすめ値を表示 |
+| `[플레이]`（プレイ） | `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs` | `0`, `0`, `1`, `0` | オートプレイ、オールパーフェクト（どちらもゴースト・マルチプレイでは自動でオフ）、記録保存のブロック、オーディオオフセット（ms） |
 | `[판정바]`（判定バー） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | リアルタイム判定バーの表示・向き・形状（0～2）・位置 |
 | `[키뷰어]`（キービューア） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K リアルタイムキービューアとその色 |
 | `[노트 효과]`（ノーツ効果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | ノーツの揺れ・速度カオス・サドゥン・ヒドゥン・フェード（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` はゲーム再起動時に自動で 0 にリセット） |

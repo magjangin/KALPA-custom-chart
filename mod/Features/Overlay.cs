@@ -36,7 +36,6 @@ namespace KalpaCustomChartMod.Features
             public int FontSize;
             public TextAnchor Anchor = (TextAnchor)(-1);
             public bool? OutlineOn;
-            public bool Korean;
 
             public Item(Graphic g, GameObject go, Image image, Text text, Outline outline, long siblingOrder)
             {
@@ -59,8 +58,7 @@ namespace KalpaCustomChartMod.Features
         private static int _imageIndex, _textIndex, _layout;
         private static long _siblingSeq;
         private static float _scale = 1f, _screenH;
-        private static Font _font, _koreanFont;
-        private static bool _koreanFontTried;
+        private static Font _font;
         private static Sprite _whiteSprite;
         private static bool _failed;
         private static int _consecutiveFailures;
@@ -91,7 +89,7 @@ namespace KalpaCustomChartMod.Features
                     {
                         _font = ResolveFont();
                         if (_font != null)
-                            for (int i = 0; i < Texts.Count; i++) { Texts[i].Text.font = _font; Texts[i].Korean = false; }
+                            for (int i = 0; i < Texts.Count; i++) Texts[i].Text.font = _font;
                     }
                     _ready = true;
                     float scale = _rootRect.localScale.x;
@@ -159,7 +157,7 @@ namespace KalpaCustomChartMod.Features
             Show(it, b, color);
         }
 
-        public static void Label(Box b, string text, Color color, int fontSize, TextAnchor anchor, bool outline, bool korean = false)
+        public static void Label(Box b, string text, Color color, int fontSize, TextAnchor anchor, bool outline)
         {
             if (!_ready || _font == null) return;
             text ??= "";
@@ -178,7 +176,6 @@ namespace KalpaCustomChartMod.Features
             }
             var it = Texts[_textIndex++];
             var txt = it.Text;
-            if (it.Korean != korean) { txt.font = korean ? KoreanFont() : _font; it.Korean = korean; }
             if (it.Label != text) { txt.text = text; it.Label = text; }
             if (it.FontSize != fontSize) { txt.fontSize = fontSize; it.FontSize = fontSize; }
             if (it.Anchor != anchor) { txt.alignment = anchor; it.Anchor = anchor; }
@@ -241,22 +238,6 @@ namespace KalpaCustomChartMod.Features
                 items[i].Go.SetActive(false);
                 items[i].Active = false;
             }
-        }
-
-        /// <summary>The built-in font has no Hangul of its own, so Korean sentences use a Windows font.</summary>
-        private static Font KoreanFont()
-        {
-            if (_koreanFont == null && !_koreanFontTried)
-            {
-                _koreanFontTried = true;
-                try
-                {
-                    _koreanFont = Font.CreateDynamicFontFromOSFont("Malgun Gothic", 22);
-                    if (_koreanFont != null) _koreanFont.hideFlags = HideFlags.DontUnloadUnusedAsset;
-                }
-                catch (Exception ex) { MelonLogger.Warning($"[Overlay] Korean font unavailable: {ex.Message}"); }
-            }
-            return _koreanFont != null ? _koreanFont : _font;
         }
 
         private static Font ResolveFont()

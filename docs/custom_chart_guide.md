@@ -73,7 +73,7 @@ hwa/
 ## 3. 설정 파일 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 저장하면 게임을 끄지 않아도 다음 곡 진입 시 자동 반영됩니다.
-- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=5`)으로 자동 마이그레이션됩니다.
+- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=4`)으로 자동 마이그레이션됩니다.
 - **확장 불리언 지원:**
   - 참: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 거짓: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -81,7 +81,6 @@ hwa/
 
 ### 주요 설정 항목
 - **`[플레이]`**: `AutoPlay`, `AllPerfect`, `BlockSave`, `AudioOffsetMs`
-- **`[사운드 설정 안내]`**: `SoundSettingsNotice`(플레이 시작 때 게임 사운드 설정값을 보여 주고 추천값과 다르면 알림)
 - **`[판정바]`**: `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`(0=사각, 1=알약, 2=다이아몬드), `JudgmentBarRangeShape`(-1=따라감), `JudgmentBarSide`(`Left`/`Right`/`Center`)
 - **`[키뷰어]`**: `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor`(5K 가운데 레인)
 - **`[노트 흔들림]`**: `NoteSway`, `NoteSwayAmplitude`, `NoteSwaySpeed`, `NoteSwayDamping`, `NoteSwayDampingTime`

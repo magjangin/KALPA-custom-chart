@@ -23,7 +23,7 @@
 | :--- | :--- | :--- |
 | `CustomGameplayPatches` | `WebRequest.Send` (`ApiDownloadTrackMapBinary`) | カスタムマップ要求に対しローカルの `PatternMap.ToBytes()` + 成功 `WebResponse` で応答 |
 | `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | カスタム曲コンテキスト初期化、FMOD `CREATESAMPLE` BGM 先行ロード、一時停止/再開/後片付け |
-| `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | プレイ開始時に `SettingOptionManager` のサウンド設定を読み、おすすめ値とともに数秒表示（読み取りのみ） |
+| `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | プレイ開始時に `SettingOptionManager` のサウンド設定を読み、おすすめ値と比べてログにだけ残す（読み取りのみ） |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | カスタムオーディオキー (`CUSTOM_...`) の FMOD Bank ロードをスキップし空の `EventInstance` を返却 |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 仮想化 3 種:** `SceneGamePlay.Load` の `pos > 0` 待機ループ通過、`audioLengthInt` 供給、`OnEnterFrame` の再生中 (`PLAYING`)/終了 (`STOPPED`) 状態同期 |
 | `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | `PatternMap` ラウンドトリップコンストラクタ（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）注入、`AutoPlay`/`CinemaMode` 適用、タイムライン同期 |
