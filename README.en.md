@@ -27,6 +27,23 @@ It uses the same `{GameDir}\hwa\` song folder structure and the same unified `{G
 2. Put the built `KalpaCustomChartMod.dll` into `{GameDir}\Mods\`.
 3. When you launch the game, `{GameDir}\hwa\` and `{GameDir}\SaveCustomKey\config.txt` are created automatically.
 
+## Recommended sound settings
+
+In the game, open **Settings → SOUND** and use the values below. If the music is too loud or something sounds wrong, try these before changing any mod setting. The Korean menu names are in parentheses.
+
+| Setting | Recommended |
+| :--- | :--- |
+| Master volume (`마스터 볼륨`) | 50 |
+| System BGM volume (`시스템 BGM 볼륨`) | 50 |
+| System SFX volume (`시스템 효과음 볼륨`) | 50 |
+| Play BGM volume (`플레이 BGM 볼륨`) | **52** |
+| Background sound playback (`백그라운드 사운드 재생`) | ON |
+| Play SFX (`플레이 효과음`) | ON |
+| Play SFX volume (`플레이 효과음 볼륨`) | 50 |
+| Sound buffer (`사운드 버퍼`) | `(보통) 512` |
+
+For the sound device (`사운드 장치`), pick the speakers or headphones you actually use. To change only the in-play music, move the play BGM volume; to change only the hit sounds, move the play SFX volume.
+
 ## Custom song folder structure (`{GameDir}\hwa\<SongFolder>\`)
 
 ```text
