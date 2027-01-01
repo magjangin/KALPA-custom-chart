@@ -230,9 +230,6 @@ namespace KalpaCustomChartMod.Features
                 {
                     CustomCinema.DumpPlaySceneHierarchy(__instance.ControlIngameBase.UI);
                 }
-
-                if (ModConfig.CinemaMode)
-                    CustomCinema.ApplyCinemaModeUi(__instance);
             }
         }
 
@@ -274,8 +271,12 @@ namespace KalpaCustomChartMod.Features
             private static void Postfix(ControlIngameNotePanelLogic __instance, string laneType)
             {
                 PlayState.BeginPlay(__instance, laneType); // reads the original judgment ranges, so it has to run first
-                if (ModConfig.AllPerfect && IsInSceneGamePlay(__instance))
+                if (!IsInSceneGamePlay(__instance))
+                    return;
+
+                if (ModConfig.AllPerfect)
                     ApplyAllPerfect(__instance.ingameLogic);
+                CustomCinema.ApplyCinemaModeUi(UnityEngine.Object.FindObjectOfType<SceneGamePlay>());
             }
         }
 

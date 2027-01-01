@@ -14,7 +14,7 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 - **실시간 판정바 (`JudgmentBar`):** 풀링 기반 uGUI 오버레이로 세로/가로, 모양(사각·알약·다이아몬드), 위치(`Left`/`Right`/`Center`), FAST/SLOW 오차(ms) 실시간 표시
 - **실시간 4K / 5K 키뷰어 (`KeyViewer`):** 4K/5K 자동 대응, InputSystem 키 바인딩 자동 표시, 일반/누름/5K 가운데 키 색상 커스터마이징
 - **노트 챌린지 효과 (`NoteEffects`):** `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 지원 (효과 OFF 시 동적 언패치로 오버헤드 0%)
-- **시네마 / BGA 배경 영상 & 시네마 감상 모드 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정, `CinemaMode` 지원
+- **시네마 / BGA 배경 영상 & 시네마 감상 모드 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정. `CinemaMode=1`이면 자동 연주로 돌리면서 기어·노트·글자를 숨기고 영상만 보여 줌(`CinemaGearOpacity`로 반투명하게 남길 수도 있음)
 - **커스텀 노트 스킨 (`CustomNoteSkin`):** `{GameDir}\CustomNotes\` 폴더의 PNG(`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 등)로 인게임 노트 스프라이트 교체
 - **커스텀 곡 마라톤 (`CustomMarathon`):** 커스텀 곡 시작 시 나머지 커스텀 곡을 무작위 대기열로 구성해 결과창에서 연속 플레이(`CustomMarathonAutoNext` 자동 전환 및 `Esc` 중단 지원)
 - **플레이 보조 & Save Guard:** `AutoPlay`, `AllPerfect` 지원 및 커스텀 곡 / 보조 모드 사용 시 공식 기록 저장·서버 업로드(`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`) 자동 차단

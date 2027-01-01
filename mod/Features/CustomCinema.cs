@@ -273,22 +273,57 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
+        /// <summary>
+        /// Fades whole layers of the play screen; SceneGamePlay.ChangePanelOpacity leaves the gear visible. Call it after the note panel
+        /// is set up: in InitUI the gear, its back panel and the video do not exist yet. Also undoes an earlier CinemaMode once the setting is off.
+        /// </summary>
         public static void ApplyCinemaModeUi(SceneGamePlay scene)
         {
-            if (!ModConfig.CinemaMode || scene == null)
+            var ui = scene?.ControlIngameBase?.UI;
+            if (ui == null)
                 return;
 
             try
             {
-                scene.HideHpBar();
-                scene.HideTextUI();
-                scene.ChangePanelOpacity(Math.Clamp(ModConfig.CinemaGearOpacity, 0f, 1f));
-                MelonLogger.Msg($"[CustomCinema] CinemaMode UI applied (gearOpacity={ModConfig.CinemaGearOpacity:0.##}).");
+                bool on = ModConfig.CinemaMode;
+                float gear = on ? Math.Clamp(ModConfig.CinemaGearOpacity, 0f, 1f) : 1f;
+
+                SetLayerAlpha(ui.RectViewPort, gear);       // gear, lanes, notes, hit effects
+                SetLayerAlpha(ui.RectViewportFront, gear);
+                SetLayerAlpha(ui.RectViewportBack?.Find("RECT.panelBack"), gear); // HP bar, score; the video covers it
+                SetLayerAlpha(ui.RectGradeCombo, gear);     // combo and judgment text
+                SetLayerAlpha(ui.RectProgress, on ? 0f : 1f);
+                SetLayerAlpha(ui.RectViewMainCenter, on && IsActive ? 0f : 1f); // the ornament that covers the middle of the video
+
+                if (!on)
+                    return;
+
+                if (gear > 0f)
+                {
+                    scene.HideHpBar();
+                    scene.HideTextUI();
+                }
+                MelonLogger.Msg($"[CustomCinema] CinemaMode UI applied (gearOpacity={gear:0.##}).");
             }
             catch (Exception ex)
             {
                 MelonLogger.Warning($"[CustomCinema] CinemaMode UI apply failed: {ex.Message}");
             }
+        }
+
+        private static void SetLayerAlpha(Transform layer, float alpha)
+        {
+            if (layer == null)
+                return;
+
+            var group = layer.GetComponent<CanvasGroup>();
+            if (group == null)
+            {
+                if (alpha >= 1f)
+                    return;
+                group = layer.gameObject.AddComponent<CanvasGroup>();
+            }
+            group.alpha = alpha;
         }
 
         public static void Cleanup()

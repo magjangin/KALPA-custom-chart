@@ -50,10 +50,19 @@
 - **끊김을 매 프레임 한 번 읽어 재지 말 것:** FMOD는 약 10ms마다 몰아서 섞으므로 10ms 끊김과 읽은 시점 차이를 구분할 수 없다. 작업 스레드에서 1ms 간격으로 읽어야 한다.
 - **이 프로젝트에서 `record`와 이벤트 람다는 `CS0656`이 날 수 있다**(4장의 `Nullable`과 같은 원인). 보통 클래스와 이름 있는 메서드로 쓸 것.
 
-## 8. 감상 모드(`CinemaMode`)가 기어를 숨기지 못함 (2027-01-01 실기, 미수정)
-- **너무 일찍 부른다:** `SceneGamePlay.InitUI` Postfix에서 부르는 `ApplyCinemaModeUi`는 기어가 만들어지기 전이라 `HideHpBar`가 `NullReferenceException`을 낸다(로그 `CinemaMode UI apply failed`). 뒤의 `HideTextUI`·`ChangePanelOpacity`도 그래서 불리지 않는다.
-- **시점만 늦춰서는 안 된다:** 플레이 중에 다시 부르면 오류 없이 끝나고 `CinemaMode UI applied`가 찍히지만, `CinemaGearOpacity=0`인데도 기어·노트·콤보·판정 글자가 그대로 보인다. `ChangePanelOpacity`로는 기어가 사라지지 않으니 다른 방법을 찾아야 한다. 로그만 보고 성공으로 판단하지 말고 화면을 찍어 확인할 것.
-- 영상 가운데를 가리는 달 모양 장식은 게임의 배경 부품(`PlayVisualPartsType.CENTER_OBJECT`)으로 보인다. 모드는 `BACKGROUND`만 건너뛰므로 보통 플레이에서도 영상 위에 남는다.
+## 8. 감상 모드(`CinemaMode`)로 기어 숨기기 (2027-01-01, v1.5.2에서 해결)
+- **`SceneGamePlay.ChangePanelOpacity(0)`로는 기어가 사라지지 않는다.** 오류도 없고 로그도 정상이지만 화면은 그대로다. 로그만 보고 성공으로 판단하지 말고 화면을 찍어 확인할 것.
+- **`InitUI`는 너무 이르다:** 기어가 아직 없어 `HideHpBar`가 `NullReferenceException`을 내고, `RECT.panelBack`도 아직 붙지 않았고, 곡 정보가 늦게 채워져 영상(`CustomCinema.IsActive`)도 없다. 셋 다 `ControlIngameNotePanelLogic.Setup` Postfix에서는 있다.
+- **해결:** `ControlIngameBase.UI`의 층에 `CanvasGroup`을 붙여 투명도를 준다. 기어 안의 입자(`UIParticle`)에도 듣는다.
+
+| 층 | 들어 있는 것 |
+| :--- | :--- |
+| `RectViewPort` | 기어, 레인, 노트, 타격 효과 |
+| `RectViewportBack` / `RECT.panelBack` | 체력 막대, 점수, 정확도, 판정 수 |
+| `RectViewportBack` / `KalpaCustomCinemaLayer` | 우리 영상. 맨 뒤 순서라 `RECT.panelBack`을 덮는다 |
+| `RectViewMainCenter` | 달 모양 장식(`PlayVisualPartsType.CENTER_OBJECT`) |
+| `RectGradeCombo` | 콤보, 판정 글자 |
+| `RectProgress` | 화면 아래 진행 막대 |
 
 ### 실기 점검 도구를 쓸 때
 - 일시정지는 `SetPause(true)`가 아니라 `ForcePause()`, 재개는 `UnPause()`가 아니라 `IngamePause.OnEventResume()`로 부른다. 앞의 것들은 `isPaused` 값이나 창을 건드리지 않아, 재개가 안 되거나 일시정지 창이 남는다(모드 결함으로 착각하기 쉽다).
