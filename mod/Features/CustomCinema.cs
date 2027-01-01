@@ -18,6 +18,8 @@ namespace KalpaCustomChartMod.Features
     /// </summary>
     public static class CustomCinema
     {
+        private const string GearBackPanel = "RECT.panelBack";
+
         private static GameObject _rootObj;
         private static VideoPlayer _player;
         private static RenderTexture _renderTexture;
@@ -111,11 +113,26 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
+        /// <summary>
+        /// Keeps the video above the game's background but below RECT.panelBack, which holds the outer frame, HP bar, score and rate.
+        /// The game adds that panel after the video is prepared, so this runs again when play starts.
+        /// </summary>
         public static void EnsureLayerOrder()
         {
-            if (_rootObj != null)
+            if (_rootObj == null)
+                return;
+
+            try
             {
-                try { _rootObj.transform.SetAsLastSibling(); } catch { }
+                var layer = _rootObj.transform;
+                layer.SetAsLastSibling();
+                var frame = layer.parent?.Find(GearBackPanel);
+                if (frame != null)
+                    layer.SetSiblingIndex(frame.GetSiblingIndex());
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning($"[CustomCinema] Could not order the video layer: {ex.Message}");
             }
         }
 
@@ -290,7 +307,7 @@ namespace KalpaCustomChartMod.Features
 
                 SetLayerAlpha(ui.RectViewPort, gear);       // gear, lanes, notes, hit effects
                 SetLayerAlpha(ui.RectViewportFront, gear);
-                SetLayerAlpha(ui.RectViewportBack?.Find("RECT.panelBack"), gear); // HP bar, score; the video covers it
+                SetLayerAlpha(ui.RectViewportBack?.Find(GearBackPanel), gear); // outer frame, HP bar, score
                 SetLayerAlpha(ui.RectGradeCombo, gear);     // combo and judgment text
                 SetLayerAlpha(ui.RectProgress, on ? 0f : 1f);
                 SetLayerAlpha(ui.RectViewMainCenter, on && IsActive ? 0f : 1f); // the ornament that covers the middle of the video

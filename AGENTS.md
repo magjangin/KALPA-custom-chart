@@ -13,7 +13,7 @@
 - **커스텀 곡이 찢어져 들리던 문제(2026-12-28):** 사용자가 헤드셋 문제로 결론지었다. 그 사이 만든 v1.3.6(float 디코딩)·v1.3.7(마스터 버스 재생, `[AudioCheck]` 로그)은 사용자 요청으로 되돌렸다. 알아낸 것은 [dead-ends.md](docs/handover/dead-ends.md) 7장.
 - **게임이 업데이트되면 게임을 한 번 켜서 인터롭을 다시 만든 뒤 모드를 다시 빌드할 것.** 옛 인터롭으로 빌드하면 경고 없이 통과해도 실행 중 `MissingMethodException`이 난다.
 - **v1.5.1 실기 (2027-01-01, 「유령열차」 자동 플레이 한 판 완주):** 시네마 영상(0~157초 내내 음악과 0.05초 이내), 판정바, 키뷰어, 일시정지·재개(영상과 음악이 멈춘 자리에서 함께 이어짐), 일시정지 화면에 판정바·키뷰어가 겹치지 않는 것까지 확인. 손으로 친 판정, `AllPerfect`, 게임 오버 음악은 미확인.
-- **v1.5.2 (2027-01-01 실기):** `CinemaMode`가 기어를 숨기지 못하던 것을 고쳤다. 게임 함수 대신 층 묶음에 `CanvasGroup`을 붙여 투명도를 조절하며, 부르는 곳은 `ControlIngameNotePanelLogic.Setup` Postfix 한 곳이다([dead-ends.md](docs/handover/dead-ends.md) 8장). **남은 것:** 영상 있는 곡은 보통 플레이에서도 영상이 `RECT.panelBack`을 덮어 체력 막대·점수·정확도가 안 보인다(고칠지는 사용자 결정).
+- **v1.5.2 (2027-01-01 실기):** `CinemaMode`가 기어를 숨기지 못하던 것을 고쳤다. 게임 함수 대신 층 묶음에 `CanvasGroup`을 붙여 투명도를 조절하며, 부르는 곳은 `ControlIngameNotePanelLogic.Setup` Postfix 한 곳이다([dead-ends.md](docs/handover/dead-ends.md) 8장). 영상이 바깥 틀·체력 막대·점수를 덮던 것도 고쳤다(`EnsureLayerOrder`가 영상을 `RECT.panelBack` 바로 뒤에 둔다). GitHub 릴리즈는 아직 v1.5.1.
 - 실기 점검: `tools/selftest`를 빌드한 뒤 `python tools/selftest/drive.py boot` → `play 3` → `cmd "cinema"`·`shot 이름` → `end`. 소리 없이 켜지고, `end`가 게임을 끄고 DLL과 설정을 되돌린다(명령은 `drive.py`와 `SelfTest.cs` 맨 위).
 
 ## 핵심 불변 규칙 (Always-On Invariants)

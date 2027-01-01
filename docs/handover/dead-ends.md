@@ -58,8 +58,8 @@
 | 층 | 들어 있는 것 |
 | :--- | :--- |
 | `RectViewPort` | 기어, 레인, 노트, 타격 효과 |
-| `RectViewportBack` / `RECT.panelBack` | 체력 막대, 점수, 정확도, 판정 수 |
-| `RectViewportBack` / `KalpaCustomCinemaLayer` | 우리 영상. 맨 뒤 순서라 `RECT.panelBack`을 덮는다 |
+| `RectViewportBack` / `RECT.panelBack` | 바깥 틀, 체력 막대, 점수, 정확도, 판정 수. 영상을 준비한 뒤에 붙는다 |
+| `RectViewportBack` / `KalpaCustomCinemaLayer` | 우리 영상. `RECT.panelBack` 바로 뒤에 두어야 한다(`EnsureLayerOrder`). 맨 앞에 두면 체력 막대와 점수를 덮는다 |
 | `RectViewMainCenter` | 달 모양 장식(`PlayVisualPartsType.CENTER_OBJECT`) |
 | `RectGradeCombo` | 콤보, 판정 글자 |
 | `RectProgress` | 화면 아래 진행 막대 |
