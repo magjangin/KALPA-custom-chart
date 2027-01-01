@@ -33,6 +33,8 @@ namespace KalpaSelfTest
     ///   cinema           시네마 영상의 재생 상태와 음악과의 시각 차이, 화면에서 차지하는 자리, 배경 밝기 층
     ///   keys             마지막으로 물은 뒤 레인마다 키뷰어가 켜진 횟수, 켜진 프레임 수, 가장 길게 켜진 시간(ms)
     ///   gear             감상 모드의 기어·글자 숨기기를 지금 다시 부른다
+    ///   tree N           플레이 화면의 층 구조를 N단계까지 tree.txt 로 저장(투명도, 캔버스, 렌더러 표시)
+    ///   alpha V 경로     그 층(캔버스 뿌리부터 / 로 이은 경로)의 투명도를 V 로 바꿔 본다
     ///   quit             게임 종료
     /// 화면은 창 밖에서 PrintWindow 로 찍는다(tools/selftest/drive.py). ScreenCapture 는 인터롭에서 MissingMethodException 이 난다.
     /// 켜져 있는 동안 소리는 나지 않는다(FMOD 마스터 음소거, 저장되지 않음).
@@ -135,6 +137,22 @@ namespace KalpaSelfTest
                     Array.Clear(KeyOns, 0, 8); Array.Clear(KeyFrames, 0, 8); Array.Clear(KeyLongest, 0, 8);
                     return r;
                 }
+                case "tree":
+                {
+                    var sb = new StringBuilder();
+                    Tree(sb, Find<SceneGamePlay>().ControlIngameBase.UI.transform.root, 0, int.Parse(a[1]));
+                    File.WriteAllText(Path.Combine(_dir, "tree.txt"), sb.ToString());
+                    return "tree.txt";
+                }
+                case "alpha":
+                {
+                    var t = Find<SceneGamePlay>().ControlIngameBase.UI.transform.root.Find(string.Join(' ', a.Skip(2)));
+                    if (t == null) return "없는 경로";
+                    var g = t.GetComponent<CanvasGroup>();
+                    if (g == null) g = t.gameObject.AddComponent<CanvasGroup>();
+                    float old = g.alpha; g.alpha = float.Parse(a[1], CultureInfo.InvariantCulture);
+                    return $"{old} -> {g.alpha}";
+                }
                 case "quit": Application.Quit(); return "종료";
                 default: return "모르는 명령";
             }
@@ -146,6 +164,21 @@ namespace KalpaSelfTest
             if (RuntimeManager.CoreSystem.getMasterChannelGroup(out ChannelGroup master) != RESULT.OK) return;
             _muted = master.setMute(true) == RESULT.OK;
             if (_muted) Say("무음");
+        }
+
+        private static void Tree(StringBuilder sb, Transform t, int depth, int max)
+        {
+            var g = t.GetComponent<CanvasGroup>();
+            var c = t.GetComponent<Canvas>();
+            var graphic = t.GetComponent<Graphic>();
+            sb.Append(' ', depth * 2).Append(t.name).Append(t.gameObject.activeInHierarchy ? "" : " [꺼짐]");
+            if (g != null) sb.Append(CultureInfo.InvariantCulture, $" 그룹={g.alpha:F2}{(g.ignoreParentGroups ? "(부모 무시)" : "")}");
+            if (c != null) sb.Append($" 캔버스={c.renderMode}/{c.sortingOrder}{(c.overrideSorting ? "(따로)" : "")}");
+            if (graphic != null) sb.Append(CultureInfo.InvariantCulture, $" {graphic.GetIl2CppType().Name}={graphic.color.a:F2}");
+            var drawn = t.GetComponent<Renderer>();
+            if (drawn != null) sb.Append($" {drawn.GetIl2CppType().Name}");
+            sb.Append('\n');
+            if (depth < max) for (int i = 0; i < t.childCount; i++) Tree(sb, t.GetChild(i), depth + 1, max);
         }
 
         private static void CountKeys()
