@@ -4,7 +4,7 @@
   python drive.py play 3          커스텀 곡 3번(0부터)을 시작한다. 설정을 바꾼 뒤 다시 불러도 된다
   python drive.py cmd "cinema"    점검 도구에 명령을 보내고 답을 보여 준다(명령은 SelfTest.cs 맨 위)
   python drive.py shot 이름       게임 창만 찍는다(다른 창에 가려져 있어도 된다)
-  python drive.py conf CinemaMode=1 AutoPlay=1   설정을 바꾼다. 처음 바꿀 때 원본을 보관한다
+  python drive.py conf CinemaOpacity=0.5 AutoPlay=1   설정을 바꾼다. 처음 바꿀 때 원본을 보관한다
   python drive.py end             게임을 끄고 DLL 을 지우고 설정을 원본으로 되돌린다
 
 결과와 화면은 임시 폴더의 kalpa-selftest 에 남는다. 게임 폴더는 KALPA_GAME_DIR 로 바꾼다.

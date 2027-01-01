@@ -199,8 +199,6 @@ namespace KalpaCustomChartMod.Tests
                 "CinemaOpacity=0.75 # 75% 밝기\n" +
                 "CinemaOffsetMs=-150 // 150ms 지연\n" +
                 "CinemaLoop=참\n" +
-                "CinemaMode=활성화\n" +
-                "CinemaGearOpacity=0.25\n" +
                 "DebugLog=트루\n");
 
             Assert.True(ModConfig.AutoPlay);
@@ -210,10 +208,8 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal(0.75f, ModConfig.CinemaOpacity, 3);
             Assert.Equal(-150, ModConfig.CinemaOffsetMs);
             Assert.True(ModConfig.CinemaLoop);
-            Assert.True(ModConfig.CinemaMode);
-            Assert.Equal(0.25f, ModConfig.CinemaGearOpacity, 3);
             Assert.True(ModConfig.DebugLog);
-            Assert.True(ModConfig.ShouldBlockRecord); // AutoPlay/AllPerfect/CinemaMode forces SaveGuard
+            Assert.True(ModConfig.ShouldBlockRecord); // AutoPlay/AllPerfect forces SaveGuard
 
             // False aliases
             ModConfig.ApplyText(
@@ -222,7 +218,6 @@ namespace KalpaCustomChartMod.Tests
                 "BlockSave=거짓\n" +
                 "EnableCinema=disabled\n" +
                 "CinemaLoop=폴스\n" +
-                "CinemaMode=비활성화\n" +
                 "DebugLog=no\n");
 
             Assert.False(ModConfig.AutoPlay);
@@ -230,7 +225,6 @@ namespace KalpaCustomChartMod.Tests
             Assert.False(ModConfig.BlockSave);
             Assert.False(ModConfig.EnableCinema);
             Assert.False(ModConfig.CinemaLoop);
-            Assert.False(ModConfig.CinemaMode);
             Assert.False(ModConfig.DebugLog);
             Assert.False(ModConfig.ShouldBlockRecord);
         }
@@ -250,6 +244,9 @@ namespace KalpaCustomChartMod.Tests
                     "AllPerfect=0\n" +
                     "BlockSave=1\n" +
                     "AudioOffsetMs=35\n" +
+                    "CinemaOpacity=0.4\n" +
+                    "CinemaMode=1\n" +
+                    "CinemaGearOpacity=0.25\n" +
                     "DebugLog=1\n");
 
                 ModConfig.Initialize(tempGameDir);
@@ -258,7 +255,9 @@ namespace KalpaCustomChartMod.Tests
                 string migrated = File.ReadAllText(cfgPath);
                 Assert.Contains($"ConfigVersion={ModConfig.TemplateVersion}", migrated);
                 Assert.Contains("EnableCinema=1", migrated);
-                Assert.Contains("CinemaMode=0", migrated);
+                Assert.Contains("CinemaOpacity=0.4", migrated);
+                Assert.DoesNotContain("CinemaMode", migrated); // removed in v1.6.0
+                Assert.DoesNotContain("CinemaGearOpacity", migrated);
                 Assert.True(ModConfig.AutoPlay);
                 Assert.Equal(35, ModConfig.AudioOffsetMs);
                 Assert.True(ModConfig.DebugLog);

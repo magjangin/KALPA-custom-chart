@@ -16,7 +16,7 @@ It uses the same `{GameDir}\hwa\` song folder structure and the same unified `{G
 - **Real-time judgment bar (`JudgmentBar`):** A pooled uGUI overlay that shows FAST/SLOW timing error (ms) in real time, with vertical/horizontal orientation, shape (square, pill, diamond) and position (`Left`/`Right`/`Center`)
 - **Real-time 4K / 5K key viewer (`KeyViewer`):** Adapts to 4K/5K automatically, shows InputSystem key bindings automatically, and lets you customize the colors for normal, pressed and the 5K center key
 - **Note challenge effects (`NoteEffects`):** Supports `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway` and `NoteSpeedChaos` (0% overhead when effects are OFF thanks to dynamic unpatching)
-- **Cinema / BGA background video & cinema viewing mode (`CustomCinema`):** Plays `.mp4`/`.webm`/`.mov`/`.m4v` from the song folder on the in-game background layer with audio sync correction, and supports `CinemaMode`
+- **Cinema / BGA background video (`CustomCinema`):** Plays `.mp4`/`.webm`/`.mov`/`.m4v` from the song folder on the in-game background layer with audio sync correction. The HP bar and score stay visible above the video, and `CinemaOpacity` dims it
 - **Custom note skins (`CustomNoteSkin`):** Replaces in-game note sprites with PNGs from `{GameDir}\CustomNotes\` (`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail`, etc.)
 - **Custom song marathon (`CustomMarathon`):** Starting a custom song queues the remaining custom songs in random order and plays them back to back from the result screen (`CustomMarathonAutoNext` auto-advance, `Esc` to stop)
 - **Play assist & Save Guard:** Supports `AutoPlay` and `AllPerfect`, and automatically blocks official record saving and server uploads (`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`) when custom songs or assist modes are used
@@ -70,7 +70,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 | `[판정바]` (Judgment bar) | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | Real-time judgment bar display, orientation, shape (0–2) and position |
 | `[키뷰어]` (Key viewer) | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K real-time key viewer and its colors |
 | `[노트 효과]` (Note effects) | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | Note sway, speed chaos, sudden, hidden and fade (`Sudden`/`Hidden`/`FadeIn`/`FadeOut` are automatically reset to 0 when the game is restarted) |
-| `[시네마 / BGA]` (Cinema / BGA) | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | Custom background video playback and cinema viewing mode |
+| `[시네마 / BGA]` (Cinema / BGA) | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop` | `1`, `1.0`, `0`, `0` | Custom background video playback |
 | `[커스텀 노트 스킨]` (Custom note skins) | `CustomNotes` | `1` | Apply PNG note skins from `{GameDir}\CustomNotes\` |
 | `[커스텀 곡 마라톤]` (Custom song marathon) | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | Back-to-back custom songs and result-screen auto-advance time (seconds) |
 | `[진단]` (Diagnostics) | `DebugLog` | `0` | Detailed MelonLoader debug log output |

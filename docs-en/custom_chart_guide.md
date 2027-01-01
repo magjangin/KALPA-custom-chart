@@ -9,7 +9,7 @@
 1. Create a song folder under `{GameDir}\hwa\` and place your chart (`.bms`/`.bme`/`.bml`/`.json`), audio (`.ogg`/`.mp3`/`.wav`/`.flac`), jacket (`.png`/`.jpg`), optional background video (`.mp4`/`.webm`/`.mov`/`.m4v`), and `info.txt`.
 2. Launch the game and select the **`CUSTOM`** tab at the far end of the song selection screen (`ScenePlayList`).
 3. Choose 4K / 5K mode and difficulty and play just like an official track.
-4. When playing a custom song, or when `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` / `CinemaMode=1` is enabled, `IsCanSendApiPlayEnd()` and `IsCanSavePlayRecord()` are automatically blocked so official records and rankings are never affected.
+4. When playing a custom song, or when `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` is enabled, `IsCanSendApiPlayEnd()` and `IsCanSavePlayRecord()` are automatically blocked so official records and rankings are never affected.
 
 ---
 
@@ -75,7 +75,7 @@ hwa/
 ## 3. Configuration File (`{GameDir}\SaveCustomKey\config.txt`)
 
 - Any saved changes automatically apply the next time you enter a song without restarting the game.
-- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=4`) while preserving existing values.
+- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=6`) while preserving existing values.
 - **Extended Boolean Support:**
   - True: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - False: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -89,5 +89,5 @@ hwa/
 - **`[노트 속도 카오스]` (Note Speed Chaos)**: `NoteSpeedChaos`, `NoteSpeedChaosMin`, `NoteSpeedChaosMax`, `NoteSpeedChaosPerLane`
 - **`[서든 / 히든 / 페이드]` (Sudden / Hidden / Fade)**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn` (`Start`/`Length`), `FadeOut` (`Start`/`Length`)  
   *(On game relaunch, `Sudden`/`Hidden`/`FadeIn`/`FadeOut` automatically reset to `0` for safety.)*
-- **`[시네마 / BGA]` (Cinema / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity`
+- **`[시네마 / BGA]` (Cinema / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
 - **`[진단]` (Diagnostics)**: `DebugLog`

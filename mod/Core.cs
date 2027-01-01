@@ -4,7 +4,7 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(KalpaCustomChartMod.Core), "KalpaCustomChartMod", "1.5.2", "화영왕")]
+[assembly: MelonInfo(typeof(KalpaCustomChartMod.Core), "KalpaCustomChartMod", "1.6.0", "화영왕")]
 [assembly: MelonGame("QueseraGames", "KALPA CosmicSymphony")]
 
 namespace KalpaCustomChartMod
@@ -18,14 +18,14 @@ namespace KalpaCustomChartMod
             CustomTrackRegistry.Initialize(gameDir);
             CustomNoteSkin.Initialize(gameDir);
 
-            LoggerInstance.Msg($"KalpaCustomChartMod v1.5.2 ready. Custom songs folder: '{CustomTrackRegistry.HwaRoot}' ({CustomTrackRegistry.Songs.Count} song(s)), config: '{ModConfig.ConfigPath}'.");
+            LoggerInstance.Msg($"KalpaCustomChartMod v1.6.0 ready. Custom songs folder: '{CustomTrackRegistry.HwaRoot}' ({CustomTrackRegistry.Songs.Count} song(s)), config: '{ModConfig.ConfigPath}'.");
         }
 
         public override void OnUpdate()
         {
             CustomMarathon.Update(Time.time);
 
-            bool drawPlay = PlayState.IsPlaying && !ModConfig.CinemaMode && (ModConfig.EnableJudgmentBar || ModConfig.EnableKeyViewer) && !PlayState.IsPaused;
+            bool drawPlay = PlayState.IsPlaying && (ModConfig.EnableJudgmentBar || ModConfig.EnableKeyViewer) && !PlayState.IsPaused;
             bool drawMarathon = CustomMarathon.IsShowingResultBanner;
 
             if (drawPlay || drawMarathon)

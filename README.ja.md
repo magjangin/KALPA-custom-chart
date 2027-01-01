@@ -16,7 +16,7 @@ Unity 6 IL2CPP（`MelonLoader 0.7.3`）ベースの **KALPA: Cosmic Symphony** �
 - **リアルタイム判定バー（`JudgmentBar`）：** プーリングベースの uGUI オーバーレイで、縦／横、形状（四角・ピル・ダイヤモンド）、位置（`Left`/`Right`/`Center`）、FAST/SLOW の誤差（ms）をリアルタイム表示
 - **リアルタイム 4K / 5K キービューア（`KeyViewer`）：** 4K/5K に自動対応、InputSystem のキーバインドを自動表示、通常／押下／5K 中央キーの色をカスタマイズ可能
 - **ノーツチャレンジ効果（`NoteEffects`）：** `Sudden`、`Hidden`、`FadeIn`、`FadeOut`、`NoteSway`、`NoteSpeedChaos` に対応（効果 OFF 時は動的なアンパッチによりオーバーヘッド 0%）
-- **シネマ / BGA 背景動画＆シネマ鑑賞モード（`CustomCinema`）：** 楽曲フォルダの `.mp4`/`.webm`/`.mov`/`.m4v` をゲーム内の背景レイヤーで再生 + オーディオ同期補正、`CinemaMode` に対応
+- **シネマ / BGA 背景動画（`CustomCinema`）：** 楽曲フォルダの `.mp4`/`.webm`/`.mov`/`.m4v` をゲーム内の背景レイヤーで再生 + オーディオ同期補正。体力ゲージとスコアは動画の上に表示され、`CinemaOpacity` で動画を暗くできる
 - **カスタムノーツスキン（`CustomNoteSkin`）：** `{GameDir}\CustomNotes\` フォルダの PNG（`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` など）でゲーム内のノーツ画像を差し替え
 - **カスタム曲マラソン（`CustomMarathon`）：** カスタム曲を始めると残りのカスタム曲をランダム順に並べ、リザルト画面から続けてプレイ（`CustomMarathonAutoNext` による自動切り替え、`Esc` で中断）
 - **プレイ補助＆Save Guard：** `AutoPlay`、`AllPerfect` に対応し、カスタム曲／補助モードの使用時は公式記録の保存・サーバーへのアップロード（`IsCanSendApiPlayEnd`、`IsCanSavePlayRecord`）を自動でブロック
@@ -70,7 +70,7 @@ hwa/
 | `[판정바]`（判定バー） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | リアルタイム判定バーの表示・向き・形状（0～2）・位置 |
 | `[키뷰어]`（キービューア） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K リアルタイムキービューアとその色 |
 | `[노트 효과]`（ノーツ効果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | ノーツの揺れ・速度カオス・サドゥン・ヒドゥン・フェード（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` はゲーム再起動時に自動で 0 にリセット） |
-| `[시네마 / BGA]`（シネマ / BGA） | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | カスタム背景動画の再生とシネマ鑑賞モード |
+| `[시네마 / BGA]`（シネマ / BGA） | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop` | `1`, `1.0`, `0`, `0` | カスタム背景動画の再生 |
 | `[커스텀 노트 스킨]`（カスタムノーツスキン） | `CustomNotes` | `1` | `{GameDir}\CustomNotes\` の PNG ノーツスキンを適用 |
 | `[커스텀 곡 마라톤]`（カスタム曲マラソン） | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | カスタム曲の連続プレイと、リザルト画面の自動切り替え時間（秒） |
 | `[진단]`（診断） | `DebugLog` | `0` | MelonLoader の詳細デバッグログ出力 |

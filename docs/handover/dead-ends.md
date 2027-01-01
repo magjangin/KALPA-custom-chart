@@ -38,7 +38,7 @@
 - **이름 대조로는 못 찾는다.** 인터롭에 타입·메서드가 있는지 보는 점검은 모두 통과한다. `GameAssembly.dll`에서 그 함수 주소로 가는 `call`/`jmp`(E8/E9 상대 주소)를 세어 0곳인지 볼 것. 델리게이트·가상 함수·코루틴 생성은 0곳이 정상이다. Cpp2IL ISIL 글자 검색으로 세면 큰 코루틴의 점프 테이블을 못 따라가 0으로 잘못 나온다.
 - **이번 빌드에서 죽은 것:** `IngameLogic.Hit`(12-14 빌드에서는 2곳, 지금 0곳. `AddInput`·`Seek`에 합쳐짐), `ControlIngameNotePanelLogic.PressAction`(한 프레임에 입력이 하나일 때만 불리고 둘 이상이면 합쳐진 코드가 돈다), `SceneGamePlay.LoadPlayBGM`(`Load`에 합쳐짐. 커스텀 음악은 `EnsureCustomContextFromScene`이 대신 불러와 문제없음), `IsCanSavePlayRecord`(앞에 있는 `IsCanSendApiPlayEnd`가 막으므로 저장 차단은 유지됨).
 - **일시정지 재개를 `SetPlayTimeFromAudioSync`에서 처리하지 말 것:** 게임은 되감기를 시작하기 직전에 이 함수를 한 번 부른다. 거기서 음악을 틀면 3초 먼저 나온다. `Play(isResume: true)`도 일반 플레이의 재개에서는 불리지 않는다.
-- **고스트·멀티 플레이에는 기록 차단이 없다:** `SceneGhostPlay`·`SceneMultiPlay`는 `ApiPlayEnd`를 직접 만들고, Save Guard는 `SceneGamePlay`에만 걸려 있다. 판정이나 입력을 바꾸는 기능은 `IsInSceneGamePlay`로 막을 것(`AutoPlay`·`CinemaMode`·`AllPerfect`가 쓴다). 패널의 `ControlIngameBase`는 `Setup` 안에서 채워져 Prefix에서는 비어 있으므로, 장면이 들고 있는 패널과 포인터를 견준다.
+- **고스트·멀티 플레이에는 기록 차단이 없다:** `SceneGhostPlay`·`SceneMultiPlay`는 `ApiPlayEnd`를 직접 만들고, Save Guard는 `SceneGamePlay`에만 걸려 있다. 판정이나 입력을 바꾸는 기능은 `IsInSceneGamePlay`로 막을 것(`AutoPlay`·`AllPerfect`가 쓴다). 패널의 `ControlIngameBase`는 `Setup` 안에서 채워져 Prefix에서는 비어 있으므로, 장면이 들고 있는 패널과 포인터를 견준다.
 
 ## 7. 커스텀 곡이 찢어져 들릴 때 (2026-12-28, 게임의 `fmodstudio.dll` 2.03.09로 측정)
 - **결론: 헤드셋 문제였다(사용자 판단).** 모드를 뜯기 전에 `music.ogg`를 게임 밖에서, 다른 스피커로도 들어 볼 것. summertime 실기 42초에서 끊김·음악 멈춤·넘침은 0이었고, 음악만 출력한 결과는 `음원 × 0.6`과 같았다(차이 0.000015).
@@ -50,10 +50,10 @@
 - **끊김을 매 프레임 한 번 읽어 재지 말 것:** FMOD는 약 10ms마다 몰아서 섞으므로 10ms 끊김과 읽은 시점 차이를 구분할 수 없다. 작업 스레드에서 1ms 간격으로 읽어야 한다.
 - **이 프로젝트에서 `record`와 이벤트 람다는 `CS0656`이 날 수 있다**(4장의 `Nullable`과 같은 원인). 보통 클래스와 이름 있는 메서드로 쓸 것.
 
-## 8. 감상 모드(`CinemaMode`)로 기어 숨기기 (2027-01-01, v1.5.2에서 해결)
-- **`SceneGamePlay.ChangePanelOpacity(0)`로는 기어가 사라지지 않는다.** 오류도 없고 로그도 정상이지만 화면은 그대로다. 로그만 보고 성공으로 판단하지 말고 화면을 찍어 확인할 것.
-- **`InitUI`는 너무 이르다:** 기어가 아직 없어 `HideHpBar`가 `NullReferenceException`을 내고, `RECT.panelBack`도 아직 붙지 않았고, 곡 정보가 늦게 채워져 영상(`CustomCinema.IsActive`)도 없다. 셋 다 `ControlIngameNotePanelLogic.Setup` Postfix에서는 있다.
-- **해결:** `ControlIngameBase.UI`의 층에 `CanvasGroup`을 붙여 투명도를 준다. 기어 안의 입자(`UIParticle`)에도 듣는다.
+## 8. 플레이 화면의 층 (2027-01-01)
+- **감상 모드(`CinemaMode`, `CinemaGearOpacity`)는 v1.6.0에서 뺐다.** 2026-12-14에 모드를 처음 만들 때 들어갔지만 사용자가 원한 기능이 아니었다. 게임에 원래 있는 기능도 아니다. 다시 넣지 말 것.
+- **`SceneGamePlay.ChangePanelOpacity(0)`로는 기어가 사라지지 않는다.** 오류도 없고 로그도 정상이지만 화면은 그대로다. 층을 숨겨야 하면 `CanvasGroup`을 붙여 투명도를 준다.
+- **`InitUI`는 너무 이르다:** 기어와 `RECT.panelBack`, 영상(`CustomCinema.IsActive`)이 아직 없다. `ControlIngameNotePanelLogic.Setup` Postfix에서는 있다.
 
 | 층 | 들어 있는 것 |
 | :--- | :--- |

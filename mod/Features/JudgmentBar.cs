@@ -86,7 +86,7 @@ namespace KalpaCustomChartMod.Features
 
         public static void Draw(float now)
         {
-            if (!ModConfig.EnableJudgmentBar || !PlayState.IsPlaying || ModConfig.CinemaMode)
+            if (!ModConfig.EnableJudgmentBar || !PlayState.IsPlaying)
                 return;
 
             while (_firstActiveIndex < HitHistory.Count && now - HitHistory[_firstActiveIndex].TimeAdded > Duration)

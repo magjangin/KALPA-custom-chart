@@ -7,7 +7,7 @@
 1. `{GameDir}\hwa\` 아래에 곡 폴더를 만들고 채보(`.bms`/`.bme`/`.bml`/`.json`), 음원(`.ogg`/`.mp3`/`.wav`/`.flac`), 자켓(`.png`/`.jpg`), 선택 사항으로 배경 영상(`.mp4`/`.webm`/`.mov`/`.m4v`)과 `info.txt`를 넣습니다.
 2. 게임을 실행하고 곡 선택 화면(`ScenePlayList`)의 맨 뒤 **`CUSTOM`** 탭을 선택합니다.
 3. 4K / 5K 모드와 난이도를 골라 일반 곡과 똑같이 플레이합니다.
-4. 커스텀 곡 플레이 중이거나 `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` / `CinemaMode=1`일 때는 `IsCanSendApiPlayEnd()`와 `IsCanSavePlayRecord()`가 자동 차단되어 공식 기록·랭킹에 영향을 주지 않습니다.
+4. 커스텀 곡 플레이 중이거나 `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1`일 때는 `IsCanSendApiPlayEnd()`와 `IsCanSavePlayRecord()`가 자동 차단되어 공식 기록·랭킹에 영향을 주지 않습니다.
 
 ---
 
@@ -73,7 +73,7 @@ hwa/
 ## 3. 설정 파일 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 저장하면 게임을 끄지 않아도 다음 곡 진입 시 자동 반영됩니다.
-- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=4`)으로 자동 마이그레이션됩니다.
+- 구버전 `config.txt`는 실행 시 `config.txt.bak`으로 백업된 뒤 기존 값을 유지한 채 최신 템플릿(`ConfigVersion=6`)으로 자동 마이그레이션됩니다.
 - **확장 불리언 지원:**
   - 참: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 거짓: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -87,5 +87,5 @@ hwa/
 - **`[노트 속도 카오스]`**: `NoteSpeedChaos`, `NoteSpeedChaosMin`, `NoteSpeedChaosMax`, `NoteSpeedChaosPerLane`
 - **`[서든 / 히든 / 페이드]`**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn`(`Start`/`Length`), `FadeOut`(`Start`/`Length`)  
   *(게임 재실행 시 `Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 안전을 위해 자동으로 `0`으로 초기화됩니다.)*
-- **`[시네마 / BGA]`**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity`
+- **`[시네마 / BGA]`**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
 - **`[진단]`**: `DebugLog`
