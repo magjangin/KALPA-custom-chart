@@ -26,7 +26,7 @@
 | `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | 开始游玩时从 `SettingOptionManager` 读取声音设置，与推荐值比较后只写入日志（只读） |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 跳过自定义音频键（`CUSTOM_...`）的 FMOD Bank 加载并返回空 `EventInstance` |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 虚拟化 3 项：** 通过 `SceneGamePlay.Load` 中的 `pos > 0` 等待循环、提供 `audioLengthInt`、同步 `OnEnterFrame` 的播放中（`PLAYING`）/结束（`STOPPED`）状态 |
-| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | 注入 `PatternMap` 往返构造函数（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）、应用 `AutoPlay`/`CinemaMode`、同步时间线 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | 注入 `PatternMap` 往返构造函数（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）、应用 `AutoPlay`、同步时间线 |
 | `CustomGameplayPatches` | `IngameLogic.Hit` | 覆盖为 `AllPerfect` 最高倍率评级，并向 `JudgmentBar` 注册实时 FAST/SLOW 偏差 |
 | `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — 游玩自定义曲目或启用辅助模式时拦截记录保存与服务器上传 |
 

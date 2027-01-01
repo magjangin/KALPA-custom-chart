@@ -10,7 +10,7 @@
 
 ## 2. 런타임 데이터 경로 (기존 리듬게임 커스텀 차트 레포 공통 규격)
 - `{GameDir}\hwa\` — 커스텀 곡 폴더 (`info.txt`, `.bms`/`.bme`/`.bml`/`.json`, `.ogg`/`.mp3`/`.wav`/`.flac`, `cover.png`/`jacket.png`, 시네마/BGA `.mp4`/`.webm`/`.mov`/`.m4v`)
-- `{GameDir}\SaveCustomKey\config.txt` — Sixtar Gate / PIU RISE / DEFLATE 통합 표준 템플릿(v4, 자동 마이그레이션·핫리로드·확장 불리언·색상 파서·인라인 주석·실행 시 도전 옵션 자동 초기화 지원):
+- `{GameDir}\SaveCustomKey\config.txt` — Sixtar Gate / PIU RISE / DEFLATE 통합 표준 템플릿(v6, 자동 마이그레이션·핫리로드·확장 불리언·색상 파서·인라인 주석·실행 시 도전 옵션 자동 초기화 지원):
   - `[플레이]`, `[판정바]`, `[키뷰어]`, `[노트 흔들림]`, `[노트 속도 카오스]`, `[서든 / 히든]`, `[페이드 인 / 페이드 아웃]`, `[시네마 / BGA]`, `[커스텀 노트 스킨]`, `[커스텀 곡 마라톤]`, `[진단]`
 - `{GameDir}\CustomNotes\` — 커스텀 노트 스킨 PNG 폴더 (`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 등)
 

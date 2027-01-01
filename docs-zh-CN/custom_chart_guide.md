@@ -9,7 +9,7 @@
 1. 在 `{GameDir}\hwa\` 下创建曲目目录，放入谱面（`.bms`/`.bme`/`.bml`/`.json`）、音频（`.ogg`/`.mp3`/`.wav`/`.flac`）、封面（`.png`/`.jpg`），以及可选的背景视频（`.mp4`/`.webm`/`.mov`/`.m4v`）和 `info.txt`。
 2. 启动游戏并在选曲界面（`ScenePlayList`）最末尾选择 **`CUSTOM`** 标签页。
 3. 选择 4K / 5K 模式与难度，像官方曲目一样正常游玩。
-4. 游玩自制曲目时，或开启 `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` / `CinemaMode=1` 时，`IsCanSendApiPlayEnd()` 与 `IsCanSavePlayRecord()` 会被自动拦截，不会影响官方记录与排行榜。
+4. 游玩自制曲目时，或开启 `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` 时，`IsCanSendApiPlayEnd()` 与 `IsCanSavePlayRecord()` 会被自动拦截，不会影响官方记录与排行榜。
 
 ---
 
@@ -75,7 +75,7 @@ hwa/
 ## 3. 配置文件 (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存后无需关闭游戏，进入下一首曲目时即自动生效。
-- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=4`）。
+- 旧版 `config.txt` 在启动时会先备份为 `config.txt.bak`，随后在保留原有配置值的前提下自动迁移至最新模板（`ConfigVersion=6`）。
 - **扩展布尔值支持：**
   - 真：`1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 假：`0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -89,5 +89,5 @@ hwa/
 - **`[노트 속도 카오스]`（音符速度混乱）**：`NoteSpeedChaos`、`NoteSpeedChaosMin`、`NoteSpeedChaosMax`、`NoteSpeedChaosPerLane`
 - **`[서든 / 히든 / 페이드]`（Sudden / Hidden / Fade）**：`Sudden`、`Hidden`、`LaneCoverSoftness`、`FadeIn`（`Start`/`Length`）、`FadeOut`（`Start`/`Length`）  
   *（重启游戏时，`Sudden`/`Hidden`/`FadeIn`/`FadeOut` 会为安全起见自动重置为 `0`。）*
-- **`[시네마 / BGA]`（Cinema / BGA）**：`EnableCinema`、`CinemaOpacity`、`CinemaOffsetMs`、`CinemaLoop`、`CinemaMode`、`CinemaGearOpacity`
+- **`[시네마 / BGA]`（Cinema / BGA）**：`EnableCinema`、`CinemaOpacity`、`CinemaOffsetMs`、`CinemaLoop`
 - **`[진단]`（诊断）**：`DebugLog`

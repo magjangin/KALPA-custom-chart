@@ -14,7 +14,7 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 - **실시간 판정바 (`JudgmentBar`):** 풀링 기반 uGUI 오버레이로 세로/가로, 모양(사각·알약·다이아몬드), 위치(`Left`/`Right`/`Center`), FAST/SLOW 오차(ms) 실시간 표시
 - **실시간 4K / 5K 키뷰어 (`KeyViewer`):** 4K/5K 자동 대응, InputSystem 키 바인딩 자동 표시, 일반/누름/5K 가운데 키 색상 커스터마이징
 - **노트 챌린지 효과 (`NoteEffects`):** `Sudden`, `Hidden`, `FadeIn`, `FadeOut`, `NoteSway`, `NoteSpeedChaos` 지원 (효과 OFF 시 동적 언패치로 오버헤드 0%)
-- **시네마 / BGA 배경 영상 & 시네마 감상 모드 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정. `CinemaMode=1`이면 자동 연주로 돌리면서 기어·노트·글자를 숨기고 영상만 보여 줌(`CinemaGearOpacity`로 반투명하게 남길 수도 있음)
+- **시네마 / BGA 배경 영상 (`CustomCinema`):** 곡 폴더의 `.mp4`/`.webm`/`.mov`/`.m4v`를 인게임 배경 레이어로 재생 + 오디오 싱크 보정. 체력 막대와 점수는 영상 위에 그대로 보이며, `CinemaOpacity`로 영상을 어둡게 할 수 있음
 - **커스텀 노트 스킨 (`CustomNoteSkin`):** `{GameDir}\CustomNotes\` 폴더의 PNG(`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 등)로 인게임 노트 스프라이트 교체
 - **커스텀 곡 마라톤 (`CustomMarathon`):** 커스텀 곡 시작 시 나머지 커스텀 곡을 무작위 대기열로 구성해 결과창에서 연속 플레이(`CustomMarathonAutoNext` 자동 전환 및 `Esc` 중단 지원)
 - **플레이 보조 & Save Guard:** `AutoPlay`, `AllPerfect` 지원 및 커스텀 곡 / 보조 모드 사용 시 공식 기록 저장·서버 업로드(`IsCanSendApiPlayEnd`, `IsCanSavePlayRecord`) 자동 차단
@@ -68,7 +68,7 @@ hwa/
 | `[판정바]` | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 실시간 판정바 표시·방향·모양(0~2)·위치 |
 | `[키뷰어]` | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 실시간 키뷰어 및 색상 |
 | `[노트 효과]` | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 노트 흔들림·속도 카오스·서든·히든·페이드 (`Sudden`/`Hidden`/`FadeIn`/`FadeOut`은 게임 재실행 시 자동 0 초기화) |
-| `[시네마 / BGA]` | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | 커스텀 배경 영상 재생 및 시네마 감상 모드 |
+| `[시네마 / BGA]` | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop` | `1`, `1.0`, `0`, `0` | 커스텀 배경 영상 재생 |
 | `[커스텀 노트 스킨]` | `CustomNotes` | `1` | `{GameDir}\CustomNotes\` PNG 노트 스킨 적용 |
 | `[커스텀 곡 마라톤]` | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | 커스텀 곡 연속 플레이 및 결과창 자동 전환 시간(초) |
 | `[진단]` | `DebugLog` | `0` | MelonLoader 상세 디버그 로그 출력 |

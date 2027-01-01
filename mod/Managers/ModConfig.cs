@@ -29,7 +29,7 @@ namespace KalpaCustomChartMod.Managers
     /// </summary>
     public static class ModConfig
     {
-        public const int TemplateVersion = 4;
+        public const int TemplateVersion = 6;
 
         public static string ConfigPath { get; private set; } = "";
         private static DateTime _lastWriteUtc = DateTime.MinValue;
@@ -88,8 +88,6 @@ namespace KalpaCustomChartMod.Managers
         public static float CinemaOpacity { get; set; } = 1.0f;
         public static int CinemaOffsetMs { get; set; } = 0;
         public static bool CinemaLoop { get; set; } = false;
-        public static bool CinemaMode { get; set; } = false;
-        public static float CinemaGearOpacity { get; set; } = 0.0f;
 
         // ===== [커스텀 노트 스킨] =====
         public static bool CustomNotes { get; set; } = true;
@@ -101,7 +99,7 @@ namespace KalpaCustomChartMod.Managers
         // ===== [진단] =====
         public static bool DebugLog { get; set; } = false;
 
-        public static bool ShouldBlockRecord => BlockSave || AutoPlay || AllPerfect || CinemaMode;
+        public static bool ShouldBlockRecord => BlockSave || AutoPlay || AllPerfect;
 
         private static readonly string[] ChallengeToggleKeys = { "Sudden", "Hidden", "FadeIn", "FadeOut" };
 
@@ -115,7 +113,7 @@ namespace KalpaCustomChartMod.Managers
 # # 또는 // 로 시작하는 줄은 주석입니다. 값 뒤에 한 칸 띄우고 # 또는 // 메모를 붙일 수도 있습니다.
 
 # 설정 파일 형식 버전 (모드가 자동 관리합니다. 임의로 바꾸지 마세요)
-ConfigVersion=4
+ConfigVersion=6
 
 # ===== [플레이] =====
 
@@ -126,7 +124,7 @@ AutoPlay=0
 AllPerfect=0
 
 # 기록 저장 및 서버 업로드 차단 (1 = 차단, 0 = 허용)
-# 참고: 커스텀 곡이거나 AutoPlay / AllPerfect / CinemaMode가 켜져 있으면 항상 차단됩니다.
+# 참고: 커스텀 곡이거나 AutoPlay / AllPerfect가 켜져 있으면 항상 차단됩니다.
 BlockSave=1
 
 # 커스텀 곡 오디오·채보 싱크 오프셋 (ms, 정수). 예: -25 또는 30
@@ -250,13 +248,6 @@ CinemaOffsetMs=0
 # 배경 영상 반복 재생 (1 = 영상이 곡보다 짧을 때 반복, 0 = 한 번만 재생)
 CinemaLoop=0
 
-# 시네마 감상 모드 (1 = 켜짐, 0 = 꺼짐)
-# 켜면 자동으로 오토 플레이가 활성화되고, HP바·상단 텍스트 UI를 숨기며 아래 CinemaGearOpacity로 기어 투명도를 조절합니다.
-CinemaMode=0
-
-# 시네마 감상 모드(CinemaMode=1)일 때 노트 기어 패널 불투명도 (0.0 = 완전 숨김 ~ 1.0 = 그대로 표시)
-CinemaGearOpacity=0.0
-
 # ===== [커스텀 노트 스킨] =====
 
 # 게임 폴더 CustomNotes 폴더의 PNG로 노트 모양을 바꿈 (1 = 켜짐, 0 = 꺼짐)
@@ -356,7 +347,7 @@ DebugLog=0
                 _lastLength = length;
 
                 log?.Invoke(string.Create(CultureInfo.InvariantCulture,
-                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##},mode={CinemaMode}), CustomNotes={CustomNotes}, Marathon={CustomMarathon}(auto={CustomMarathonAutoNext:0.##}s), DebugLog={DebugLog}"));
+                    $"[Config] Loaded: AutoPlay={AutoPlay}, AllPerfect={AllPerfect}, BlockSave={BlockSave}, AudioOffsetMs={AudioOffsetMs}, JudgmentBar={EnableJudgmentBar}(v={JudgmentBarVertical},shape={JudgmentBarShape},side={JudgmentBarSide}), KeyViewer={EnableKeyViewer}, Sway={NoteSway}, SpeedChaos={NoteSpeedChaos}({NoteSpeedChaosMin:0.##}-{NoteSpeedChaosMax:0.##},perLane={NoteSpeedChaosPerLane}), Sudden={Sudden}, Hidden={Hidden}, FadeIn={FadeIn}, FadeOut={FadeOut}, Cinema={EnableCinema}(opacity={CinemaOpacity:0.##}), CustomNotes={CustomNotes}, Marathon={CustomMarathon}(auto={CustomMarathonAutoNext:0.##}s), DebugLog={DebugLog}"));
             }
             catch (Exception ex)
             {
@@ -409,8 +400,6 @@ DebugLog=0
             CinemaOpacity = 1.0f;
             CinemaOffsetMs = 0;
             CinemaLoop = false;
-            CinemaMode = false;
-            CinemaGearOpacity = 0.0f;
 
             CustomNotes = true;
 
@@ -475,8 +464,6 @@ DebugLog=0
             CinemaOpacity = Math.Clamp(ReadFloat(map, "CinemaOpacity", 1.0f, log), 0f, 1f);
             CinemaOffsetMs = ReadInt(map, "CinemaOffsetMs", 0, log);
             CinemaLoop = ReadBool(map, "CinemaLoop", false, log);
-            CinemaMode = ReadBool(map, "CinemaMode", false, log);
-            CinemaGearOpacity = Math.Clamp(ReadFloat(map, "CinemaGearOpacity", 0.0f, log), 0f, 1f);
 
             CustomNotes = ReadBool(map, "CustomNotes", true, log);
 

@@ -9,7 +9,7 @@
 1. `{GameDir}\hwa\` 配下に曲フォルダを作成し、譜面（`.bms`/`.bme`/`.bml`/`.json`）、音源（`.ogg`/`.mp3`/`.wav`/`.flac`）、ジャケット（`.png`/`.jpg`）、任意で背景動画（`.mp4`/`.webm`/`.mov`/`.m4v`）および `info.txt` を配置します。
 2. ゲームを起動し、選曲画面（`ScenePlayList`）の末尾にある **`CUSTOM`** タブを選択します。
 3. 4K / 5K モードと難易度を選び、通常曲とまったく同じようにプレイします。
-4. カスタム曲プレイ中、または `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` / `CinemaMode=1` のときは `IsCanSendApiPlayEnd()` と `IsCanSavePlayRecord()` が自動遮断され、公式記録・ランキングに影響を与えません。
+4. カスタム曲プレイ中、または `BlockSave=1` / `AutoPlay=1` / `AllPerfect=1` のときは `IsCanSendApiPlayEnd()` と `IsCanSavePlayRecord()` が自動遮断され、公式記録・ランキングに影響を与えません。
 
 ---
 
@@ -75,7 +75,7 @@ hwa/
 ## 3. 設定ファイル (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存すればゲームを終了しなくても次の曲へ入る際に自動反映されます。
-- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=4`）へ自動マイグレーションされます。
+- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=6`）へ自動マイグレーションされます。
 - **拡張ブーリアン対応:**
   - 真: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 偽: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -89,5 +89,5 @@ hwa/
 - **`[노트 속도 카오스]` (ノーツ速度カオス)**: `NoteSpeedChaos`, `NoteSpeedChaosMin`, `NoteSpeedChaosMax`, `NoteSpeedChaosPerLane`
 - **`[서든 / 히든 / 페이드]` (Sudden / Hidden / Fade)**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn`（`Start`/`Length`）, `FadeOut`（`Start`/`Length`）  
   *(ゲーム再起動時、`Sudden`/`Hidden`/`FadeIn`/`FadeOut` は安全のため自動で `0` に初期化されます。)*
-- **`[시네마 / BGA]` (シネマ / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity`
+- **`[시네마 / BGA]` (シネマ / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
 - **`[진단]` (診断)**: `DebugLog`

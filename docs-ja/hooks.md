@@ -26,7 +26,7 @@
 | `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | プレイ開始時に `SettingOptionManager` のサウンド設定を読み、おすすめ値と比べてログにだけ残す（読み取りのみ） |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | カスタムオーディオキー (`CUSTOM_...`) の FMOD Bank ロードをスキップし空の `EventInstance` を返却 |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 仮想化 3 種:** `SceneGamePlay.Load` の `pos > 0` 待機ループ通過、`audioLengthInt` 供給、`OnEnterFrame` の再生中 (`PLAYING`)/終了 (`STOPPED`) 状態同期 |
-| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | `PatternMap` ラウンドトリップコンストラクタ（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）注入、`AutoPlay`/`CinemaMode` 適用、タイムライン同期 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | `PatternMap` ラウンドトリップコンストラクタ（`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`）注入、`AutoPlay` 適用、タイムライン同期 |
 | `CustomGameplayPatches` | `IngameLogic.Hit` | `AllPerfect` 最高倍率グレード上書きおよびリアルタイム `JudgmentBar` FAST/SLOW 誤差登録 |
 | `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — カスタム曲または補助モード使用時に記録保存・サーバーアップロードを遮断 |
 

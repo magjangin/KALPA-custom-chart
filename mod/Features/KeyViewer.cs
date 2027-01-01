@@ -34,7 +34,7 @@ namespace KalpaCustomChartMod.Features
 
         public static void Draw()
         {
-            if (!ModConfig.EnableKeyViewer || !PlayState.IsPlaying || ModConfig.CinemaMode)
+            if (!ModConfig.EnableKeyViewer || !PlayState.IsPlaying)
                 return;
 
             int lanes = Math.Clamp(PlayState.LaneCount, 4, 5);

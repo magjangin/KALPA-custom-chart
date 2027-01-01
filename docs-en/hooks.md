@@ -26,7 +26,7 @@
 | `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | Reads the sound settings from `SettingOptionManager` when a play starts, compares them with the recommended values and writes the result to the log only (read-only) |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | Skips FMOD Bank loading for custom audio keys (`CUSTOM_...`) and returns an empty `EventInstance` |
 | `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **3 FMOD Studio virtualizations:** passes the `pos > 0` wait loop in `SceneGamePlay.Load`, supplies `audioLengthInt`, and syncs `PLAYING`/`STOPPED` playback state in `OnEnterFrame` |
-| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | Injects `PatternMap` via round-trip constructor (`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`), applies `AutoPlay`/`CinemaMode`, and syncs timeline |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `PressAction` / `SetPlayTimeFromAudioSync` | Injects `PatternMap` via round-trip constructor (`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`), applies `AutoPlay`, and syncs timeline |
 | `CustomGameplayPatches` | `IngameLogic.Hit` | Applies `AllPerfect` highest-multiplier grade override and registers real-time FAST/SLOW offsets on `JudgmentBar` |
 | `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — blocks record saving and server uploads when playing custom tracks or using assist modes |
 

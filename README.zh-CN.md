@@ -16,7 +16,7 @@
 - **实时判定条（`JudgmentBar`）：** 基于对象池的 uGUI 叠加层，可实时显示 FAST/SLOW 误差（ms），支持纵向/横向、形状（方形·胶囊形·菱形）和位置（`Left`/`Right`/`Center`）设置
 - **实时 4K / 5K 按键显示（`KeyViewer`）：** 自动适配 4K/5K，自动显示 InputSystem 按键绑定，可自定义普通/按下/5K 中间键的颜色
 - **音符挑战效果（`NoteEffects`）：** 支持 `Sudden`、`Hidden`、`FadeIn`、`FadeOut`、`NoteSway`、`NoteSpeedChaos`（效果关闭时通过动态取消补丁实现 0% 开销）
-- **影院 / BGA 背景视频与影院观赏模式（`CustomCinema`）：** 在游戏内背景层播放曲目文件夹中的 `.mp4`/`.webm`/`.mov`/`.m4v` + 音频同步校正，支持 `CinemaMode`
+- **影院 / BGA 背景视频（`CustomCinema`）：** 在游戏内背景层播放曲目文件夹中的 `.mp4`/`.webm`/`.mov`/`.m4v` + 音频同步校正。体力条和分数显示在视频上方，可用 `CinemaOpacity` 调暗视频
 - **自定义音符皮肤（`CustomNoteSkin`）：** 用 `{GameDir}\CustomNotes\` 文件夹中的 PNG（`Note`/`Short`/`Odd`/`Even`/`Hold`/`Body`/`Tail` 等）替换游戏内音符图像
 - **自制曲目马拉松（`CustomMarathon`）：** 开始一首自制曲目后，其余自制曲目会随机排队，并从结算画面连续游玩（`CustomMarathonAutoNext` 自动切换，`Esc` 中止）
 - **游玩辅助与 Save Guard：** 支持 `AutoPlay`、`AllPerfect`，并在使用自制曲目 / 辅助模式时自动拦截官方记录保存和服务器上传（`IsCanSendApiPlayEnd`、`IsCanSavePlayRecord`）
@@ -70,7 +70,7 @@ hwa/
 | `[판정바]`（判定条） | `EnableJudgmentBar`, `JudgmentBarVertical`, `JudgmentBarShape`, `JudgmentBarSide` | `1`, `1`, `0`, `Center` | 实时判定条的显示·方向·形状（0~2）·位置 |
 | `[키뷰어]`（按键显示） | `EnableKeyViewer`, `KeyViewerPressedColor`, `KeyViewerNormalColor`, `KeyViewerGatePressedColor` | `1`, `#26BFD9D9`, `#141414A6`, `#FF4081E6` | 4K/5K 实时按键显示及其颜色 |
 | `[노트 효과]`（音符效果） | `NoteSway`, `NoteSpeedChaos`, `Sudden`, `Hidden`, `FadeIn`, `FadeOut` | `0` | 音符摇摆·速度混乱·上隐·下隐·渐隐（`Sudden`/`Hidden`/`FadeIn`/`FadeOut` 在游戏重启时自动重置为 0） |
-| `[시네마 / BGA]`（影院 / BGA） | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`, `CinemaMode`, `CinemaGearOpacity` | `1`, `1.0`, `0`, `0`, `0`, `0.0` | 自定义背景视频播放与影院观赏模式 |
+| `[시네마 / BGA]`（影院 / BGA） | `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop` | `1`, `1.0`, `0`, `0` | 自定义背景视频播放 |
 | `[커스텀 노트 스킨]`（自定义音符皮肤） | `CustomNotes` | `1` | 应用 `{GameDir}\CustomNotes\` 中的 PNG 音符皮肤 |
 | `[커스텀 곡 마라톤]`（自制曲目马拉松） | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | 连续游玩自制曲目，以及结算画面自动切换时间（秒） |
 | `[진단]`（诊断） | `DebugLog` | `0` | 输出 MelonLoader 详细调试日志 |

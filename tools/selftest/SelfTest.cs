@@ -32,7 +32,6 @@ namespace KalpaSelfTest
     ///   next             결과 화면에서 목록으로(마라톤이면 다음 곡)
     ///   cinema           시네마 영상의 재생 상태와 음악과의 시각 차이, 화면에서 차지하는 자리, 배경 밝기 층
     ///   keys             마지막으로 물은 뒤 레인마다 키뷰어가 켜진 횟수, 켜진 프레임 수, 가장 길게 켜진 시간(ms)
-    ///   gear             감상 모드의 기어·글자 숨기기를 지금 다시 부른다
     ///   tree N           플레이 화면의 층 구조를 N단계까지 tree.txt 로 저장(투명도, 캔버스, 렌더러 표시)
     ///   alpha V 경로     그 층(캔버스 뿌리부터 / 로 이은 경로)의 투명도를 V 로 바꿔 본다
     ///   quit             게임 종료
@@ -128,7 +127,6 @@ namespace KalpaSelfTest
                 case "stop": return Save();
                 case "pause": Find<SceneGamePlay>().ForcePause(); return "ok"; // SetPause만 부르면 isPaused가 그대로라 재개가 안 된다
                 case "resume": Find<SceneGamePlay>().IngamePause.OnEventResume(); return "ok"; // UnPause만 부르면 일시정지 창이 남는다
-                case "gear": CustomCinema.ApplyCinemaModeUi(Find<SceneGamePlay>()); return $"감상 모드={ModConfig.CinemaMode}";
                 case "next": MelonCoroutines.Start(Il2CppRoutine(Find<ScenePlayResult>())); return "ok";
                 case "cinema": return CinemaState();
                 case "keys":

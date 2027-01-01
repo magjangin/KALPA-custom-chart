@@ -249,7 +249,7 @@ namespace KalpaCustomChartMod.Features
 
                 if (IsInSceneGamePlay(__instance))
                 {
-                    if (ModConfig.AutoPlay || ModConfig.CinemaMode)
+                    if (ModConfig.AutoPlay)
                         autoMode = true;
                 }
                 else
@@ -257,7 +257,7 @@ namespace KalpaCustomChartMod.Features
                     string versus = VersusSceneName();
                     if (versus != null)
                         autoMode = false; // these scenes upload the result, so nothing may play for the user here
-                    if (ModConfig.AutoPlay || ModConfig.CinemaMode)
+                    if (ModConfig.AutoPlay)
                         MelonLogger.Msg($"[AutoPlay] {versus ?? "연습·튜토리얼"}에서는 오토 플레이가 자동으로 꺼집니다. 일반 플레이에서는 다시 켜집니다.");
                 }
 
@@ -271,12 +271,8 @@ namespace KalpaCustomChartMod.Features
             private static void Postfix(ControlIngameNotePanelLogic __instance, string laneType)
             {
                 PlayState.BeginPlay(__instance, laneType); // reads the original judgment ranges, so it has to run first
-                if (!IsInSceneGamePlay(__instance))
-                    return;
-
-                if (ModConfig.AllPerfect)
+                if (ModConfig.AllPerfect && IsInSceneGamePlay(__instance))
                     ApplyAllPerfect(__instance.ingameLogic);
-                CustomCinema.ApplyCinemaModeUi(UnityEngine.Object.FindObjectOfType<SceneGamePlay>());
             }
         }
 
