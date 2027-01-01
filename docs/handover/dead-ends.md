@@ -49,3 +49,13 @@
 - 게임의 소리 버퍼 기본값은 256샘플 × 2개(약 10.7ms)이다(`UserBurfferSize`=2, 0~5가 64·128·256·512·1024·2048).
 - **끊김을 매 프레임 한 번 읽어 재지 말 것:** FMOD는 약 10ms마다 몰아서 섞으므로 10ms 끊김과 읽은 시점 차이를 구분할 수 없다. 작업 스레드에서 1ms 간격으로 읽어야 한다.
 - **이 프로젝트에서 `record`와 이벤트 람다는 `CS0656`이 날 수 있다**(4장의 `Nullable`과 같은 원인). 보통 클래스와 이름 있는 메서드로 쓸 것.
+
+## 8. 감상 모드(`CinemaMode`)가 기어를 숨기지 못함 (2027-01-01 실기, 미수정)
+- **너무 일찍 부른다:** `SceneGamePlay.InitUI` Postfix에서 부르는 `ApplyCinemaModeUi`는 기어가 만들어지기 전이라 `HideHpBar`가 `NullReferenceException`을 낸다(로그 `CinemaMode UI apply failed`). 뒤의 `HideTextUI`·`ChangePanelOpacity`도 그래서 불리지 않는다.
+- **시점만 늦춰서는 안 된다:** 플레이 중에 다시 부르면 오류 없이 끝나고 `CinemaMode UI applied`가 찍히지만, `CinemaGearOpacity=0`인데도 기어·노트·콤보·판정 글자가 그대로 보인다. `ChangePanelOpacity`로는 기어가 사라지지 않으니 다른 방법을 찾아야 한다. 로그만 보고 성공으로 판단하지 말고 화면을 찍어 확인할 것.
+- 영상 가운데를 가리는 달 모양 장식은 게임의 배경 부품(`PlayVisualPartsType.CENTER_OBJECT`)으로 보인다. 모드는 `BACKGROUND`만 건너뛰므로 보통 플레이에서도 영상 위에 남는다.
+
+### 실기 점검 도구를 쓸 때
+- 일시정지는 `SetPause(true)`가 아니라 `ForcePause()`, 재개는 `UnPause()`가 아니라 `IngamePause.OnEventResume()`로 부른다. 앞의 것들은 `isPaused` 값이나 창을 건드리지 않아, 재개가 안 되거나 일시정지 창이 남는다(모드 결함으로 착각하기 쉽다).
+- 소개 영상이 끝나기 전(`SceneInit`)에 곡 목록으로 넘어가면 빈 목록과 `NullReferenceException`이 나온다. `HideAllPopup()`만 부르면 어두운 막(`Blinder`)이 남아 화면이 절반 밝기로 찍힌다.
+- 자동 플레이는 단타 노트마다 키를 한 프레임만 누르므로 키뷰어가 거의 안 보이는 것이 정상이다(`cmd keys`로 켜진 횟수를 센다).

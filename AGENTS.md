@@ -12,7 +12,8 @@
 - **플레이 음악만 dB로 조절하는 `BgmVolumeDb`(v1.4.0, 커밋 `d5fc3d4`):** 2026-12-29에 넣어 `-1`로 한 번 켜 본 뒤 사용자 요청으로 되돌렸다. 사용자는 같은 날 **게임 자체의 사운드 설정**(마스터 50 · 플레이 BGM 50 · 플레이 효과음 50 · 버퍼 512 등)으로 해결했다고 했고, 그 값을 README의 "추천 사운드 설정"에 적었다. 어느 항목이 효과를 냈는지는 확인하지 않았다. 음량 요청이 또 오면 모드에 기능을 넣기 전에 이 게임 설정부터 안내할 것.
 - **커스텀 곡이 찢어져 들리던 문제(2026-12-28):** 사용자가 헤드셋 문제로 결론지었다. 그 사이 만든 v1.3.6(float 디코딩)·v1.3.7(마스터 버스 재생, `[AudioCheck]` 로그)은 사용자 요청으로 되돌렸다. 알아낸 것은 [dead-ends.md](docs/handover/dead-ends.md) 7장.
 - **게임이 업데이트되면 게임을 한 번 켜서 인터롭을 다시 만든 뒤 모드를 다시 빌드할 것.** 옛 인터롭으로 빌드하면 경고 없이 통과해도 실행 중 `MissingMethodException`이 난다.
-- 실기 점검: `tools/selftest`를 빌드해 `Mods\`에 넣고 `KALPA_CC_SELFTEST=1`, `KALPA_CC_SELFTEST_DIR=<폴더>`로 실행(명령은 `SelfTest.cs` 맨 위). 끝나면 DLL을 지운다.
+- **v1.5.1 실기 (2027-01-01, 「유령열차」 자동 플레이 한 판 완주):** 시네마 영상(0~157초 내내 음악과 0.05초 이내), 판정바, 키뷰어, 일시정지·재개(영상과 음악이 멈춘 자리에서 함께 이어짐), 일시정지 화면에 판정바·키뷰어가 겹치지 않는 것까지 확인. **`CinemaMode`의 기어 숨기기는 동작하지 않는다**(자동 플레이와 판정바·키뷰어 숨기기만 된다. 원인은 [dead-ends.md](docs/handover/dead-ends.md) 8장, 아직 고치지 않음). 손으로 친 판정, `AllPerfect`, 게임 오버 음악은 미확인.
+- 실기 점검: `tools/selftest`를 빌드한 뒤 `python tools/selftest/drive.py boot` → `play 3` → `cmd "cinema"`·`shot 이름` → `end`. 소리 없이 켜지고, `end`가 게임을 끄고 DLL과 설정을 되돌린다(명령은 `drive.py`와 `SelfTest.cs` 맨 위).
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 1. **FMOD 가상화 3종 세트 유지:** 커스텀 곡은 빈 `EventInstance`를 반환하므로 `getTimelinePosition` · `EventDescription.getLength` · `getPlaybackState` 3개를 모두 패치해야 0노트 즉시 종료를 막을 수 있다.
