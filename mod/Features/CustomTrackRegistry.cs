@@ -44,6 +44,8 @@ namespace KalpaCustomChartMod.Features
             ByCoverKey.Clear();
             ByPreviewKey.Clear();
             ByMapFile.Clear();
+            InjectedTracks.Clear();
+            InjectedMapsByTrack.Clear();
 
             for (int i = 0; i < Songs.Count; i++)
             {
@@ -57,26 +59,15 @@ namespace KalpaCustomChartMod.Features
                 for (byte mode = 0; mode < 3; mode++)
                 {
                     if (charts5K.Count > 0)
-                    {
-                        var slot5K = charts5K[Math.Min(mode, charts5K.Count - 1)];
-                        long mapId5K = MakeMapId(i, is5K: true, mode);
-                        string mapKey5K = MakeMapKey(song.FolderName, is5K: true, mode);
-                        ByMapId[mapId5K] = (song, slot5K);
-                        ByMapFile[mapKey5K] = (song, slot5K);
-                    }
+                        RegisterLaneSlot(i, song, charts5K, is5K: true, mode, out _, out _, out _);
                     if (charts4K.Count > 0)
-                    {
-                        var slot4K = charts4K[Math.Min(mode, charts4K.Count - 1)];
-                        long mapId4K = MakeMapId(i, is5K: false, mode);
-                        string mapKey4K = MakeMapKey(song.FolderName, is5K: false, mode);
-                        ByMapId[mapId4K] = (song, slot4K);
-                        ByMapFile[mapKey4K] = (song, slot4K);
-                    }
+                        RegisterLaneSlot(i, song, charts4K, is5K: false, mode, out _, out _, out _);
                 }
+                string bpmText = song.MinBpm == song.MaxBpm ? $"{song.MinBpm}" : $"{song.MinBpm}-{song.MaxBpm}";
                 string chartSummary = song.Charts.Count > 0
                     ? $"{song.Charts[0].Data.Notes.Count}N, {song.Charts[0].LaneType}, Lv.{song.Charts[0].Difficulty}"
                     : "none";
-                MelonLogger.Msg($"[CustomTrackRegistry]   '{song.Title}' - {song.Artist} | BPM={song.MinBpm} | Charts={song.Charts.Count} ({chartSummary}) | Audio='{Path.GetFileName(song.AudioPath)}' | Jacket='{Path.GetFileName(song.JacketPath)}'");
+                MelonLogger.Msg($"[CustomTrackRegistry]   '{song.Title}' - {song.Artist} | BPM={bpmText} | Charts={song.Charts.Count} ({chartSummary}) | Audio='{Path.GetFileName(song.AudioPath)}' | Jacket='{Path.GetFileName(song.JacketPath)}'");
             }
 
             MelonLogger.Msg($"[CustomTrackRegistry] Indexed {Songs.Count} custom song(s) from '{HwaRoot}'.");
@@ -191,6 +182,8 @@ namespace KalpaCustomChartMod.Features
         public static List<Map> CreateCustomMaps(Il2CppSystem.Collections.Generic.List<Map> officialMaps = null)
         {
             byte[] modes = DetectOfficialModes(officialMaps);
+            ByMapId.Clear();
+            ByMapFile.Clear();
             InjectedMapsByTrack.Clear();
             var list = new List<Map>(Songs.Count * 6);
             for (int i = 0; i < Songs.Count; i++)
@@ -205,22 +198,14 @@ namespace KalpaCustomChartMod.Features
                     byte mode = modes[m];
                     if (charts5K.Count > 0)
                     {
-                        var slot5K = charts5K[Math.Min(m, charts5K.Count - 1)];
-                        long mapId5K = MakeMapId(i, is5K: true, m);
-                        string key5K = MakeMapKey(song.FolderName, is5K: true, m);
-                        ByMapId[mapId5K] = (song, slot5K);
-                        ByMapFile[key5K] = (song, slot5K);
+                        RegisterLaneSlot(i, song, charts5K, is5K: true, m, out long mapId5K, out string key5K, out var slot5K);
                         var map5K = BuildMapModel(mapId5K, song.TrackId, key5K, mode, slot5K.Difficulty, "lane_5");
                         trackMaps.Add(map5K);
                         list.Add(map5K);
                     }
                     if (charts4K.Count > 0)
                     {
-                        var slot4K = charts4K[Math.Min(m, charts4K.Count - 1)];
-                        long mapId4K = MakeMapId(i, is5K: false, m);
-                        string key4K = MakeMapKey(song.FolderName, is5K: false, m);
-                        ByMapId[mapId4K] = (song, slot4K);
-                        ByMapFile[key4K] = (song, slot4K);
+                        RegisterLaneSlot(i, song, charts4K, is5K: false, m, out long mapId4K, out string key4K, out var slot4K);
                         var map4K = BuildMapModel(mapId4K, song.TrackId, key4K, mode, slot4K.Difficulty, "lane_4");
                         trackMaps.Add(map4K);
                         list.Add(map4K);
@@ -228,6 +213,23 @@ namespace KalpaCustomChartMod.Features
                 }
             }
             return list;
+        }
+
+        private static void RegisterLaneSlot(
+            int songIndex,
+            HwaSongEntry song,
+            List<HwaChartSlot> charts,
+            bool is5K,
+            int modeIndex,
+            out long mapId,
+            out string mapKey,
+            out HwaChartSlot slot)
+        {
+            slot = charts[Math.Min(modeIndex, charts.Count - 1)];
+            mapId = MakeMapId(songIndex, is5K, modeIndex);
+            mapKey = MakeMapKey(song.FolderName, is5K, modeIndex);
+            ByMapId[mapId] = (song, slot);
+            ByMapFile[mapKey] = (song, slot);
         }
 
         private static long MakeMapId(int songIndex, bool is5K, int modeIndex)
