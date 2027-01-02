@@ -17,6 +17,7 @@
 - **v1.6.0 (2027-01-01 실기):** 감상 모드(`CinemaMode`·`CinemaGearOpacity`)를 뺐다. 게임에 원래 있던 기능이 아니고 사용자가 원한 적도 없다. 다시 넣지 말 것. 설정 템플릿은 v6이며(v5는 v1.5.0이 썼다), 옛 설정 파일은 켤 때 두 항목만 빠지고 나머지 값은 그대로 옮겨진다.
 - **v1.7.0 (2027-01-02):** 채보 읽기를 형제 모드와 같은 수준으로 맞추고(정지·갈래·인코딩·롱노트 이름·마디선), 훅을 하나씩 걸게 바꿨다(`HookInstaller`). 바뀐 점은 [CHANGELOG.md](CHANGELOG.md).
 - 실기 점검: `tools/selftest`를 빌드한 뒤 `python tools/selftest/drive.py boot` → `play 3` → `cmd "cinema"`·`shot 이름` → `end`. 소리 없이 켜지고, `end`가 게임을 끄고 DLL과 설정을 되돌린다(명령은 `drive.py`와 `SelfTest.cs` 맨 위).
+- 채보 읽기 실기 점검: `python tools/selftest/charttest.py`(약 1분 반). 변박·변속·정지·갈래·롱노트·한국어(949) 제목이 섞인 시험 곡을 잠깐 만들어 자동으로 치고, 화면에 나온 노트 시각을 모드 코드와 따로 계산한 값과 견준다. 게임의 곡 목록이 4키 탭이어야 한다(5키 탭이면 시험 곡이 걸러져 `곡이 시작되지 않음`). 끝나면 시험 곡을 지우고 설정을 되돌린다.
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 1. **FMOD 가상화 3종 세트 유지:** 커스텀 곡은 빈 `EventInstance`를 반환하므로 `getTimelinePosition` · `EventDescription.getLength` · `getPlaybackState` 3개를 모두 패치해야 0노트 즉시 종료를 막을 수 있다.
