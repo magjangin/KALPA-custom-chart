@@ -63,38 +63,9 @@ namespace KalpaCustomChartMod.Features
                 if (ModConfig.DebugLog)
                     DumpPlaySceneHierarchy(ui);
 
-                _rootObj = new GameObject("KalpaCustomCinemaLayer");
-                var rect = _rootObj.AddComponent<RectTransform>();
-                rect.SetParent(parent, false);
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
-                rect.localScale = Vector3.one;
-                rect.SetAsLastSibling();
-
-                _renderTexture = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32);
-                _renderTexture.Create();
-
-                _rawImage = _rootObj.AddComponent<RawImage>();
-                _rawImage.texture = _renderTexture;
-                _rawImage.raycastTarget = false;
                 float brightness = Math.Clamp(ModConfig.CinemaOpacity, 0f, 1f);
-                _rawImage.color = new Color(brightness, brightness, brightness, 1f);
-
-                _player = _rootObj.AddComponent<VideoPlayer>();
-                _player.playOnAwake = false;
-                _player.isLooping = ModConfig.CinemaLoop;
-                _player.renderMode = VideoRenderMode.RenderTexture;
-                _player.targetTexture = _renderTexture;
-                _player.aspectRatio = VideoAspectRatio.FitInside;
-                _player.audioOutputMode = VideoAudioOutputMode.None;
-                _player.skipOnDrop = true;
-                _player.source = VideoSource.Url;
-
-                string uri = BuildFileUri(song.VideoPath);
-                _player.url = uri;
-                _player.Prepare();
+                CreateLayer(parent, brightness);
+                CreatePlayer(song.VideoPath);
 
                 _activeVideoPath = song.VideoPath;
                 _prepared = false;
@@ -109,6 +80,44 @@ namespace KalpaCustomChartMod.Features
                 MelonLogger.Error($"[CustomCinema] Failed to prepare cinema BGA: {ex}");
                 Cleanup();
             }
+        }
+
+        private static void CreateLayer(RectTransform parent, float brightness)
+        {
+            _rootObj = new GameObject("KalpaCustomCinemaLayer");
+            var rect = _rootObj.AddComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            rect.localScale = Vector3.one;
+            rect.SetAsLastSibling();
+
+            _renderTexture = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32);
+            _renderTexture.Create();
+
+            _rawImage = _rootObj.AddComponent<RawImage>();
+            _rawImage.texture = _renderTexture;
+            _rawImage.raycastTarget = false;
+            _rawImage.color = new Color(brightness, brightness, brightness, 1f);
+
+        }
+
+        private static void CreatePlayer(string videoPath)
+        {
+            _player = _rootObj.AddComponent<VideoPlayer>();
+            _player.playOnAwake = false;
+            _player.isLooping = ModConfig.CinemaLoop;
+            _player.renderMode = VideoRenderMode.RenderTexture;
+            _player.targetTexture = _renderTexture;
+            _player.aspectRatio = VideoAspectRatio.FitInside;
+            _player.audioOutputMode = VideoAudioOutputMode.None;
+            _player.skipOnDrop = true;
+            _player.source = VideoSource.Url;
+
+            _player.url = BuildFileUri(videoPath);
+            _player.Prepare();
         }
 
         /// <summary>
