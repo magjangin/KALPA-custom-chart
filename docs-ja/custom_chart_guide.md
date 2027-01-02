@@ -2,7 +2,7 @@
 
 > このドキュメントは韓国語版の翻訳です。
 
-# KALPA Custom Chart Mod v1.3.1 使用ガイド
+# KALPA Custom Chart Mod v1.8.0 使用ガイド
 
 ## 1. 基本的な使い方
 
@@ -36,9 +36,12 @@ hwa/
 ```
 
 ### B. BMS / BME / BML フォーマット (`*.bms`, `*.bme`, `*.bml`)
-- ティックベース公式（`time = tick * 240 / bpm`）で `#BPM`、`#BPMxx`、`#002`（小節長倍率）、`#003`/`#008`（変速）を計算します。
-- 通常の 2 桁 BMS と 3 桁 `hwa2.bms` フォーマットの両方をサポートします。
-- ロングノーツ（`51`〜`55` / `#LNTYPE 1` および `hwa2` ホールド開始・終了キー音）を KALPA `Trigger.NOTE` の `durationMs` へ自動変換します。
+- ティック基準（`time = tick * 240 / bpm`）で `#BPM`、`#BPMxx`、`02`（小節長）、`03`/`08`（変速）、`09`（`#STOPxx` 停止）を計算します。
+- 2桁の BMS と 3桁の `hwa2.bms` の両方に対応します。文字コードは UTF-8、韓国語（949）、日本語（932）、中国語（936・950）を自動で判別します。
+- ロングノートは 4 通りで書けます：キー音の名前（`hold 시작.wav`/`hold 끝.wav`、`홀드 시작`/`홀드 끝`、`Hold`/`Hold end`、`long start`/`long end`、`ホールド開始`/`ホールド終了`）、ロングノートチャンネル（`51`～`59`）、`#LNOBJ`、名前のない 3桁譜面の `002`/`003`。終点のないロングノートは単ノートになります。
+- `#RANDOM`・`#SWITCH` の分岐は、常に同じ 1 つだけを読みます。
+- 曲の音源を BGM チャンネル（`01`・`21`）で 0 秒より後に置いた譜面は、その分ノートを前にずらして合わせます。
+- 1 フォルダーにつき、名前順で先頭の 4 譜面まで使います。
 
 ### C. JSON フォーマット (`*.kalpa.json`, `*.json`)
 ```json
@@ -75,7 +78,7 @@ hwa/
 ## 3. 設定ファイル (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存すればゲームを終了しなくても次の曲へ入る際に自動反映されます。
-- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=6`）へ自動マイグレーションされます。
+- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=7`）へ自動マイグレーションされます。
 - **拡張ブーリアン対応:**
   - 真: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 偽: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -90,4 +93,4 @@ hwa/
 - **`[서든 / 히든 / 페이드]` (Sudden / Hidden / Fade)**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn`（`Start`/`Length`）, `FadeOut`（`Start`/`Length`）  
   *(ゲーム再起動時、`Sudden`/`Hidden`/`FadeIn`/`FadeOut` は安全のため自動で `0` に初期化されます。)*
 - **`[시네마 / BGA]` (シネマ / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
-- **`[진단]` (診断)**: `DebugLog`
+- **`[진단]` (診断)**: `DebugLog`, `SmokeTest`

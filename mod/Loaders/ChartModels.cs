@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace KalpaCustomChartMod.Loaders
@@ -15,6 +16,13 @@ namespace KalpaCustomChartMod.Loaders
         public List<CustomBpmChange> BpmChanges { get; set; } = new();
         public List<CustomSpeedChange> SpeedChanges { get; set; } = new();
         public List<CustomNote> Notes { get; set; } = new();
+
+        /// <summary>BMS의 마디 시작 시각(마지막 마디의 끝까지). JSON 채보는 null.</summary>
+        internal List<int> BarTimesMs { get; set; }
+        /// <summary>BGM 채널에 놓인 음원 이름(확장자 뺌) → 처음 나오는 시각. 곡 음원이 0초에 시작하지 않는 채보를 맞추는 데 쓴다.</summary>
+        internal Dictionary<string, int> MusicStartsMs { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>읽으면서 알릴 것(갈래, 짝 안 맞는 롱노트 등).</summary>
+        internal List<string> Notices { get; } = new();
     }
 
     public class CustomBpmChange
@@ -74,6 +82,6 @@ namespace KalpaCustomChartMod.Loaders
 
         public static bool IsCustomTrackId(long trackId) => trackId < 0;
         public static bool IsCustomMapId(long mapId) => mapId < 0;
-        public static bool IsCustomKey(string key) => !string.IsNullOrEmpty(key) && key.StartsWith(CustomPrefix);
+        public static bool IsCustomKey(string key) => !string.IsNullOrEmpty(key) && key.StartsWith(CustomPrefix, StringComparison.Ordinal);
     }
 }

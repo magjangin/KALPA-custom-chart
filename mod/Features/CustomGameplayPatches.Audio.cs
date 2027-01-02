@@ -1,19 +1,46 @@
 using System;
 using HarmonyLib;
+using Il2CppGameBase;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppKalpaCosmicSymphony;
+using Il2CppKalpaCosmicSymphony.Api;
+using Il2CppKalpaCosmicSymphony.Models;
 using Il2CppKalpaCosmicSymphony.UI;
+using KalpaCustomChartMod.Loaders;
 using KalpaCustomChartMod.Managers;
+using MelonLoader;
 
 namespace KalpaCustomChartMod.Features
 {
-    /// <summary>
-    /// FMOD virtualization (3-patch set for empty custom EventInstance handles),
-    /// pause/resume/game-over audio sync via EventInstance.setPitch, and song-select preview hooks.
-    /// </summary>
-    public static class CustomAudioPatches
+    /// <summary>곡 음원 재생: 커스텀 곡은 FMOD 이벤트가 비어 있으므로, 게임이 그 이벤트에 묻는 길이·위치·상태를 우리 음원으로 답하고 멈춤·재개를 함께 따라간다.</summary>
+    public static partial class CustomGameplayPatches
     {
-        private static bool IsActiveCustomPlay => CustomGameplayPatches.IsActiveCustomPlay;
-        private static bool _suppressStopPreview;
+        /// <summary>커스텀 곡의 소리 이름. FMOD 뱅크에 없으므로 게임이 찾지 않게 한다.</summary>
+        private static bool IsCustomSound(string key) => key != null && key.Contains(HwaSongEntry.CustomPrefix, StringComparison.OrdinalIgnoreCase);
+
+        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.LoadBank))]
+        private static class Patch_SoundManager_LoadBank
+        {
+            private static bool Prefix(string key) => !IsCustomSound(key);
+        }
+
+        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.UnloadBank))]
+        private static class Patch_SoundManager_UnloadBank
+        {
+            private static bool Prefix(string key) => !IsCustomSound(key);
+        }
+
+        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.GetSfx))]
+        private static class Patch_SoundManager_GetSfx
+        {
+            private static bool Prefix(string soundName, ref Il2CppFMOD.Studio.EventInstance __result)
+            {
+                if (!IsCustomSound(soundName)) return true;
+                __result = default;
+                return false;
+            }
+        }
 
         [HarmonyPatch(typeof(Il2CppFMOD.Studio.EventDescription), nameof(Il2CppFMOD.Studio.EventDescription.getLength))]
         private static class Patch_EventDescription_GetLength
@@ -59,10 +86,7 @@ namespace KalpaCustomChartMod.Features
                 if (!CustomAudioManager.IsBgmChannelActive && CustomAudioManager.IsBgmLoaded && !CustomAudioManager.IsBgmPaused)
                     CustomAudioManager.PlayBgm(false);
 
-                if (CustomAudioManager.TryGetBgmPositionMs(out int posMs))
-                    position = posMs > 0 ? posMs : 1;
-                else
-                    position = 1;
+                position = CustomAudioManager.TryGetBgmPositionMs(out int posMs) ? Math.Max(1, posMs) : 1;
 
                 __result = Il2CppFMOD.RESULT.OK;
                 return false;
@@ -143,14 +167,8 @@ namespace KalpaCustomChartMod.Features
         {
             private static void Postfix(bool __0)
             {
-                if (_suppressStopPreview)
-                    return;
-
-                if (CustomAudioManager.IsBgmChannelActive)
-                    CustomAudioManager.SetBgmPaused(__0);
-
-                if (CustomCinema.IsActive)
-                    CustomCinema.SetPaused(__0);
+                if (!_suppressStopPreview)
+                    SetCustomPlaybackPaused(__0);
             }
         }
 
@@ -174,75 +192,6 @@ namespace KalpaCustomChartMod.Features
                     CustomCinema.SyncWithAudioTime(posMs);
                 return true;
             }
-        }
-
-        private static void StopAllOfficialFmodPreviewsAndBgm()
-        {
-            _suppressStopPreview = true;
-            try
-            {
-                SoundManager.StopPreview(true);
-                SoundManager.SetBgmPause(true);
-
-                var sm = SoundManager.singleton;
-                if (sm != null)
-                {
-                    try { sm.bgm.stop(Il2CppFMOD.Studio.STOP_MODE.IMMEDIATE); } catch { }
-                    var previews = sm.preview;
-                    if (previews != null)
-                    {
-                        for (int i = 0; i < previews.Length; i++)
-                        {
-                            try { previews[i].stop(Il2CppFMOD.Studio.STOP_MODE.IMMEDIATE); } catch { }
-                        }
-                    }
-                }
-            }
-            catch { }
-            finally
-            {
-                _suppressStopPreview = false;
-            }
-        }
-
-        // Song-select preview audio hooks (prevent overlapping with official FMOD preview or menu BGM)
-        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.PlayPreviewSound))]
-        private static class Patch_SoundManager_PlayPreview
-        {
-            private static bool Prefix(string soundName)
-            {
-                if (!CustomTrackRegistry.TryGetSongByPreviewKey(soundName, out var song))
-                {
-                    CustomAudioManager.StopPreview();
-                    return true;
-                }
-
-                StopAllOfficialFmodPreviewsAndBgm();
-                CustomAudioManager.PlayPreview(song.PreviewAudioPath);
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.StopPreview))]
-        private static class Patch_SoundManager_StopPreview
-        {
-            private static void Postfix()
-            {
-                if (!_suppressStopPreview)
-                    CustomAudioManager.StopPreview();
-            }
-        }
-
-        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.SetPreviewPause))]
-        private static class Patch_SoundManager_SetPreviewPause
-        {
-            private static void Postfix(bool pause) => CustomAudioManager.SetPreviewPaused(pause);
-        }
-
-        [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.SetPreviewVolume))]
-        private static class Patch_SoundManager_SetPreviewVolume
-        {
-            private static void Postfix(float volume) => CustomAudioManager.SetPreviewVolume(volume);
         }
     }
 }

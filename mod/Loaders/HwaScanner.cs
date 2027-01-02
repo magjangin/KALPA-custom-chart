@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 
 namespace KalpaCustomChartMod.Loaders
 {
@@ -11,10 +10,7 @@ namespace KalpaCustomChartMod.Loaders
     /// </summary>
     public static class HwaScanner
     {
-        private static readonly string[] ChartExts = { ".bms", ".bme", ".bml", ".json" };
-        private static readonly string[] AudioExts = { ".ogg", ".mp3", ".wav", ".flac" };
-        private static readonly string[] ImageExts = { ".png", ".jpg", ".jpeg" };
-        private static readonly string[] VideoExts = { ".mp4", ".webm", ".mov", ".m4v" };
+        private const int MaxCharts = 4;
 
         public static List<HwaSongEntry> Scan(string hwaRoot, Action<string> log = null)
         {
@@ -29,12 +25,10 @@ namespace KalpaCustomChartMod.Loaders
             {
                 try
                 {
-                    var entry = ScanSongFolder(dir, nextId);
-                    if (entry != null && entry.Charts.Count > 0)
-                    {
-                        result.Add(entry);
-                        nextId--;
-                    }
+                    var entry = ScanSongFolder(dir, nextId, log);
+                    if (entry == null) continue;
+                    result.Add(entry);
+                    nextId--;
                 }
                 catch (Exception ex)
                 {
@@ -45,155 +39,124 @@ namespace KalpaCustomChartMod.Loaders
             return result;
         }
 
-        public static HwaSongEntry ScanSongFolder(string dir, long trackId)
+        /// <returns>채보가 하나도 없는 폴더면 null.</returns>
+        public static HwaSongEntry ScanSongFolder(string dir, long trackId, Action<string> log = null)
         {
+            var folder = SongFolder.Open(dir);
+            if (folder.Charts.Count == 0) return null;
+
             string folderName = Path.GetFileName(dir);
-            string[] files = Directory.GetFiles(dir, "*.*", SearchOption.TopDirectoryOnly);
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            var info = TrackInfoParser.ParseFile(folder.Info);
+            var charts = ReadCharts(folder, info, message => log?.Invoke($"[HwaScanner] '{folderName}' {message}"));
+            if (charts.Count == 0) return null;
 
-            var chartFiles = new List<string>();
-            string infoFile = "";
-            string audioFile = "";
-            long bestAudioSize = -1;
-            string previewFile = "";
-            string jacketFile = "";
-            string videoFile = "";
-            int bestVideoPriority = 0;
-            long bestVideoSize = -1;
-            var fp = new StringBuilder();
-
-            foreach (string f in files)
-            {
-                var fi = new FileInfo(f);
-                fp.Append(fi.Name).Append(':').Append(fi.Length).Append(':').Append(fi.LastWriteTimeUtc.Ticks).Append('|');
-
-                string ext = Path.GetExtension(f).ToLowerInvariant();
-                string nameLower = Path.GetFileNameWithoutExtension(f).ToLowerInvariant();
-
-                if (Array.IndexOf(ChartExts, ext) >= 0)
-                {
-                    chartFiles.Add(f);
-                }
-                else if (ext == ".txt")
-                {
-                    if (nameLower == "info" || nameLower == "trackinfo")
-                        infoFile = f;
-                    else if (string.IsNullOrEmpty(infoFile))
-                        infoFile = f;
-                }
-                else if (Array.IndexOf(AudioExts, ext) >= 0)
-                {
-                    if (nameLower.Contains("preview"))
-                    {
-                        if (string.IsNullOrEmpty(previewFile)) previewFile = f;
-                    }
-                    else if (nameLower == "music" || nameLower == "bgm" || nameLower == "audio" || nameLower == "song")
-                    {
-                        audioFile = f;
-                        bestAudioSize = long.MaxValue;
-                    }
-                    else if (!nameLower.StartsWith("hold") && nameLower != "normal" && !nameLower.Contains("hit") && fi.Length > bestAudioSize)
-                    {
-                        audioFile = f;
-                        bestAudioSize = fi.Length;
-                    }
-                }
-                else if (Array.IndexOf(ImageExts, ext) >= 0)
-                {
-                    if (nameLower == "cover" || nameLower == "jacket" || nameLower == "thumbnail")
-                        jacketFile = f;
-                    else if (string.IsNullOrEmpty(jacketFile))
-                        jacketFile = f;
-                }
-                else if (Array.IndexOf(VideoExts, ext) >= 0)
-                {
-                    int priority = GetVideoPriority(nameLower);
-                    if (priority > bestVideoPriority || (priority == bestVideoPriority && fi.Length > bestVideoSize))
-                    {
-                        videoFile = f;
-                        bestVideoPriority = priority;
-                        bestVideoSize = fi.Length;
-                    }
-                }
-            }
-
-            if (chartFiles.Count == 0)
-                return null;
-
-            var info = TrackInfoParser.ParseFile(infoFile);
-            var charts = new List<HwaChartSlot>();
-            double minBpm = double.MaxValue;
-            double maxBpm = 0;
-            string bmsTitle = "";
-            string bmsArtist = "";
-
-            for (int i = 0; i < chartFiles.Count && i < 4; i++)
-            {
-                string cf = chartFiles[i];
-                var data = ChartParsers.ParseFile(cf);
-                if (data == null) continue;
-
-                if (string.IsNullOrEmpty(bmsTitle) && !string.IsNullOrEmpty(data.Title)) bmsTitle = data.Title;
-                if (string.IsNullOrEmpty(bmsArtist) && !string.IsNullOrEmpty(data.Artist)) bmsArtist = data.Artist;
-
-                if (data.Bpm > 0)
-                {
-                    if (data.Bpm < minBpm) minBpm = data.Bpm;
-                    if (data.Bpm > maxBpm) maxBpm = data.Bpm;
-                }
-
-                if (string.IsNullOrEmpty(audioFile) && !string.IsNullOrEmpty(data.Audio))
-                {
-                    string candidate = Path.Combine(dir, data.Audio);
-                    if (File.Exists(candidate)) audioFile = candidate;
-                }
-
-                int level = (i < info.Levels.Length && info.Levels[i] > 0) ? info.Levels[i] : data.Level;
-                if (level <= 0) level = 10;
-
-                string laneType = data.Lanes == 4 ? "4K" : "5K";
-                charts.Add(new HwaChartSlot
-                {
-                    FilePath = cf,
-                    Format = Path.GetExtension(cf).TrimStart('.').ToUpperInvariant(),
-                    Mode = (byte)Math.Min(i, 3),
-                    Difficulty = (byte)Math.Clamp(level, 1, 99),
-                    LaneType = laneType,
-                    Data = data
-                });
-            }
-
-            if (charts.Count == 0)
-                return null;
-
-            if (minBpm == double.MaxValue) minBpm = 120;
-            if (maxBpm <= 0) maxBpm = minBpm;
+            string audio = FindAudio(folder, dir, charts);
+            foreach (var slot in charts) AlignToMusic(slot.Data, audio);
+            var (minBpm, maxBpm) = TempoRange(charts);
 
             return new HwaSongEntry
             {
                 TrackId = trackId,
                 FolderName = folderName,
                 FolderPath = dir,
-                Fingerprint = fp.ToString(),
-                Title = !string.IsNullOrEmpty(info.Title) ? info.Title : (!string.IsNullOrEmpty(bmsTitle) ? bmsTitle : folderName),
-                Artist = !string.IsNullOrEmpty(info.Artist) ? info.Artist : (!string.IsNullOrEmpty(bmsArtist) ? bmsArtist : "Custom"),
-                MinBpm = (int)Math.Round(minBpm),
-                MaxBpm = (int)Math.Round(maxBpm),
-                AudioPath = audioFile,
-                PreviewAudioPath = !string.IsNullOrEmpty(previewFile) ? previewFile : audioFile,
-                JacketPath = jacketFile,
-                VideoPath = videoFile,
+                Fingerprint = folder.Fingerprint,
+                Title = FirstNonEmpty(info.Title, charts, c => c.Title, folderName),
+                Artist = FirstNonEmpty(info.Artist, charts, c => c.Artist, "Custom"),
+                MinBpm = minBpm,
+                MaxBpm = maxBpm,
+                AudioPath = audio,
+                PreviewAudioPath = folder.Preview.Length > 0 ? folder.Preview : audio,
+                JacketPath = folder.Jacket,
+                VideoPath = folder.Video,
                 Charts = charts
             };
         }
 
-        private static int GetVideoPriority(string nameLower)
+        private static List<HwaChartSlot> ReadCharts(SongFolder folder, TrackInfoParser.TrackInfo info, Action<string> log)
         {
-            if (nameLower == "cinema" || nameLower == "bga" || nameLower == "video" || nameLower == "mv" || nameLower == "pv" || nameLower == "bg" || nameLower == "movie")
-                return 3;
-            if (nameLower.Contains("cinema") || nameLower.Contains("bga") || nameLower.Contains("video") || nameLower.Contains("mv"))
-                return 2;
-            return 1;
+            if (folder.Charts.Count > MaxCharts)
+                log($"채보 {folder.Charts.Count}개 중 이름순 앞 {MaxCharts}개만 씁니다");
+
+            var slots = new List<HwaChartSlot>(MaxCharts);
+            for (int i = 0; i < folder.Charts.Count && i < MaxCharts; i++)
+            {
+                string path = folder.Charts[i];
+                CustomChartData data;
+                try { data = ChartParsers.ParseFile(path); }
+                catch (Exception ex)
+                {
+                    // 채보 하나가 깨졌다고 나머지 난이도까지 버리지 않는다
+                    log($"{Path.GetFileName(path)} 읽기 실패: {ex.Message}");
+                    continue;
+                }
+                if (data == null) continue;
+                foreach (string notice in data.Notices) log($"{Path.GetFileName(path)}: {notice}");
+
+                int level = i < info.Levels.Length && info.Levels[i] > 0 ? info.Levels[i] : data.Level;
+                slots.Add(new HwaChartSlot
+                {
+                    FilePath = path,
+                    Format = Path.GetExtension(path).TrimStart('.').ToUpperInvariant(),
+                    Mode = (byte)i,
+                    Difficulty = (byte)Math.Clamp(level, 1, 99),
+                    LaneType = data.Lanes == 4 ? "4K" : "5K",
+                    Data = data
+                });
+            }
+            return slots;
+        }
+
+        /// <summary>폴더에서 고른 음원. 없으면(이름이 키음처럼 보이는 경우) 채보가 적어 둔 파일.</summary>
+        private static string FindAudio(SongFolder folder, string dir, List<HwaChartSlot> charts)
+        {
+            if (folder.Audio.Length > 0) return folder.Audio;
+            foreach (var slot in charts)
+            {
+                if (string.IsNullOrEmpty(slot.Data.Audio)) continue;
+                string candidate = Path.Combine(dir, slot.Data.Audio);
+                if (File.Exists(candidate)) return candidate;
+            }
+            return "";
+        }
+
+        /// <summary>곡 음원은 늘 0초부터 재생되므로, 채보가 음원을 더 뒤에 놓았으면 그만큼 노트를 당긴다.</summary>
+        private static void AlignToMusic(CustomChartData data, string audioPath)
+        {
+            if (audioPath.Length > 0 && data.MusicStartsMs.TryGetValue(Path.GetFileNameWithoutExtension(audioPath), out int startMs))
+                data.OffsetMs -= startMs;
+        }
+
+        private static (int Min, int Max) TempoRange(List<HwaChartSlot> charts)
+        {
+            double min = double.MaxValue, max = 0;
+            void Include(double bpm)
+            {
+                min = Math.Min(min, bpm);
+                max = Math.Max(max, bpm);
+            }
+
+            foreach (var slot in charts)
+            {
+                // 0초의 변속은 기준 BPM을 대신하므로, 들리지 않는 기준 BPM이 범위에 끼지 않게 마지막 것만 본다
+                var tempos = slot.Data.BpmChanges;
+                if (tempos.Count == 0 || tempos[0].TimeMs > 0) Include(slot.Data.Bpm);
+                for (int i = 0; i < tempos.Count; i++)
+                    if (i + 1 == tempos.Count || tempos[i + 1].TimeMs > tempos[i].TimeMs) Include(tempos[i].Bpm);
+            }
+            return (ToWholeBpm(min), ToWholeBpm(max));
+        }
+
+        private static int ToWholeBpm(double bpm) => (int)Math.Round(Math.Clamp(bpm, 1.0, 9999.0));
+
+        private static string FirstNonEmpty(string fromInfo, List<HwaChartSlot> charts, Func<CustomChartData, string> fromChart, string fallback)
+        {
+            if (!string.IsNullOrEmpty(fromInfo)) return fromInfo;
+            foreach (var slot in charts)
+            {
+                string value = fromChart(slot.Data);
+                if (!string.IsNullOrEmpty(value)) return value;
+            }
+            return fallback;
         }
     }
 }

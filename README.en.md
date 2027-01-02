@@ -74,6 +74,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 | `[커스텀 노트 스킨]` (Custom note skins) | `CustomNotes` | `1` | Apply PNG note skins from `{GameDir}\CustomNotes\` |
 | `[커스텀 곡 마라톤]` (Custom song marathon) | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | Back-to-back custom songs and result-screen auto-advance time (seconds) |
 | `[진단]` (Diagnostics) | `DebugLog` | `0` | Detailed MelonLoader debug log output |
+| `[진단]` (Diagnostics) | `SmokeTest` | `0` | Unattended check. With `1`, launching the game auto-plays one custom song with the sound muted and logs `[SmokeTest] PASS`/`FAIL` (nothing is saved) |
 
 ## Build and unit tests
 
@@ -82,7 +83,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 # (If your game path differs, specify -p:GameDir="path" or the environment variable KALPA_GAME_DIR; to skip deployment, use -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# Pure module unit tests (no game DLLs required, 47/47 passing)
+# Pure module unit tests (no game DLLs required, 72/72 passing)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

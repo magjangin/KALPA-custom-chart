@@ -89,76 +89,95 @@ namespace KalpaCustomChartMod.Features
             if (!ModConfig.EnableJudgmentBar || !PlayState.IsPlaying)
                 return;
 
+            DropOldHits(now);
+            bool vertical = ModConfig.JudgmentBarVertical;
+            var bar = PlaceBar(vertical);
+            float maxMs = PlayState.RangeMs[3];
+            if (!(maxMs > 0f) || !float.IsFinite(maxMs)) maxMs = 170f;
+            float pxPerMs = (vertical ? bar.H : bar.W) / 2f / maxMs;
+
+            DrawBar(bar, vertical, pxPerMs);
+            DrawHits(bar, vertical, pxPerMs, maxMs, now);
+            DrawLabel(bar, vertical, now - _lastHitTime);
+        }
+
+        private static void DropOldHits(float now)
+        {
             while (_firstActiveIndex < HitHistory.Count && now - HitHistory[_firstActiveIndex].TimeAdded > Duration)
                 _firstActiveIndex++;
 
-            if (_firstActiveIndex >= 16 || (_firstActiveIndex > 0 && _firstActiveIndex * 2 >= HitHistory.Count))
-            {
-                HitHistory.RemoveRange(0, _firstActiveIndex);
-                _firstActiveIndex = 0;
-            }
+            if (_firstActiveIndex < 16 && (_firstActiveIndex == 0 || _firstActiveIndex * 2 < HitHistory.Count)) return;
+            HitHistory.RemoveRange(0, _firstActiveIndex);
+            _firstActiveIndex = 0;
+        }
 
-            float screenW = Overlay.ScreenWidth, screenH = Overlay.ScreenHeight;
-            bool vertical = ModConfig.JudgmentBarVertical;
+        private static Box PlaceBar(bool vertical)
+        {
+            const float Margin = 60f;
+            float w = vertical ? 24f : 300f, h = vertical ? 300f : 24f;
+            float inset = vertical ? Margin : Margin + w / 2f; // 세로 막대는 가운데 선을, 가로 막대는 끝을 여백에 맞춘다
+            float cx = ModConfig.JudgmentBarLeft ? inset
+                     : ModConfig.JudgmentBarRight ? Overlay.ScreenWidth - inset
+                     : vertical ? Margin : Overlay.ScreenWidth / 2f;
+            return new Box(cx - w / 2f, Overlay.ScreenHeight / 2f - h / 2f, w, h);
+        }
+
+        private static void DrawBar(Box bar, bool vertical, float pxPerMs)
+        {
             int shape = ModConfig.JudgmentBarShape;
             int rangeShape = ModConfig.JudgmentBarRangeShape == -1 ? shape : ModConfig.JudgmentBarRangeShape;
-            bool left = ModConfig.JudgmentBarLeft;
-            bool right = ModConfig.JudgmentBarRight;
-
-            float barW = vertical ? 24f : 300f;
-            float barH = vertical ? 300f : 24f;
-            float cx = left ? (vertical ? 60f : 60f + barW / 2f)
-                     : right ? (vertical ? screenW - 60f : screenW - 60f - barW / 2f)
-                     : (vertical ? 60f : screenW / 2f);
-            float cy = screenH / 2f;
-
+            float cx = bar.X + bar.W / 2f, cy = bar.Y + bar.H / 2f;
             var ranges = PlayState.RangeMs;
-            float maxMs = ranges[3];
-            if (!(maxMs > 0f) || !float.IsFinite(maxMs)) maxMs = 170f;
-            float pxPerMs = (vertical ? barH / 2f : barW / 2f) / maxMs;
 
-            DrawShape(shape, new Box(cx - barW / 2f, cy - barH / 2f, barW, barH), Background);
-            DrawRangeBox(cx, cy, barW, barH, vertical, ranges[2] * 2f * pxPerMs, YellowRange, rangeShape);
-            DrawRangeBox(cx, cy, barW, barH, vertical, ranges[1] * 2f * pxPerMs, WhiteRange, rangeShape);
-            DrawRangeBox(cx, cy, barW, barH, vertical, ranges[0] * 2f * pxPerMs, BlueRange, rangeShape);
+            DrawShape(shape, bar, Background);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[2] * 2f * pxPerMs, YellowRange, rangeShape);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[1] * 2f * pxPerMs, WhiteRange, rangeShape);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[0] * 2f * pxPerMs, BlueRange, rangeShape);
+            Overlay.Rect(CrossLine(bar, vertical, 0f, 2f), CenterLine);
+        }
 
-            Overlay.Rect(
-                vertical
-                    ? new Box(cx - barW / 2f - 2f, cy - 1f, barW + 4f, 2f)
-                    : new Box(cx - 1f, cy - barH / 2f - 2f, 2f, barH + 4f),
-                CenterLine);
-
+        private static void DrawHits(Box bar, bool vertical, float pxPerMs, float maxMs, float now)
+        {
             for (int i = _firstActiveIndex; i < HitHistory.Count; i++)
             {
-                var tick = HitHistory[i];
-                float off = Math.Clamp(tick.OffsetMs, -maxMs, maxMs) * pxPerMs;
-                var c = Overlay.WithAlpha(tick.Color, Overlay.Clamp01(1f - (now - tick.TimeAdded) / Duration) * 0.9f);
-                Overlay.Rect(
-                    vertical
-                        ? new Box(cx - barW / 2f - 1f, cy - off - 1f, barW + 2f, 2f)
-                        : new Box(cx + off - 1f, cy - barH / 2f - 1f, 2f, barH + 2f),
-                    c);
+                var hit = HitHistory[i];
+                float offset = Math.Clamp(hit.OffsetMs, -maxMs, maxMs) * pxPerMs;
+                var color = Overlay.WithAlpha(hit.Color, Overlay.Clamp01(1f - (now - hit.TimeAdded) / Duration) * 0.9f);
+                Overlay.Rect(CrossLine(bar, vertical, offset, 1f), color);
             }
+        }
 
-            float sinceLast = now - _lastHitTime;
+        /// <summary>막대를 가로지르는 2px 선. <paramref name="overhang"/>만큼 양쪽으로 삐져나온다.</summary>
+        private static Box CrossLine(Box bar, bool vertical, float offset, float overhang)
+            => vertical
+                ? new Box(bar.X - overhang, bar.Y + bar.H / 2f - offset - 1f, bar.W + overhang * 2f, 2f)
+                : new Box(bar.X + bar.W / 2f + offset - 1f, bar.Y - overhang, 2f, bar.H + overhang * 2f);
+
+        private static void DrawLabel(Box bar, bool vertical, float sinceLast)
+        {
             if (sinceLast < 0f || sinceLast >= Duration) return;
-
             if (_labelDirty)
             {
                 _labelDirty = false;
-                float ms = MathF.Abs(_lastHitOffsetMs) < 0.05f ? 0f : _lastHitOffsetMs;
-                string name = _lastHitJudge >= 0 && _lastHitJudge < JudgeNames.Length ? JudgeNames[_lastHitJudge] : "HIT";
-                string sign = ms > 0f ? "+" : "";
-                string side = ms > 0f ? " (FAST)" : ms < 0f ? " (SLOW)" : "";
-                _lastHitText = $"{sign}{ms.ToString("F1", CultureInfo.InvariantCulture)} ms · {name}{side}";
+                _lastHitText = DescribeLastHit();
             }
 
-            bool labelOnLeft = vertical && right;
-            var label = !vertical ? new Box(cx - 130f, cy - barH / 2f - 28f, 260f, 24f)
-                      : labelOnLeft ? new Box(cx - barW / 2f - 270f, cy - 12f, 260f, 24f)
-                      : new Box(cx + barW / 2f + 10f, cy - 12f, 260f, 24f);
+            bool labelOnLeft = vertical && ModConfig.JudgmentBarRight;
+            float cy = bar.Y + bar.H / 2f;
+            var label = !vertical ? new Box(bar.X + bar.W / 2f - 130f, bar.Y - 28f, 260f, 24f)
+                      : labelOnLeft ? new Box(bar.X - 270f, cy - 12f, 260f, 24f)
+                      : new Box(bar.X + bar.W + 10f, cy - 12f, 260f, 24f);
             Overlay.Label(label, _lastHitText, Overlay.WithAlpha(_lastHitColor, Overlay.Clamp01(1f - sinceLast / Duration)), 16,
                 labelOnLeft ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, outline: true);
+        }
+
+        private static string DescribeLastHit()
+        {
+            float ms = MathF.Abs(_lastHitOffsetMs) < 0.05f ? 0f : _lastHitOffsetMs;
+            string name = _lastHitJudge >= 0 && _lastHitJudge < JudgeNames.Length ? JudgeNames[_lastHitJudge] : "HIT";
+            string sign = ms > 0f ? "+" : "";
+            string side = ms > 0f ? " (FAST)" : ms < 0f ? " (SLOW)" : "";
+            return $"{sign}{ms.ToString("F1", CultureInfo.InvariantCulture)} ms · {name}{side}";
         }
 
         private static void DrawRangeBox(float cx, float cy, float barW, float barH, bool vertical, float size, Color color, int shape)

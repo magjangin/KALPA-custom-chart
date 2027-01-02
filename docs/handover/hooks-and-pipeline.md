@@ -1,5 +1,12 @@
 # 핵심 후킹 타깃 및 파이프라인
 
+## 0. 파일 지도
+- `HookInstaller.cs`: 훅을 하나씩 건다(기록 차단이 먼저, 본문을 미리 컴파일해 사라진 게임 멤버를 찾는다). `NoteEffects`만 플레이할 때 따로 걸고 뗀다.
+- 채보 읽기(게임 없이 시험됨): `SongFolder`(폴더에서 파일 고르기) → `SongTextReader`(인코딩) → `BmsControlFlow`(갈래) → `BmsReader`(줄 → 헤더·오브젝트) → `BmsTimeline`(시간·레인) + `LongNotePairs`(롱노트 짝) → `CustomChartData` → `BarLines`·`PatternMapBuilder`(게임 형식).
+- `HwaScanner`: 곡 폴더 하나 → 목록 항목. 곡 음원이 0초에 시작하지 않으면 `OffsetMs`를 당긴다.
+- `CustomGameplayPatches`: 본 파일(채보 공급·플레이 화면), `.Audio`(FMOD 대신 답하기·멈춤), `.Preview`, `.Judgment`(판정·AllPerfect), `.Result`(기록 차단·마라톤).
+- `ModConfig`: 본 파일(값·읽기·옮기기), `.Apply`(구역별 적용), `.Template`(기본 파일 글).
+
 ## 1. 곡 목록 주입 (`mod/Features/CustomSongListPatches.cs`, `CustomTrackRegistry.cs`)
 - `User.set_Packs` (`PackID=900000`, 표시명 `"CUSTOM"`, `PackItemKey="CUSTOM_PACK"`)
 - `User.set_Tracks` (`TrackID=900001..`)
@@ -10,7 +17,7 @@
 - `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`
 - `LoadAssetTrackCover.TryLoadAssetFromPool`
 
-## 3. 차트 · 오디오 · 프리뷰 · Save Guard (`mod/Features/CustomGameplayPatches.cs`, `CustomAudioPatches.cs`, `CustomGuardAndMarathonPatches.cs`, `Managers/CustomAudioManager.cs`)
+## 3. 차트 · 오디오 · 프리뷰 · Save Guard (`mod/Features/CustomGameplayPatches*.cs`, `Managers/CustomAudioManager.cs`)
 - **차트 바이너리 공급:** `WebRequest.Send` (`ApiDownloadTrackMapBinary` 로컬 `PatternMap.ToBytes()` 공급 + `WebResponse` 성공 콜백)
 - **플레이 씬 생명주기:** `SceneGamePlay.Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose`
 - **배경 비주얼 스킵:** `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` (커스텀 시네마 영상이 있을 때 `AddNotLoadPlayVisualPartsType(PlayVisualPartsType.BACKGROUND)`로 공용 배경 파츠 로딩 스킵)

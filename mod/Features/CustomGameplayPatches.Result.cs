@@ -1,38 +1,42 @@
+using System;
 using HarmonyLib;
+using Il2CppGameBase;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppKalpaCosmicSymphony;
+using Il2CppKalpaCosmicSymphony.Api;
+using Il2CppKalpaCosmicSymphony.Models;
 using Il2CppKalpaCosmicSymphony.UI;
+using KalpaCustomChartMod.Loaders;
 using KalpaCustomChartMod.Managers;
+using MelonLoader;
 
 namespace KalpaCustomChartMod.Features
 {
-    /// <summary>
-    /// Save Guard (blocks server uploads / official best overwrites on custom songs or assists)
-    /// and custom marathon scene lifecycle hooks.
-    /// </summary>
-    public static class CustomGuardAndMarathonPatches
+    /// <summary>플레이가 끝난 뒤: 기록 저장·업로드 차단과 커스텀 곡 마라톤.</summary>
+    public static partial class CustomGameplayPatches
     {
-        private static bool IsActiveCustomPlay => CustomGameplayPatches.IsActiveCustomPlay;
+        /// <summary>기록 저장·업로드를 막는 훅인지. <see cref="HookInstaller"/>가 이것부터 건다.</summary>
+        internal static bool IsSaveGuard(Type hook) => hook == typeof(Patch_SaveGuard_ApiPlayEnd) || hook == typeof(Patch_SaveGuard_SavePlayRecord);
+
+        private static bool AllowRecord(ref bool result)
+        {
+            if (!IsActiveCustomPlay && !ModConfig.ShouldBlockRecord) return true;
+            result = false;
+            return false;
+        }
 
         // Save Guard: never upload records or overwrite official records on custom songs or when ModConfig.ShouldBlockRecord
         [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.IsCanSendApiPlayEnd))]
         private static class Patch_SaveGuard_ApiPlayEnd
         {
-            private static bool Prefix(ref bool __result)
-            {
-                if (!IsActiveCustomPlay && !ModConfig.ShouldBlockRecord) return true;
-                __result = false;
-                return false;
-            }
+            private static bool Prefix(ref bool __result) => AllowRecord(ref __result);
         }
 
         [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.IsCanSavePlayRecord))]
         private static class Patch_SaveGuard_SavePlayRecord
         {
-            private static bool Prefix(ref bool __result)
-            {
-                if (!IsActiveCustomPlay && !ModConfig.ShouldBlockRecord) return true;
-                __result = false;
-                return false;
-            }
+            private static bool Prefix(ref bool __result) => AllowRecord(ref __result);
         }
 
         [HarmonyPatch(typeof(SceneGamePlay), nameof(SceneGamePlay.SinglePlayEnd))]

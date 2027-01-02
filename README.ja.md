@@ -74,6 +74,7 @@ hwa/
 | `[커스텀 노트 스킨]`（カスタムノーツスキン） | `CustomNotes` | `1` | `{GameDir}\CustomNotes\` の PNG ノーツスキンを適用 |
 | `[커스텀 곡 마라톤]`（カスタム曲マラソン） | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | カスタム曲の連続プレイと、リザルト画面の自動切り替え時間（秒） |
 | `[진단]`（診断） | `DebugLog` | `0` | MelonLoader の詳細デバッグログ出力 |
+| `[진단]`（診断） | `SmokeTest` | `0` | 無人チェック。`1` にして起動すると、無音でカスタム曲を 1 曲自動演奏し、ログに `[SmokeTest] PASS`/`FAIL` を残す（記録は保存されない） |
 
 ## ビルドと単体テスト
 
@@ -82,7 +83,7 @@ hwa/
 # （ゲームのパスが異なる場合は -p:GameDir="パス" または環境変数 KALPA_GAME_DIR を指定、配置を省略するには -p:SkipDeploy=true）
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 純粋モジュールの単体テスト（ゲームの DLL 不要、47/47 合格）
+# 純粋モジュールの単体テスト（ゲームの DLL 不要、72/72 合格）
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

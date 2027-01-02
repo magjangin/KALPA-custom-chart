@@ -2,7 +2,7 @@
 
 > This is a translation of the Korean document.
 
-# KALPA Custom Chart Mod v1.3.1 User Guide
+# KALPA Custom Chart Mod v1.8.0 User Guide
 
 ## 1. Basic Usage
 
@@ -36,9 +36,12 @@ hwa/
 ```
 
 ### B. BMS / BME / BML Format (`*.bms`, `*.bme`, `*.bml`)
-- Calculates `#BPM`, `#BPMxx`, `#002` (measure length multiplier), and `#003`/`#008` (BPM changes) using the tick-based formula (`time = tick * 240 / bpm`).
-- Supports both standard 2-digit BMS and 3-digit `hwa2.bms` formats.
-- Automatically converts long notes (`51`–`55` / `#LNTYPE 1` and `hwa2` hold start/end keysounds) into KALPA `Trigger.NOTE` `durationMs`.
+- Timing is tick based (`time = tick * 240 / bpm`) and covers `#BPM`, `#BPMxx`, `02` (measure length), `03`/`08` (tempo changes) and `09` (`#STOPxx` stops).
+- Both 2-digit BMS and the 3-digit `hwa2.bms` format work. Text may be UTF-8, Korean (949), Japanese (932) or Chinese (936/950); the encoding is detected.
+- Long notes can be written four ways: key sound names (`hold 시작.wav`/`hold 끝.wav`, `홀드 시작`/`홀드 끝`, `Hold`/`Hold end`, `long start`/`long end`), long note channels (`51`-`59`), `#LNOBJ`, or `002`/`003` in a 3-digit chart without such names. A long note without an end becomes a tap.
+- With `#RANDOM`/`#SWITCH` branches, the same single branch is always read.
+- If the chart places the song audio later than 0 s on a BGM channel (`01`/`21`), the notes are shifted to match.
+- The first 4 charts of a folder, in name order, are used.
 
 ### C. JSON Format (`*.kalpa.json`, `*.json`)
 ```json
@@ -75,7 +78,7 @@ hwa/
 ## 3. Configuration File (`{GameDir}\SaveCustomKey\config.txt`)
 
 - Any saved changes automatically apply the next time you enter a song without restarting the game.
-- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=6`) while preserving existing values.
+- Legacy `config.txt` files are backed up to `config.txt.bak` on launch and automatically migrated to the latest template (`ConfigVersion=7`) while preserving existing values.
 - **Extended Boolean Support:**
   - True: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - False: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -90,4 +93,4 @@ hwa/
 - **`[서든 / 히든 / 페이드]` (Sudden / Hidden / Fade)**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn` (`Start`/`Length`), `FadeOut` (`Start`/`Length`)  
   *(On game relaunch, `Sudden`/`Hidden`/`FadeIn`/`FadeOut` automatically reset to `0` for safety.)*
 - **`[시네마 / BGA]` (Cinema / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
-- **`[진단]` (Diagnostics)**: `DebugLog`
+- **`[진단]` (Diagnostics)**: `DebugLog`, `SmokeTest`

@@ -1,95 +1,86 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Il2CppKalpaCosmicSymphony;
 
 namespace KalpaCustomChartMod.Loaders
 {
+    /// <summary>
+    /// <see cref="CustomChartData"/> → 게임의 PatternMap. 시각 보정(채보의 OffsetMs + 설정의 AudioOffsetMs)은
+    /// 노트·변속·마디선에 똑같이 더한다(노트만 밀면 마디선과 어긋나 보인다).
+    /// </summary>
     public static class PatternMapBuilder
     {
+        private const int TailMs = 4000;    // 마지막 노트 뒤로 마디선을 더 긋는 길이
+        private const int MinLengthMs = 10000;
+
         public static PatternMap Build(CustomChartData chart, string laneType, int extraOffsetMs)
         {
-            int targetLanes = ParseLaneCount(laneType);
+            int lanes = ParseLaneCount(laneType);
+            int offsetMs = chart.OffsetMs + extraOffsetMs;
+            var tempos = OrderedTempos(chart);
             var map = new PatternMap();
 
-            var bpms = new List<CustomBpmChange>();
-            if (chart.BpmChanges != null && chart.BpmChanges.Count > 0)
-            {
-                bpms.AddRange(chart.BpmChanges);
-                bpms.Sort((a, b) => a.TimeMs.CompareTo(b.TimeMs));
-            }
-            if (bpms.Count == 0 || bpms[0].TimeMs > 0)
-            {
-                bpms.Insert(0, new CustomBpmChange { TimeMs = 0, Bpm = chart.Bpm > 0 ? chart.Bpm : 120.0, Beat = 4 });
-            }
-
-            for (int i = 0; i < bpms.Count; i++)
-            {
-                var b = bpms[i];
-                int t = Math.Max(0, b.TimeMs);
-                int milliBpm = (int)Math.Round(Math.Clamp(b.Bpm, 10.0, 9999.0) * 1000.0);
-                int beat = b.Beat > 0 ? b.Beat : 4;
-                map.AddNote(new NoteInfo(t, 0, Trigger.SET_BPM, milliBpm, beat));
-            }
-
-            if (chart.SpeedChanges != null && chart.SpeedChanges.Count > 0)
-            {
-                var speeds = new List<CustomSpeedChange>(chart.SpeedChanges);
-                speeds.Sort((a, b) => a.TimeMs.CompareTo(b.TimeMs));
-                for (int i = 0; i < speeds.Count; i++)
-                {
-                    var sc = speeds[i];
-                    int t = Math.Max(0, sc.TimeMs);
-                    int paramA = (int)Math.Round(Math.Clamp(sc.Speed, 0.1, 10.0) * 1000.0);
-                    map.AddNote(new NoteInfo(t, 0, Trigger.SET_SPEED, paramA, 0));
-                }
-            }
-
-            int totalOffset = chart.OffsetMs + extraOffsetMs;
-            int maxNoteTimeMs = 0;
-            var notes = new List<CustomNote>(chart.Notes);
-            notes.Sort((a, b) =>
-            {
-                int c = a.TimeMs.CompareTo(b.TimeMs);
-                return c != 0 ? c : a.Lane.CompareTo(b.Lane);
-            });
-
-            var seen = new HashSet<(int timeMs, byte lane)>();
-            for (int i = 0; i < notes.Count; i++)
-            {
-                var n = notes[i];
-                int t = n.TimeMs + totalOffset;
-                if (t < 0) continue;
-
-                byte lane = (byte)Math.Clamp(n.Lane % targetLanes, 0, targetLanes - 1);
-                if (!seen.Add((t, lane))) continue;
-
-                int dur = Math.Max(0, n.DurationMs);
-                map.AddNote(new NoteInfo(t, lane, Trigger.NOTE, dur, 0));
-
-                int endT = t + dur;
-                if (endT > maxNoteTimeMs) maxNoteTimeMs = endT;
-            }
-
-            double baseBpm = bpms[0].Bpm > 0 ? bpms[0].Bpm : 120.0;
-            double barMs = (60000.0 / baseBpm) * 4.0;
-            int barLimit = Math.Max(maxNoteTimeMs + 4000, 10000);
-            if (barMs >= 200.0)
-            {
-                for (double t = 0; t <= barLimit; t += barMs)
-                    map.AddNote(new NoteInfo((int)Math.Round(t), 0, Trigger.BAR, 0, 0));
-            }
+            AddTempos(map, tempos, offsetMs);
+            AddSpeedChanges(map, chart, offsetMs);
+            int lastNoteMs = AddNotes(map, chart, lanes, offsetMs);
+            foreach (int bar in BarLines.Build(chart, tempos, Math.Max(lastNoteMs + TailMs, MinLengthMs) - offsetMs))
+                if (bar + offsetMs >= 0) map.AddNote(new NoteInfo(bar + offsetMs, 0, Trigger.BAR, 0, 0));
 
             map.RefreshTime();
-            string normalizedLane = targetLanes == 4 ? "lane_4" : "lane_5";
-            var bytes = map.ToBytes();
-            return new PatternMap(bytes, normalizedLane, (GamePatternMode)0);
+            return new PatternMap(map.ToBytes(), lanes == 4 ? "lane_4" : "lane_5", (GamePatternMode)0);
         }
 
-        public static int ParseLaneCount(string laneType)
+        /// <summary>시간순 변속 목록. 0초에는 늘 BPM이 있다. 같은 시각에 여럿이면 적힌 순서를 지킨다(OrderBy는 안정 정렬).</summary>
+        private static List<CustomBpmChange> OrderedTempos(CustomChartData chart)
         {
-            if (!string.IsNullOrEmpty(laneType) && laneType.Contains("4"))
-                return 4;
-            return 5;
+            var tempos = chart.BpmChanges.OrderBy(b => b.TimeMs).ToList();
+            if (tempos.Count == 0 || tempos[0].TimeMs > 0)
+                tempos.Insert(0, new CustomBpmChange { TimeMs = 0, Bpm = chart.Bpm > 0 ? chart.Bpm : 120.0, Beat = 4 });
+            return tempos;
         }
+
+        private static void AddTempos(PatternMap map, List<CustomBpmChange> tempos, int offsetMs)
+        {
+            foreach (var tempo in tempos)
+            {
+                int milliBpm = (int)Math.Round(Math.Clamp(tempo.Bpm, 10.0, 9999.0) * 1000.0);
+                map.AddNote(new NoteInfo(Shift(tempo.TimeMs, offsetMs), 0, Trigger.SET_BPM, milliBpm, tempo.Beat > 0 ? tempo.Beat : 4));
+            }
+        }
+
+        private static void AddSpeedChanges(PatternMap map, CustomChartData chart, int offsetMs)
+        {
+            foreach (var change in chart.SpeedChanges.OrderBy(s => s.TimeMs))
+            {
+                int milliSpeed = (int)Math.Round(Math.Clamp(change.Speed, 0.1, 10.0) * 1000.0);
+                map.AddNote(new NoteInfo(Shift(change.TimeMs, offsetMs), 0, Trigger.SET_SPEED, milliSpeed, 0));
+            }
+        }
+
+        /// <summary>0초 이하에 있던 것은 그대로 0초에 둔다. 보정이 양수여도 시작 BPM이 늦게 걸리면 안 된다.</summary>
+        private static int Shift(int timeMs, int offsetMs) => timeMs <= 0 ? 0 : Math.Max(0, timeMs + offsetMs);
+
+        /// <returns>마지막 노트(롱노트는 끝)의 시각</returns>
+        private static int AddNotes(PatternMap map, CustomChartData chart, int lanes, int offsetMs)
+        {
+            // 같은 자리에 단노트와 롱노트가 겹치면 긴 쪽을 남긴다
+            var ordered = chart.Notes.OrderBy(n => n.TimeMs).ThenBy(n => n.Lane).ThenByDescending(n => n.DurationMs);
+            var placed = new HashSet<(int TimeMs, byte Lane)>();
+            int lastMs = 0;
+            foreach (var note in ordered)
+            {
+                int timeMs = note.TimeMs + offsetMs;
+                byte lane = (byte)Math.Clamp(note.Lane % lanes, 0, lanes - 1);
+                if (timeMs < 0 || !placed.Add((timeMs, lane))) continue;
+
+                int durationMs = Math.Max(0, note.DurationMs);
+                map.AddNote(new NoteInfo(timeMs, lane, Trigger.NOTE, durationMs, 0));
+                lastMs = Math.Max(lastMs, timeMs + durationMs);
+            }
+            return lastMs;
+        }
+
+        public static int ParseLaneCount(string laneType) => laneType != null && laneType.Contains('4') ? 4 : 5;
     }
 }
