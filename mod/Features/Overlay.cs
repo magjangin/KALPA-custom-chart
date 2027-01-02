@@ -85,15 +85,19 @@ namespace KalpaCustomChartMod.Features
                 {
                     _recheckCountdown = RecheckFrames;
                     if (_root == null) Create();
-                    else if (_font == null)
+                    else
                     {
-                        _font = ResolveFont();
-                        if (_font != null)
-                            for (int i = 0; i < Texts.Count; i++) Texts[i].Text.font = _font;
+                        if (_whiteSprite == null) EnsureWhiteSprite();
+                        if (_font == null)
+                        {
+                            _font = ResolveFont();
+                            if (_font != null)
+                                for (int i = 0; i < Texts.Count; i++) Texts[i].Text.font = _font;
+                        }
                     }
                     _ready = true;
                     float scale = _rootRect.localScale.x;
-                    if (scale <= 0f) scale = 1f;
+                    if (!(scale > 0f) || !float.IsFinite(scale)) scale = 1f;
                     float w = Screen.width, h = Screen.height;
                     if (scale != _scale || h != _screenH || w != ScreenWidth)
                     {
@@ -123,6 +127,12 @@ namespace KalpaCustomChartMod.Features
             if (!_ready) return;
             Hide(Images, _imageIndex);
             Hide(Texts, _textIndex);
+
+            if (Drawn.Count == 0)
+            {
+                _anyVisible = false;
+                return;
+            }
 
             long prev = -1;
             for (int i = 0; i < Drawn.Count; i++)
@@ -273,19 +283,30 @@ namespace KalpaCustomChartMod.Features
             canvas.sortingOrder = 32000;
             _rootRect = _root.GetComponent<RectTransform>();
 
-            if (_whiteSprite == null)
+            EnsureWhiteSprite();
+
+            _font = ResolveFont();
+            if (ModConfig.DebugLog)
+                MelonLogger.Msg($"[Overlay] Created overlay canvas (font={(_font != null ? _font.name : "none")}).");
+        }
+
+        private static void EnsureWhiteSprite()
+        {
+            if (_whiteSprite != null) return;
+            Texture2D tex = null;
+            try
             {
-                var tex = new Texture2D(1, 1);
+                tex = new Texture2D(1, 1);
                 tex.SetPixel(0, 0, White);
                 tex.Apply();
                 tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
                 _whiteSprite = MakeSprite(tex);
                 if (_whiteSprite == null) UnityEngine.Object.Destroy(tex);
             }
-
-            _font = ResolveFont();
-            if (ModConfig.DebugLog)
-                MelonLogger.Msg($"[Overlay] Created overlay canvas (font={(_font != null ? _font.name : "none")}).");
+            catch
+            {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+            }
         }
 
         private static GameObject NewChild(string name)
