@@ -47,14 +47,20 @@ namespace KalpaCustomChartMod.Features
         public static bool IsActive { get; private set; }
         public static bool IsShowingResultBanner => IsActive && _resultShownAt >= 0f;
 
+        private static void ResetRoundState()
+        {
+            _transitioning = false;
+            _completedNormally = false;
+            _resultShownAt = -1f;
+            _autoAdvanced = false;
+            _bannerSecond = -1;
+            _banner = "";
+        }
+
         /// <summary>Called when SceneGamePlay loads a song.</summary>
         public static void OnPlayStarting(SceneGamePlay scene, HwaSongEntry song, bool isCustom)
         {
-            _resultShownAt = -1f;
-            _completedNormally = false;
-            _transitioning = false;
-            _bannerSecond = -1;
-            _banner = "";
+            ResetRoundState();
 
             if (scene != null && isCustom)
             {
@@ -88,7 +94,7 @@ namespace KalpaCustomChartMod.Features
                     Queue.Add(candidate);
             }
 
-            var rng = new System.Random();
+            var rng = System.Random.Shared;
             for (int i = Queue.Count - 1; i > 0; i--)
             {
                 int j = rng.Next(i + 1);
@@ -135,12 +141,8 @@ namespace KalpaCustomChartMod.Features
         public static void Abort()
         {
             IsActive = false;
-            _transitioning = false;
             _startingNext = false;
-            _completedNormally = false;
-            _resultShownAt = -1f;
-            _bannerSecond = -1;
-            _banner = "";
+            ResetRoundState();
             Queue.Clear();
         }
 
@@ -279,7 +281,7 @@ namespace KalpaCustomChartMod.Features
         {
             try
             {
-                if (!string.IsNullOrEmpty(song.AudioPath) && File.Exists(song.AudioPath))
+                if (!string.IsNullOrEmpty(song.AudioPath) && File.Exists(song.AudioPath) && song.Charts != null)
                 {
                     for (int i = 0; i < song.Charts.Count; i++)
                     {
