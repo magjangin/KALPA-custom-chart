@@ -137,7 +137,7 @@ namespace KalpaCustomChartMod.Features
                 if (info is null) return;
                 int lane = info.Lane;
                 note.Seed = unchecked(info.TimeMilliseconds * 31 + lane * 131 + _sessionSeed);
-                note.Factor = ModConfig.NoteSpeedChaosPerLane && lane < LaneChaosMultipliers.Length
+                note.Factor = ModConfig.NoteSpeedChaosPerLane && lane >= 0 && lane < LaneChaosMultipliers.Length
                     ? LaneChaosMultipliers[lane]
                     : NoteCoverMath.ComputeChaosMultiplier(note.Seed, ModConfig.NoteSpeedChaosMin, ModConfig.NoteSpeedChaosMax);
             }
@@ -173,7 +173,7 @@ namespace KalpaCustomChartMod.Features
 
                 foreach (var note in Notes.Values)
                 {
-                    if (!note.Shown || note.Logic != logic || note.Rect == null) continue;
+                    if (!note.Shown || note.Logic != logic || note.Rect == null || note.Note == null) continue;
 
                     Vector2 pos = note.Rect.anchoredPosition;
                     if (_motionUsed)
