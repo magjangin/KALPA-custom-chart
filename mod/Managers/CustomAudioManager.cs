@@ -112,14 +112,16 @@ namespace KalpaCustomChartMod.Managers
                 if (isResume && _hasBgmChannel)
                 {
                     _isBgmPaused = false;
+                    _cachedFrame = -1;
                     _bgmChannel.setPaused(false);
                     return;
                 }
 
                 if (_hasBgmChannel)
                 {
-                    _bgmChannel.stop();
+                    var oldChannel = _bgmChannel;
                     _hasBgmChannel = false;
+                    try { oldChannel.stop(); } catch { }
                 }
 
                 var core = RuntimeManager.CoreSystem;
@@ -130,13 +132,14 @@ namespace KalpaCustomChartMod.Managers
                     return;
                 }
 
-                float vol = 1.0f;
-                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
-                ch.setVolume(Math.Clamp(vol, 0f, 1f));
                 _bgmChannel = ch;
                 _hasBgmChannel = true;
                 _isBgmPaused = false;
                 _cachedFrame = -1;
+
+                float vol = 1.0f;
+                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
+                ch.setVolume(Math.Clamp(vol, 0f, 1f));
             }
             catch (Exception ex)
             {
@@ -194,14 +197,14 @@ namespace KalpaCustomChartMod.Managers
                     return;
                 }
 
-                float vol = 0.7f;
-                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
-                ch.setVolume(Math.Clamp(vol, 0f, 1f));
-
                 _previewSound = snd;
                 _hasPreviewSound = true;
                 _previewChannel = ch;
                 _hasPreviewChannel = true;
+
+                float vol = 0.7f;
+                try { vol = SoundManager.GetPlayBGMVolume(); } catch { }
+                ch.setVolume(Math.Clamp(vol, 0f, 1f));
             }
             catch (Exception ex)
             {
