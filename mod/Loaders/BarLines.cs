@@ -11,13 +11,11 @@ namespace KalpaCustomChartMod.Loaders
         public static List<int> Build(CustomChartData chart, IReadOnlyList<CustomBpmChange> tempos, int untilMs)
         {
             var bars = new List<int>();
-            double from = 0;
             if (chart.BarTimesMs is { Count: > 0 } measured)
             {
                 for (int i = 0; i + 1 < measured.Count; i++)
                     if (measured[i] <= untilMs && measured[i + 1] - measured[i] >= MinBarMs) bars.Add(measured[i]);
-                from = measured[measured.Count - 1];
-                AddEvery(bars, from, double.PositiveInfinity, BarMs(tempos[tempos.Count - 1]), untilMs);
+                AddEvery(bars, measured[measured.Count - 1], double.PositiveInfinity, BarMs(tempos[tempos.Count - 1]), untilMs);
                 return bars;
             }
 

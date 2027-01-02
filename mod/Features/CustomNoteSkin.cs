@@ -111,20 +111,9 @@ namespace KalpaCustomChartMod.Features
                 if (ModConfig.DebugLog && !_loggedHierarchy)
                     MelonLogger.Msg($"[CustomNoteSkin] Hierarchy sample: side={(isOdd ? "Odd" : "Even")}, long={isLong}, obj='{name}', sprite='{img.sprite?.name ?? "null"}'");
 
-                Sprite target = null;
-                if (isLong)
-                {
-                    if (ContainsAny(name, "tail", "end", "cap"))
-                        target = tail;
-                    else if (ContainsAny(name, "body", "hold", "line", "bar", "middle", "mid"))
-                        target = body;
-                    else
-                        target = head;
-                }
-                else
-                {
-                    target = head;
-                }
+                Sprite target = head;
+                if (isLong && ContainsAny(name, "tail", "end", "cap")) target = tail;
+                else if (isLong && ContainsAny(name, "body", "hold", "line", "bar", "middle", "mid")) target = body;
 
                 if (target != null)
                     img.sprite = target;
