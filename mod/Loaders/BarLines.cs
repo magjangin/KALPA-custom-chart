@@ -11,6 +11,7 @@ namespace KalpaCustomChartMod.Loaders
         public static List<int> Build(CustomChartData chart, IReadOnlyList<CustomBpmChange> tempos, int untilMs)
         {
             var bars = new List<int>();
+            if (chart == null || tempos == null || tempos.Count == 0) return bars;
             if (chart.BarTimesMs is { Count: > 0 } measured)
             {
                 for (int i = 0; i + 1 < measured.Count; i++)
@@ -27,11 +28,11 @@ namespace KalpaCustomChartMod.Loaders
             return bars;
         }
 
-        private static double BarMs(CustomBpmChange tempo) => 60000.0 / tempo.Bpm * (tempo.Beat > 0 ? tempo.Beat : 4);
+        private static double BarMs(CustomBpmChange tempo) => tempo != null && tempo.Bpm > 0 ? 60000.0 / tempo.Bpm * (tempo.Beat > 0 ? tempo.Beat : 4) : 0.0;
 
         private static void AddEvery(List<int> bars, double from, double until, double barMs, int lastMs)
         {
-            if (!(barMs >= MinBarMs)) return;
+            if (!(barMs >= MinBarMs) || !double.IsFinite(barMs) || !double.IsFinite(from)) return;
             for (double t = from; t < until && t <= lastMs; t += barMs)
                 bars.Add((int)Math.Round(t));
         }

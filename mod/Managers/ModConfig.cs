@@ -113,6 +113,8 @@ namespace KalpaCustomChartMod.Managers
             string dir = Path.Combine(gameDir, "SaveCustomKey");
             Directory.CreateDirectory(dir);
             ConfigPath = Path.Combine(dir, "config.txt");
+            _lastWriteUtc = DateTime.MinValue;
+            _lastLength = -1;
 
             try
             {

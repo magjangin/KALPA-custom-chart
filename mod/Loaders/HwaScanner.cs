@@ -15,6 +15,7 @@ namespace KalpaCustomChartMod.Loaders
         public static List<HwaSongEntry> Scan(string hwaRoot, Action<string> log = null)
         {
             var result = new List<HwaSongEntry>();
+            if (string.IsNullOrWhiteSpace(hwaRoot)) return result;
             Directory.CreateDirectory(hwaRoot);
 
             string[] dirs = Directory.GetDirectories(hwaRoot);
@@ -113,8 +114,12 @@ namespace KalpaCustomChartMod.Loaders
             foreach (var slot in charts)
             {
                 if (string.IsNullOrEmpty(slot.Data.Audio)) continue;
-                string candidate = Path.Combine(dir, slot.Data.Audio);
-                if (File.Exists(candidate)) return candidate;
+                try
+                {
+                    string candidate = Path.Combine(dir, slot.Data.Audio);
+                    if (File.Exists(candidate)) return candidate;
+                }
+                catch (ArgumentException) { }
             }
             return "";
         }
@@ -131,6 +136,7 @@ namespace KalpaCustomChartMod.Loaders
             double min = double.MaxValue, max = 0;
             void Include(double bpm)
             {
+                if (!(bpm > 0) || !double.IsFinite(bpm)) return;
                 min = Math.Min(min, bpm);
                 max = Math.Max(max, bpm);
             }
@@ -143,6 +149,7 @@ namespace KalpaCustomChartMod.Loaders
                 for (int i = 0; i < tempos.Count; i++)
                     if (i + 1 == tempos.Count || tempos[i + 1].TimeMs > tempos[i].TimeMs) Include(tempos[i].Bpm);
             }
+            if (min == double.MaxValue || max <= 0) return (120, 120);
             return (ToWholeBpm(min), ToWholeBpm(max));
         }
 
