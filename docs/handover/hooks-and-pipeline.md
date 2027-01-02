@@ -10,7 +10,7 @@
 - `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`
 - `LoadAssetTrackCover.TryLoadAssetFromPool`
 
-## 3. 차트 · 오디오 · 프리뷰 · Save Guard (`mod/Features/CustomGameplayPatches.cs`, `Managers/CustomAudioManager.cs`)
+## 3. 차트 · 오디오 · 프리뷰 · Save Guard (`mod/Features/CustomGameplayPatches.cs`, `CustomAudioPatches.cs`, `CustomGuardAndMarathonPatches.cs`, `Managers/CustomAudioManager.cs`)
 - **차트 바이너리 공급:** `WebRequest.Send` (`ApiDownloadTrackMapBinary` 로컬 `PatternMap.ToBytes()` 공급 + `WebResponse` 성공 콜백)
 - **플레이 씬 생명주기:** `SceneGamePlay.Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose`
 - **배경 비주얼 스킵:** `ControlIngamePlayVisualPartsManager.LoadPlayVisualPartsSetAsync` (커스텀 시네마 영상이 있을 때 `AddNotLoadPlayVisualPartsType(PlayVisualPartsType.BACKGROUND)`로 공용 배경 파츠 로딩 스킵)

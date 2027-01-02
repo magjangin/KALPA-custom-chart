@@ -13,7 +13,7 @@
 | `CustomSongListPatches` | `User.GetTrackUnlock`, `User.GetItemUnlocked`, `PlayListHelper.IsTrackUnlock`, `IsTrackStoryLock` | 커스텀 곡 잠금 해제 처리 |
 | `CustomSongListPatches` | `PlayListHelper.GetDefaultFilterList`, `GetCategoryTitle`, `ControlHorizonTabCategoryItemBase.SetCategoryText`, `ControlPlayListScrollView.GetPlayListTrackList` | 목록 맨 뒤에 `CUSTOM` 탭(`CUSTOM_PACK`) 추가 및 필터링 정합성 유지 |
 | `CustomJackets` | `TrackCoverManager.IsTrackCoverLoaded` / `GetTrackCoverSprite` / `LoadTrackCover`, `LoadAssetTrackCover.TryLoadAssetFromPool` | 로컬 PNG/JPG 자켓을 `Sprite`로 캐싱해 공급 |
-| `CustomGameplayPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 곡 선택 프리뷰 음원을 FMOD Core System 스트림으로 재생하고 공식 프리뷰/로비 BGM 겹침 차단 |
+| `CustomAudioPatches` | `SoundManager.PlayPreviewSound` / `StopPreview` / `SetPreviewPause` / `SetPreviewVolume` | 곡 선택 프리뷰 음원을 FMOD Core System 스트림으로 재생하고 공식 프리뷰/로비 BGM 겹침 차단 |
 
 ## 2. 인게임 채보 · FMOD BGM · Save Guard 파이프라인
 
@@ -23,12 +23,13 @@
 | `CustomGameplayPatches` | `SceneGamePlay.OnInit` / `Load` / `LoadPlayBGM` / `InitUI` / `SetPause` / `UnPause` / `UnLoadPlayBGM` / `OnClose` | 커스텀 곡 컨텍스트 초기화, FMOD `CREATESAMPLE` BGM 선행 로드, 일시정지/재개/정리 |
 | `SoundSettingsNotice` | `ControlIngameNotePanelLogic.Play` | 플레이 시작 때 `SettingOptionManager`의 사운드 설정을 읽어 추천값과 비교해 로그에만 남김 (읽기만 함) |
 | `CustomGameplayPatches` | `SoundManager.LoadBank` / `UnloadBank` / `GetSfx` | 커스텀 오디오 키(`CUSTOM_...`)의 FMOD Bank 로드 스킵 및 빈 `EventInstance` 반환 |
-| `CustomGameplayPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 가상화 3종:** `SceneGamePlay.Load`의 `pos > 0` 대기 루프 통과, `audioLengthInt` 공급, `OnEnterFrame`의 재생 중(`PLAYING`)/종료(`STOPPED`) 상태 동기화 |
-| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` / `Play` / `PauseGame` / `SetPlayTimeFromAudioSync` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay` 적용, 타임라인 동기화 |
-| `CustomGameplayPatches` | `EventInstance.setPitch` | 커스텀 곡의 빈 핸들에 온 `setPitch(0)`/`setPitch(1)`로 음악·영상을 멈추고 다시 튼다(일시정지, 되감기 뒤 재개, 게임 오버) |
+| `CustomAudioPatches` | `EventInstance.getTimelinePosition`, `EventDescription.getLength`, `EventInstance.getPlaybackState` | **FMOD Studio 가상화 3종:** `SceneGamePlay.Load`의 `pos > 0` 대기 루프 통과, `audioLengthInt` 공급, `OnEnterFrame`의 재생 중(`PLAYING`)/종료(`STOPPED`) 상태 동기화 |
+| `CustomGameplayPatches` | `ControlIngameNotePanelLogic.Setup` | `PatternMap` 라운드트립 생성자(`new PatternMap(bytes, laneType, GamePatternMode.NORMAL)`) 주입, `AutoPlay` 적용 |
+| `CustomAudioPatches` | `ControlIngameNotePanelLogic.Play` / `PauseGame` / `SetPlayTimeFromAudioSync` / `SceneGamePlay.SetPause` / `SoundManager.SetBgmPause` | 타임라인 동기화 및 재생·일시정지 연동 |
+| `CustomAudioPatches` | `EventInstance.setPitch` | 커스텀 곡의 빈 핸들에 온 `setPitch(0)`/`setPitch(1)`로 음악·영상을 멈추고 다시 튼다(일시정지, 되감기 뒤 재개, 게임 오버) |
 | `CustomGameplayPatches` | `ControlIngameActionManager.ActionPress` | 키뷰어 레인 상태 |
 | `CustomGameplayPatches` | `ControlIngameNotePanelLogic.IngameLogic_OnNoteHit` / `IngameLogic.AddInput` | 실시간 `JudgmentBar` FAST/SLOW 오차 등록(`AddInput`은 롱노트를 뗀 시각 기록용). `AllPerfect`는 `Setup` 뒤 판정 범위를 바꾼 사본으로 처리 |
-| `CustomGameplayPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — 커스텀 곡 또는 보조 모드 사용 시 기록 저장·서버 업로드 차단 |
+| `CustomGuardAndMarathonPatches` | `SceneGamePlay.IsCanSendApiPlayEnd` / `IsCanSavePlayRecord` | Save Guard — 커스텀 곡 또는 보조 모드 사용 시 기록 저장·서버 업로드 차단 |
 
 ## 3. 시네마(BGA) · 오버레이 · 노트 효과 & 성능 최적화
 

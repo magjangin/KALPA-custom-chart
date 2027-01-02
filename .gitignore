@@ -21,3 +21,5 @@ tools/**/obj/
 *.suo
 *.bak
 *.log
+__pycache__/
+*.pyc
