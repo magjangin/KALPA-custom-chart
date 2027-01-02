@@ -7,6 +7,7 @@ using Xunit;
 
 namespace KalpaCustomChartMod.Tests
 {
+    [Collection("ModConfig")]
     public class CustomChartCoreTests
     {
         [Fact]

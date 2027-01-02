@@ -21,6 +21,8 @@ namespace KalpaCustomChartMod.Features
     {
         private static readonly Dictionary<string, Sprite> Sprites = new(StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<IntPtr> SkinnedNotes = new();
+        private static readonly string[] TailKeywords = { "tail", "end", "cap" };
+        private static readonly string[] BodyKeywords = { "body", "hold", "line", "bar", "middle", "mid" };
         private static long _lastFolderStamp = -1;
         private static bool _loggedHierarchy;
 
@@ -112,8 +114,8 @@ namespace KalpaCustomChartMod.Features
                     MelonLogger.Msg($"[CustomNoteSkin] Hierarchy sample: side={(isOdd ? "Odd" : "Even")}, long={isLong}, obj='{name}', sprite='{img.sprite?.name ?? "null"}'");
 
                 Sprite target = head;
-                if (isLong && ContainsAny(name, "tail", "end", "cap")) target = tail;
-                else if (isLong && ContainsAny(name, "body", "hold", "line", "bar", "middle", "mid")) target = body;
+                if (isLong && ContainsAny(name, TailKeywords)) target = tail;
+                else if (isLong && ContainsAny(name, BodyKeywords)) target = body;
 
                 if (target != null)
                     img.sprite = target;
@@ -152,7 +154,7 @@ namespace KalpaCustomChartMod.Features
         private static Sprite GetSprite(string key)
             => Sprites.TryGetValue(key, out var s) && s != null ? s : null;
 
-        private static bool ContainsAny(string source, params string[] needles)
+        private static bool ContainsAny(string source, string[] needles)
         {
             for (int i = 0; i < needles.Length; i++)
             {
@@ -196,6 +198,11 @@ namespace KalpaCustomChartMod.Features
                         100f,
                         0u,
                         SpriteMeshType.FullRect);
+                    if (sprite == null)
+                    {
+                        UnityEngine.Object.Destroy(tex);
+                        continue;
+                    }
                     sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
                     string key = Path.GetFileNameWithoutExtension(file);

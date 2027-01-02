@@ -108,14 +108,15 @@ namespace KalpaCustomChartMod.Features
                 _completedNormally = true;
         }
 
-        public static void OnResultShown()
+        public static void OnResultShown(ScenePlayResult resultScene)
         {
             _transitioning = false;
             if (!IsActive) return;
 
-            if (!_completedNormally)
+            long trackId = resultScene?.track?.TrackID ?? 0; // 0 = 결과창이 아직 곡을 채우지 않음
+            if (!_completedNormally || (trackId != 0 && !HwaSongEntry.IsCustomTrackId(trackId)))
             {
-                Abort(); // 중간에 나가거나 실패한 결과창
+                Abort(); // 중간에 나가거나 실패했거나, 커스텀 곡의 결과창이 아니다
                 return;
             }
 
@@ -278,9 +279,15 @@ namespace KalpaCustomChartMod.Features
         {
             try
             {
-                if (!string.IsNullOrEmpty(song.AudioPath) && File.Exists(song.AudioPath) &&
-                    song.Charts.Count > 0 && !string.IsNullOrEmpty(song.Charts[0].FilePath) && File.Exists(song.Charts[0].FilePath))
-                    return true;
+                if (!string.IsNullOrEmpty(song.AudioPath) && File.Exists(song.AudioPath))
+                {
+                    for (int i = 0; i < song.Charts.Count; i++)
+                    {
+                        var chart = song.Charts[i];
+                        if (chart != null && !string.IsNullOrEmpty(chart.FilePath) && File.Exists(chart.FilePath))
+                            return true;
+                    }
+                }
 
                 MelonLogger.Warning($"[Marathon] 곡 파일이 사라져 건너뜀: '{song.Title}'");
                 return false;

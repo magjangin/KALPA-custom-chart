@@ -83,7 +83,7 @@ hwa/
 # （ゲームのパスが異なる場合は -p:GameDir="パス" または環境変数 KALPA_GAME_DIR を指定、配置を省略するには -p:SkipDeploy=true）
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 純粋モジュールの単体テスト（ゲームの DLL 不要、33/33 合格）
+# 純粋モジュールの単体テスト（ゲームの DLL 不要、72/72 合格）
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

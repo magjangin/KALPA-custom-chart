@@ -61,6 +61,11 @@ namespace KalpaCustomChartMod.Features
 
                 tex.hideFlags = HideFlags.HideAndDontSave;
                 var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+                if (sp == null)
+                {
+                    UnityEngine.Object.Destroy(tex);
+                    return null;
+                }
                 sp.hideFlags = HideFlags.HideAndDontSave;
                 return sp;
             }
@@ -81,6 +86,11 @@ namespace KalpaCustomChartMod.Features
             tex.Apply();
             tex.hideFlags = HideFlags.HideAndDontSave;
             var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
+            if (sp == null)
+            {
+                UnityEngine.Object.Destroy(tex);
+                return null;
+            }
             sp.hideFlags = HideFlags.HideAndDontSave;
             return sp;
         }

@@ -59,21 +59,24 @@ namespace KalpaCustomChartMod.Features
                     if (charts5K.Count > 0)
                     {
                         var slot5K = charts5K[Math.Min(mode, charts5K.Count - 1)];
-                        long mapId5K = -((i + 1) * 10L + mode);
-                        string mapKey5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{mode}";
+                        long mapId5K = MakeMapId(i, is5K: true, mode);
+                        string mapKey5K = MakeMapKey(song.FolderName, is5K: true, mode);
                         ByMapId[mapId5K] = (song, slot5K);
                         ByMapFile[mapKey5K] = (song, slot5K);
                     }
                     if (charts4K.Count > 0)
                     {
                         var slot4K = charts4K[Math.Min(mode, charts4K.Count - 1)];
-                        long mapId4K = -((i + 1) * 10L + 5 + mode);
-                        string mapKey4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{mode}";
+                        long mapId4K = MakeMapId(i, is5K: false, mode);
+                        string mapKey4K = MakeMapKey(song.FolderName, is5K: false, mode);
                         ByMapId[mapId4K] = (song, slot4K);
                         ByMapFile[mapKey4K] = (song, slot4K);
                     }
                 }
-                MelonLogger.Msg($"[CustomTrackRegistry]   '{song.Title}' - {song.Artist} | BPM={song.MinBpm} | Charts={song.Charts.Count} ({song.Charts[0].Data.Notes.Count}N, {song.Charts[0].LaneType}, Lv.{song.Charts[0].Difficulty}) | Audio='{Path.GetFileName(song.AudioPath)}' | Jacket='{Path.GetFileName(song.JacketPath)}'");
+                string chartSummary = song.Charts.Count > 0
+                    ? $"{song.Charts[0].Data.Notes.Count}N, {song.Charts[0].LaneType}, Lv.{song.Charts[0].Difficulty}"
+                    : "none";
+                MelonLogger.Msg($"[CustomTrackRegistry]   '{song.Title}' - {song.Artist} | BPM={song.MinBpm} | Charts={song.Charts.Count} ({chartSummary}) | Audio='{Path.GetFileName(song.AudioPath)}' | Jacket='{Path.GetFileName(song.JacketPath)}'");
             }
 
             MelonLogger.Msg($"[CustomTrackRegistry] Indexed {Songs.Count} custom song(s) from '{HwaRoot}'.");
@@ -203,8 +206,8 @@ namespace KalpaCustomChartMod.Features
                     if (charts5K.Count > 0)
                     {
                         var slot5K = charts5K[Math.Min(m, charts5K.Count - 1)];
-                        long mapId5K = -((i + 1) * 10L + m);
-                        string key5K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_5K_{m}";
+                        long mapId5K = MakeMapId(i, is5K: true, m);
+                        string key5K = MakeMapKey(song.FolderName, is5K: true, m);
                         ByMapId[mapId5K] = (song, slot5K);
                         ByMapFile[key5K] = (song, slot5K);
                         var map5K = BuildMapModel(mapId5K, song.TrackId, key5K, mode, slot5K.Difficulty, "lane_5");
@@ -214,8 +217,8 @@ namespace KalpaCustomChartMod.Features
                     if (charts4K.Count > 0)
                     {
                         var slot4K = charts4K[Math.Min(m, charts4K.Count - 1)];
-                        long mapId4K = -((i + 1) * 10L + 5 + m);
-                        string key4K = $"{HwaSongEntry.CustomPrefix}MAP_{song.FolderName}_4K_{m}";
+                        long mapId4K = MakeMapId(i, is5K: false, m);
+                        string key4K = MakeMapKey(song.FolderName, is5K: false, m);
                         ByMapId[mapId4K] = (song, slot4K);
                         ByMapFile[key4K] = (song, slot4K);
                         var map4K = BuildMapModel(mapId4K, song.TrackId, key4K, mode, slot4K.Difficulty, "lane_4");
@@ -226,6 +229,12 @@ namespace KalpaCustomChartMod.Features
             }
             return list;
         }
+
+        private static long MakeMapId(int songIndex, bool is5K, int modeIndex)
+            => -((songIndex + 1) * 10L + (is5K ? 0 : 5) + modeIndex);
+
+        private static string MakeMapKey(string folderName, bool is5K, int modeIndex)
+            => $"{HwaSongEntry.CustomPrefix}MAP_{folderName}_{(is5K ? "5K" : "4K")}_{modeIndex}";
 
         private static List<HwaChartSlot> GetChartsForLane(HwaSongEntry song, string laneLabel)
         {

@@ -60,7 +60,7 @@ namespace KalpaCustomChartMod.Features
         [HarmonyPatch(typeof(ScenePlayResult), nameof(ScenePlayResult.OnInit))]
         private static class Patch_ScenePlayResult_OnInit
         {
-            private static void Postfix() => CustomMarathon.OnResultShown();
+            private static void Postfix(ScenePlayResult __instance) => CustomMarathon.OnResultShown(__instance);
         }
 
         [HarmonyPatch(typeof(ScenePlayResult), nameof(ScenePlayResult.MoveSceneToPlayList))]

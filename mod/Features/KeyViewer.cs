@@ -14,6 +14,9 @@ namespace KalpaCustomChartMod.Features
     {
         private static readonly string[] Default4K = { "D", "F", "J", "K" };
         private static readonly string[] Default5K = { "D", "F", "SPC", "J", "K" };
+        private static readonly string[] ActionNames4K = { "4K_1", "4K_2", "4K_3", "4K_4" };
+        private static readonly string[] ActionNames5K = { "5K_1", "5K_2", "5K_3", "5K_4", "5K_5" };
+        private static readonly string[] AltActionNames = { "Lane0", "Lane1", "Lane2", "Lane3", "Lane4" };
         private static readonly string[] Labels = new string[8];
         private static bool _bound;
         private static int _bindAttempts;
@@ -75,15 +78,12 @@ namespace KalpaCustomChartMod.Features
                 var asset = playerInput?.actions;
                 if (asset != null)
                 {
-                    string[] candidateNames = lanes == 4
-                        ? new[] { "4K_1", "4K_2", "4K_3", "4K_4" }
-                        : new[] { "5K_1", "5K_2", "5K_3", "5K_4", "5K_5" };
-                    string[] altNames = { "Lane0", "Lane1", "Lane2", "Lane3", "Lane4" };
+                    string[] candidateNames = lanes == 4 ? ActionNames4K : ActionNames5K;
 
                     int found = 0;
                     for (int i = 0; i < lanes; i++)
                     {
-                        InputAction act = asset.FindAction(candidateNames[i], false) ?? asset.FindAction(altNames[i], false);
+                        InputAction act = asset.FindAction(candidateNames[i], false) ?? asset.FindAction(AltActionNames[i], false);
                         if (act != null)
                         {
                             string disp = InputActionRebindingExtensions.GetBindingDisplayString(act, (InputBinding.DisplayStringOptions)0, null);

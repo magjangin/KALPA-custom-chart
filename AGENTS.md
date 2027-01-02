@@ -2,7 +2,7 @@
 
 **KALPA CosmicSymphony** (`QueseraGames`, Steam AppID: `2717010`)용 커스텀 차트·시네마·노트 스킨·마라톤 모드(`KalpaCustomChartMod`) 인수인계 허브 문서.
 - **엔진 / 백엔드:** Unity `6000.3.29f1` · IL2CPP (`global-metadata.dat` v39, `GameAssembly.dll` SHA-256 덤프 기준 `c336f45f...77c8`, 현재 설치본은 2026-12-25 업데이트된 `fb23b97d...84f9`, 빌드 `27654747`) · MelonLoader 0.7.3 (`net6.0`, 124개 Interop DLL)
-- **검증 상태:** 순수 단위 테스트 58개 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)과 v1.3.1(속도 카오스·흔들림 수정)은 2026-12-19 배포만 했고 실기 미확인**
+- **검증 상태:** 순수 단위 테스트 72개 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)과 v1.3.1(속도 카오스·흔들림 수정)은 2026-12-19 배포만 했고 실기 미확인**
 - **v1.3.2 (2026-12-19 실기):** 새 게임 빌드에서 로딩·곡 주입·시간 맞추기·`NoteSpeedChaos`(노트별)·`NoteSway`·`Hidden`·`Sudden`은 확인. 누르는 롱노트·페이드·레인별 카오스·마라톤·노트 스킨은 미확인. 이때 남은 일시정지 3초 건너뜀은 v1.3.4에서 고쳤다.
 - **v1.3.3 (2026-12-28):** 빌드 27654747에서 빠지던 곡 목록 자켓 패치 수정. 새 빌드 로그에서 로딩·곡 목록 주입·커스텀 곡 시작까지 오류 0건(자켓이 화면에 맞게 나오는지는 미확인).
 - **v1.3.4 (2026-12-28):** 판정바·`AllPerfect`·키뷰어·일시정지 재개·게임 오버 음악·일시정지 화면 겹침 수정, 설치까지 했고 **실기 미확인**. 원인은 대부분 인라인으로 죽은 훅이다([dead-ends.md](docs/handover/dead-ends.md) 6장). 게임이 업데이트되면 훅 대상이 아직 불리는지부터 볼 것.
@@ -16,9 +16,16 @@
 - **v1.5.2 (2027-01-01 실기):** 영상이 바깥 틀·체력 막대·점수를 덮던 것을 고쳤다(`EnsureLayerOrder`가 영상을 `RECT.panelBack` 바로 뒤에 둔다, [dead-ends.md](docs/handover/dead-ends.md) 8장).
 - **v1.6.0 (2027-01-01 실기):** 감상 모드(`CinemaMode`·`CinemaGearOpacity`)를 뺐다. 게임에 원래 있던 기능이 아니고 사용자가 원한 적도 없다. 다시 넣지 말 것. 설정 템플릿은 v6이며(v5는 v1.5.0이 썼다), 옛 설정 파일은 켤 때 두 항목만 빠지고 나머지 값은 그대로 옮겨진다.
 - **v1.7.0 (2027-01-02):** 채보 읽기를 형제 모드와 같은 수준으로 맞추고(정지·갈래·인코딩·롱노트 이름·마디선), 훅을 하나씩 걸게 바꿨다(`HookInstaller`). 바뀐 점은 [CHANGELOG.md](CHANGELOG.md).
+- **v1.6.1 (2027-01-02 풀코스 감사, 실기 미확인):** ① `CustomMarathon.OnResultShown`에서 정상 완주 직후 비커스텀/null 결과창이면 `Abort()`하지 않던 버그 수정 ② `CustomJackets` 텍스처 로드/스프라이트 생성 실패 시 누수 수정 ③ `CustomAudioManager.SetBgmPaused`에서 프레임 캐시 무효화 및 `getLength` 반환값 확인 ④ `AddInput`에 `Finalizer` 적용(파일 분할은 v1.7.0의 `CustomGameplayPatches.*.cs` 구성을 쓴다) ⑤ 데드코드·불필요 할당 제거, `NoteEffects` `Rect` null 가드, `CustomTrackRegistry` 맵 ID/키 중복 제거 ⑥ 순수 단위 테스트 33→47건 확장 및 `ModConfig` 테스트 직렬화.
 - 실기 점검: `tools/selftest`를 빌드한 뒤 `python tools/selftest/drive.py boot` → `play 3` → `cmd "cinema"`·`shot 이름` → `end`. 소리 없이 켜지고, `end`가 게임을 끄고 DLL과 설정을 되돌린다(명령은 `drive.py`와 `SelfTest.cs` 맨 위).
 - **v1.8.0 (2027-01-02):** 무인 점검을 모드 안에 합쳤다(사용자 요청, `mod/Features/SmokeTest.cs`). `SmokeTest=1`일 때만 판정 기록 훅을 직접 걸고, 점검용 값(`ApplySmokeTestValues`)은 메모리에서만 바꾼다. 설정은 게임을 켤 때만 읽는다: 도중에 켜지면 점검 없이 오토 플레이만 걸리기 때문이다. 설정 템플릿은 v7. **게임에서는 아직 미확인.**
 - 무인 점검: `python tools/selftest/charttest.py --dll "<시험할 DLL>"`(약 1분 반). 변박·변속·정지·갈래·롱노트·한국어(949) 제목이 섞인 시험 곡을 잠깐 만들고 `SmokeTest=1`로 게임을 켜서, 판정된 노트 시각을 모드 코드와 따로 계산한 값과 견준다. 게임의 곡 목록이 4키 탭이어야 한다(5키 탭이면 시험 곡이 걸러져 다른 곡으로 넘어간다). 끝나면 시험 곡을 지우고 설정을 되돌린다. 위의 `SelfTest.cs`는 화면·시네마를 들여다보는 진단 도구라 따로 남겼다.
+
+## 보호 구역 (Do-Not-Touch)
+- **인라인/호환 훅 유지:** `Patch_SceneGamePlay_LoadPlayBGM`, `Patch_SaveGuard_SavePlayRecord`(빌드 27654747에서 인라인됐지만 구버전 호환용으로 보존).
+- **오디오 되돌린 항목 재도입 금지:** `PCMFLOAT` 디코딩과 `bus:/` 리미터 우회(`dead-ends.md` 7장), `BgmVolumeDb`(v1.4.0), 화면 사운드 안내(v1.5.0), 감상 모드(v1.6.0).
+- **판정/싱크/레이어 핵심:** `ApplyAllPerfect`(`MissGradeIndex = 3`), `EventInstance.setPitch` 일시정지·재개(다른 곳에서 재개 금지), `NoteEffects`의 `offsetTimeMilliseconds` 네이티브 읽기·거리 계산, `CustomCinema.EnsureLayerOrder`(`RECT.panelBack` 바로 뒤), `SoundSettingsCheck` 추천값.
+- **고위험 보류 후보:** `User.GetItemUnlocked(long)` 음수 전체 허용(커스텀 ID 전용 의도), `Overlay.Box` `readonly record struct`(현재 경고 0), `CustomJackets` `__4__this` 프로퍼티 탐색(`GetField` 폴백 미추가), `CustomMarathon` `SceneParameters` 수동 박싱/언박싱, 고스트·멀티·수동 판정·게임 오버 음악 실기 미확인.
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 1. **FMOD 가상화 3종 세트 유지:** 커스텀 곡은 빈 `EventInstance`를 반환하므로 `getTimelinePosition` · `EventDescription.getLength` · `getPlaybackState` 3개를 모두 패치해야 0노트 즉시 종료를 막을 수 있다.
@@ -34,7 +41,7 @@
 ## 빌드 · 테스트 · 실행
 - **빌드 & 자동 배포 (`$(GameDir)\Mods\KalpaCustomChartMod.dll`):**
   `dotnet build mod/KalpaCustomChartMod.csproj -c Release` (배포 생략 `-p:SkipDeploy=true`, 경로 오버라이드 `KALPA_GAME_DIR`)
-- **단위 테스트 (58개, GitHub Actions에서도 돈다):**
+- **단위 테스트 (72개, GitHub Actions에서도 돈다):**
   `dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release`
 - **런타임 데이터:** `{GameDir}\hwa\` (곡/차트/시네마), `{GameDir}\SaveCustomKey\config.txt` (v7 설정), `{GameDir}\CustomNotes\` (노트 스킨 PNG)
 

@@ -86,7 +86,7 @@ namespace KalpaCustomChartMod.Features
         private static class Patch_IngameLogic_AddInput
         {
             private static void Prefix(int timeMilliSeconds) => _currentInputMs = timeMilliSeconds;
-            private static void Postfix() => _currentInputMs = null;
+            private static void Finalizer() => _currentInputMs = null; // AddInput이 예외로 끝나도 남지 않게
         }
 
         [HarmonyPatch(typeof(ControlIngameNotePanelLogic), nameof(ControlIngameNotePanelLogic.IngameLogic_OnNoteHit))]
