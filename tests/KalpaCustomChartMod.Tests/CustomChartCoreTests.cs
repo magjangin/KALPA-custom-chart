@@ -270,6 +270,39 @@ namespace KalpaCustomChartMod.Tests
         }
 
         [Fact]
+        public void ModConfig_SmokeTest_IsReadAtLaunchOnly_AndNeverTouchesUserValues()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "kalpa_cfg_smoke_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                ModConfig.Initialize(dir);
+                Assert.False(ModConfig.SmokeTest);
+
+                // 게임이 켜진 뒤에 적은 값은 듣지 않는다. 오토 플레이만 켜지고 점검은 안 도는 일이 없어야 한다.
+                ModConfig.ApplyText("SmokeTest=1\nAutoPlay=0");
+                Assert.False(ModConfig.SmokeTest);
+                Assert.False(ModConfig.AutoPlay);
+
+                string path = Path.Combine(dir, "SaveCustomKey", "config.txt");
+                string text = File.ReadAllText(path).Replace("SmokeTest=0", "SmokeTest=1").Replace("AllPerfect=0", "AllPerfect=1").Replace("AudioOffsetMs=0", "AudioOffsetMs=35");
+                File.WriteAllText(path, text);
+                ModConfig.Initialize(dir);
+
+                Assert.True(ModConfig.SmokeTest);
+                Assert.True(ModConfig.AutoPlay);
+                Assert.True(ModConfig.ShouldBlockRecord);
+                Assert.False(ModConfig.AllPerfect);
+                Assert.Equal(0, ModConfig.AudioOffsetMs);
+                Assert.Equal(text, File.ReadAllText(path));
+            }
+            finally
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+                ModConfig.ApplyText("", atLaunch: true);
+            }
+        }
+
+        [Fact]
         public void HwaScanner_DetectsCinemaVideoWithPriority()
         {
             string tempRoot = Path.Combine(Path.GetTempPath(), "kalpa_cinema_test_" + Guid.NewGuid().ToString("N"));

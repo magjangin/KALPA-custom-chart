@@ -2,7 +2,7 @@
 
 > このドキュメントは韓国語版の翻訳です。
 
-# KALPA Custom Chart Mod v1.7.0 使用ガイド
+# KALPA Custom Chart Mod v1.8.0 使用ガイド
 
 ## 1. 基本的な使い方
 
@@ -78,7 +78,7 @@ hwa/
 ## 3. 設定ファイル (`{GameDir}\SaveCustomKey\config.txt`)
 
 - 保存すればゲームを終了しなくても次の曲へ入る際に自動反映されます。
-- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=6`）へ自動マイグレーションされます。
+- 旧バージョンの `config.txt` は起動時に `config.txt.bak` へバックアップされたあと、既存の値を維持したまま最新テンプレート（`ConfigVersion=7`）へ自動マイグレーションされます。
 - **拡張ブーリアン対応:**
   - 真: `1`, `true`, `t`, `on`, `yes`, `y`, `enable`, `enabled`, `켜짐`, `켜기`, `사용`, `활성화`, `참`, `트루`
   - 偽: `0`, `false`, `f`, `off`, `no`, `n`, `disable`, `disabled`, `꺼짐`, `끄기`, `미사용`, `비활성화`, `거짓`, `폴스`
@@ -93,4 +93,4 @@ hwa/
 - **`[서든 / 히든 / 페이드]` (Sudden / Hidden / Fade)**: `Sudden`, `Hidden`, `LaneCoverSoftness`, `FadeIn`（`Start`/`Length`）, `FadeOut`（`Start`/`Length`）  
   *(ゲーム再起動時、`Sudden`/`Hidden`/`FadeIn`/`FadeOut` は安全のため自動で `0` に初期化されます。)*
 - **`[시네마 / BGA]` (シネマ / BGA)**: `EnableCinema`, `CinemaOpacity`, `CinemaOffsetMs`, `CinemaLoop`
-- **`[진단]` (診断)**: `DebugLog`
+- **`[진단]` (診断)**: `DebugLog`, `SmokeTest`

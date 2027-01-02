@@ -1,14 +1,18 @@
-"""시험 곡을 만들어 게임 안에서 자동으로 치고, 게임이 쓴 노트 시각을 따로 계산한 값과 비교한다.
+"""시험 곡을 만들어 게임 안에서 자동으로 치고, 게임이 판정한 노트 시각을 따로 계산한 값과 비교한다.
 
-  python charttest.py      KalpaSelfTest.dll 을 빌드한 뒤 쓴다. 약 1분 반, 소리 없음, 다른 창을 써도 된다
+  python charttest.py [--dll "<시험할 모드 DLL>"]      약 1분 반, 소리 없음, 다른 창을 써도 된다
 
+화면을 넘기고 연주하는 일은 모드 안의 무인 점검(설정 SmokeTest=1, mod/Features/SmokeTest.cs)이 한다. v1.7.0 이하의 DLL 에는 이 기능이 없다.
 시험 곡에는 변박(02)·변속(03·08)·정지(09)·갈래(#RANDOM)·이름으로 적은 롱노트와 한국어(949) 제목이 섞여 있다.
 모드의 채보 해석 코드를 쓰지 않는 독립 계산이라, 같은 실수를 양쪽에서 하지 않는다.
-시험 곡·점검 DLL·설정은 끝나면(실패해도) 원래대로 되돌린다.
+시험 곡·설정은 끝나면(실패해도) 원래대로 되돌린다. --dll 로 넣은 모드 DLL 만 남는다.
 """
-import csv, os, random, re, shutil, sys, time, wave
-import drive
+import argparse, os, pathlib, random, re, shutil, subprocess, sys, time, wave
 
+GAME = pathlib.Path(os.environ.get('KALPA_GAME_DIR', r'H:\steam\steamapps\common\KALPA CosmicSymphony'))
+EXE = 'KALPA CosmicSymphony.exe'
+MOD_DLL = 'KalpaCustomChartMod.dll'
+CONFIG = ['SaveCustomKey/config.txt', 'SaveCustomKey/config.txt.bak']
 NAME = '000 charttest'
 TITLE = '정지와 갈래 시험'
 MAX_ERROR_MS = 1  # 게임은 정수 밀리초로 들고 있다
@@ -70,10 +74,9 @@ def make_song(folder):
 
 
 def compare(path, want):
-    """화면에 나온 노트를 (시각, 레인)으로 모아 견준다. 마디선도 같은 창구로 나오므로 상태 이름이 아니라 시각으로 짝을 짓는다."""
-    with open(path, encoding='utf-8') as f:
-        shown = {(int(x['noteMs']), int(x['lane'])) for x in csv.DictReader(f)}
-    errors, missing, rest = [], [], set(shown)
+    """판정된 노트를 (시각, 레인)으로 모아 견준다."""
+    rows = [tuple(map(int, line.split())) for line in path.read_text().splitlines()]
+    errors, missing, rest = [], [], {(ms, lane) for lane, ms, _ in rows}
     for ms, lane in want:
         near = min((s for s in rest if s[1] == lane), key=lambda s: abs(s[0] - ms), default=None)
         if near is None or abs(near[0] - ms) > 20:
@@ -81,36 +84,61 @@ def compare(path, want):
             continue
         rest.discard(near)
         errors.append(abs(near[0] - ms))
-    return max(errors, default=999), missing, sorted(rest)
+    return max(errors, default=999), missing, sorted(rest), sum(grade != 0 for _, _, grade in rows)
 
 
 def main():
-    folder = os.path.join(drive.GAME, 'hwa', NAME)
-    if os.path.exists(folder) or drive.alive():
-        sys.exit('시험 곡 폴더가 이미 있거나 게임이 켜져 있음')
-    want, length = make_song(folder)
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('--dll', help='점검 전에 Mods 에 넣을 모드 DLL')
+    a.add_argument('--timeout', type=int, default=240)
+    a = a.parse_args()
+    if EXE.lower() in subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace').stdout.lower():
+        sys.exit('게임이 이미 실행 중입니다. 끄고 다시 실행하세요.')
+    folder, notes, log = GAME / 'hwa' / NAME, GAME / 'UserData' / 'playtest-notes.txt', GAME / 'MelonLoader' / 'Latest.log'
+    if folder.exists():
+        sys.exit(f'{folder} 가 이미 있습니다. 지난 점검이 남긴 것이면 지우고 다시 실행하세요.')
+    saved = {f: f.read_bytes() if f.exists() else None for f in (GAME / x for x in CONFIG)}
+    config = GAME / CONFIG[0]
+    if saved[config] is None:
+        sys.exit(f'{config} 가 없습니다. 모드를 넣고 게임을 한 번 켜 주세요.')
+    game, seen = None, ''
     try:
-        drive.conf(['AutoPlay=1', 'BlockSave=1'])
-        if not drive.boot():
-            sys.exit('FAIL 곡 목록까지 가지 못함')
-        titles = re.findall(r"\[CustomTrackRegistry\]   '(.*?)' - ", drive.log())
-        if TITLE not in titles:
-            sys.exit(f'FAIL 시험 곡이 목록에 없음: {titles}')
-        drive.cmd('rec charttest')
-        if not drive.play(titles.index(TITLE)):
-            sys.exit('FAIL 곡이 시작되지 않음')
-        drive.until(lambda: 'playing=True' not in drive.cmd('state'), length + 15, 1)
-        print(drive.cmd('stop'))
-        worst, missing, extra = compare(os.path.join(drive.RUN, 'charttest.csv'), want)
-        errors = len(re.findall(r'(?m)^.*(?:\[ERROR\]|Exception).*$', drive.log()))
-        ok = worst <= MAX_ERROR_MS and not missing and not extra and not errors
-        print(f'{"PASS" if ok else "FAIL"} 노트 {len(want)}개, 시각 오차 최대 {worst}ms, 안 나온 노트 {len(missing)}개, 계산에 없는 것 {len(extra)}개, 로그 오류 {errors}줄')
-        if missing or extra:
-            print('안 나옴', missing[:8], '남음', extra[:8])
-        return ok
+        want, _ = make_song(folder)
+        text = re.sub(r'(?mi)^[ \t]*SmokeTest[ \t]*=.*\n?', '', saved[config].decode('utf-8-sig')).rstrip()
+        config.write_bytes((text + '\r\nSmokeTest=1\r\n').encode())  # 옛 판의 설정 파일에는 이 줄이 없다
+        if a.dll:
+            shutil.copy2(a.dll, GAME / 'Mods' / MOD_DLL)
+        notes.unlink(missing_ok=True)
+        log.unlink(missing_ok=True)
+        env = dict(os.environ, SteamAppId='2717010', SteamGameId='2717010')
+        game = subprocess.Popen([str(GAME / EXE)], cwd=GAME, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x208)
+        end = time.time() + a.timeout
+        while time.time() < end and game.poll() is None and not re.search(r'\[SmokeTest\] (PASS|FAIL)', seen):
+            time.sleep(1)
+            seen = log.read_text(encoding='utf-8', errors='replace') if log.exists() else ''
+        result = compare(notes, want) if notes.exists() else None
     finally:
-        drive.end()
-        shutil.rmtree(folder)
+        if game and game.poll() is None:
+            game.kill()
+            game.wait(20)
+        for f, b in saved.items():
+            f.unlink(missing_ok=True) if b is None else f.write_bytes(b)
+        shutil.rmtree(folder, ignore_errors=True)
+        notes.unlink(missing_ok=True)
+    for line in re.findall(r'.*\[SmokeTest\].*', seen):
+        print(line)
+    if result is None:
+        print('\n'.join(seen.splitlines()[-8:]))
+        sys.exit('FAIL 결과 화면까지 가지 못했습니다(위는 로그 끝부분).')
+    worst, missing, extra, not_best = result
+    errors = len(re.findall(r'(?m)^.*(?:\[ERROR\]|Exception).*$', seen))
+    titled = f"'{TITLE}'" in seen
+    ok = worst <= MAX_ERROR_MS and not missing and not extra and not not_best and not errors and titled
+    print(f'{"PASS" if ok else "FAIL"} 노트 {len(want)}개, 시각 오차 최대 {worst}ms, 안 나온 노트 {len(missing)}개, 계산에 없는 것 {len(extra)}개, '
+          f'최고 판정이 아닌 것 {not_best}개, 로그 오류 {errors}줄{"" if titled else ", 제목이 깨짐"}')
+    if missing or extra:
+        print('안 나옴', missing[:8], '남음', extra[:8])
+    return ok
 
 
 if __name__ == '__main__':

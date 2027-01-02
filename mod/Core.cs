@@ -12,7 +12,7 @@ namespace KalpaCustomChartMod
 {
     public class Core : MelonMod
     {
-        internal const string Version = "1.7.0"; // csproj의 Version과 같아야 한다(시험이 확인)
+        internal const string Version = "1.8.0"; // csproj의 Version과 같아야 한다(시험이 확인)
 
         private bool _ready;
 
@@ -27,11 +27,13 @@ namespace KalpaCustomChartMod
             CustomNoteSkin.Initialize(gameDir);
 
             LoggerInstance.Msg($"KalpaCustomChartMod v{Version} ready. Custom songs folder: '{CustomTrackRegistry.HwaRoot}' ({CustomTrackRegistry.Songs.Count} song(s)), config: '{ModConfig.ConfigPath}'.");
+            if (ModConfig.SmokeTest) SmokeTest.Begin(HarmonyInstance);
         }
 
         public override void OnUpdate()
         {
             if (!_ready) return;
+            if (ModConfig.SmokeTest) SmokeTest.Update();
             CustomMarathon.Update(Time.time);
 
             bool drawPlay = PlayState.IsPlaying && (ModConfig.EnableJudgmentBar || ModConfig.EnableKeyViewer) && !PlayState.IsPaused;

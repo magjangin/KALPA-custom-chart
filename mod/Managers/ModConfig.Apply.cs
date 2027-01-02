@@ -6,7 +6,7 @@ namespace KalpaCustomChartMod.Managers
     public static partial class ModConfig
     {
         /// <summary>설정 글 전체를 적용한다. 적지 않은 항목은 기본값으로 돌아간다.</summary>
-        public static void ApplyText(string text, Action<string> log = null)
+        public static void ApplyText(string text, Action<string> log = null, bool atLaunch = false)
         {
             var map = ModConfigParser.ParseLines(SplitLines(text));
             ApplyPlay(map, log);
@@ -15,6 +15,18 @@ namespace KalpaCustomChartMod.Managers
             ApplyNoteMotion(map, log);
             ApplyLaneCover(map, log);
             ApplyExtras(map, log);
+            if (atLaunch) SmokeTest = ReadBool(map, "SmokeTest", false, log);
+            if (SmokeTest) ApplySmokeTestValues();
+        }
+
+        /// <summary>점검은 늘 같은 조건으로 돈다. 메모리에서만 바꾸고 설정 파일은 그대로 둔다.</summary>
+        private static void ApplySmokeTestValues()
+        {
+            AutoPlay = true;
+            AllPerfect = false;
+            BlockSave = true;
+            AudioOffsetMs = 0;
+            CustomMarathon = false;
         }
 
         private static void ApplyPlay(IReadOnlyDictionary<string, string> map, Action<string> log)

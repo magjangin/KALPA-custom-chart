@@ -74,6 +74,7 @@ On/off (boolean) values accept `1/0`, `true/false`, `on/off`, `yes/no`, `enable/
 | `[커스텀 노트 스킨]` (Custom note skins) | `CustomNotes` | `1` | Apply PNG note skins from `{GameDir}\CustomNotes\` |
 | `[커스텀 곡 마라톤]` (Custom song marathon) | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | Back-to-back custom songs and result-screen auto-advance time (seconds) |
 | `[진단]` (Diagnostics) | `DebugLog` | `0` | Detailed MelonLoader debug log output |
+| `[진단]` (Diagnostics) | `SmokeTest` | `0` | Unattended check. With `1`, launching the game auto-plays one custom song with the sound muted and logs `[SmokeTest] PASS`/`FAIL` (nothing is saved) |
 
 ## Build and unit tests
 

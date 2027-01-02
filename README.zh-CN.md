@@ -74,6 +74,7 @@ hwa/
 | `[커스텀 노트 스킨]`（自定义音符皮肤） | `CustomNotes` | `1` | 应用 `{GameDir}\CustomNotes\` 中的 PNG 音符皮肤 |
 | `[커스텀 곡 마라톤]`（自制曲目马拉松） | `CustomMarathon`, `CustomMarathonAutoNext` | `0`, `0` | 连续游玩自制曲目，以及结算画面自动切换时间（秒） |
 | `[진단]`（诊断） | `DebugLog` | `0` | 输出 MelonLoader 详细调试日志 |
+| `[진단]`（诊断） | `SmokeTest` | `0` | 无人检查。设为 `1` 后启动游戏，会静音自动演奏一首自定义曲，并在日志中写入 `[SmokeTest] PASS`/`FAIL`（不保存记录） |
 
 ## 构建与单元测试
 

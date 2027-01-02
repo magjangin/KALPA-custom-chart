@@ -3,7 +3,7 @@ namespace KalpaCustomChartMod.Managers
     public static partial class ModConfig
     {
         /// <summary>새 항목을 더하거나 설명을 바꾸면 올린다. 옛 파일은 값만 옮겨 다시 쓴다.</summary>
-        public const int TemplateVersion = 6;
+        public const int TemplateVersion = 7;
 
         public const string DefaultTemplate =
 @"# KALPA Custom Chart Mod 설정 파일 (SaveCustomKey/config.txt)
@@ -15,7 +15,7 @@ namespace KalpaCustomChartMod.Managers
 # # 또는 // 로 시작하는 줄은 주석입니다. 값 뒤에 한 칸 띄우고 # 또는 // 메모를 붙일 수도 있습니다.
 
 # 설정 파일 형식 버전 (모드가 자동 관리합니다. 임의로 바꾸지 마세요)
-ConfigVersion=6
+ConfigVersion=7
 
 # ===== [플레이] =====
 
@@ -171,6 +171,11 @@ CustomMarathonAutoNext=0
 
 # 상세 디버그 로그를 MelonLoader 콘솔/로그에 출력 (1 = 켜짐, 0 = 꺼짐)
 DebugLog=0
+
+# 무인 점검 (1 = 켜짐, 0 = 꺼짐). 게임을 켤 때만 읽습니다.
+# 켜면 소리 없이 커스텀 곡 하나를 스스로 자동 연주하고 로그에 [SmokeTest] PASS 또는 FAIL을 남깁니다. 기록은 저장되지 않습니다.
+# 모드가 잘 도는지 볼 때만 켜고, 다 보았으면 0으로 되돌리세요.
+SmokeTest=0
 ";
     }
 }

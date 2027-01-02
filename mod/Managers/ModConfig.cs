@@ -101,6 +101,9 @@ namespace KalpaCustomChartMod.Managers
         // ===== [진단] =====
         public static bool DebugLog { get; set; } = false;
 
+        /// <summary>무인 점검. 게임을 켤 때만 읽는다. 켜져 있는 동안 <see cref="ApplySmokeTestValues"/>의 값이 설정 파일보다 앞선다.</summary>
+        public static bool SmokeTest { get; private set; } = false;
+
         public static bool ShouldBlockRecord => BlockSave || AutoPlay || AllPerfect;
 
         private static readonly string[] ChallengeToggleKeys = { "Sudden", "Hidden", "FadeIn", "FadeOut" };
@@ -171,7 +174,7 @@ namespace KalpaCustomChartMod.Managers
                 if (!force && writeUtc == _lastWriteUtc && length == _lastLength)
                     return;
 
-                ApplyText(SongTextReader.ReadAllText(ConfigPath), log);
+                ApplyText(SongTextReader.ReadAllText(ConfigPath), log, atLaunch: force);
                 _lastWriteUtc = writeUtc;
                 _lastLength = length;
 
