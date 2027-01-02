@@ -173,7 +173,7 @@ namespace KalpaCustomChartMod.Features
 
                 foreach (var note in Notes.Values)
                 {
-                    if (!note.Shown || note.Logic != logic) continue;
+                    if (!note.Shown || note.Logic != logic || note.Rect == null) continue;
 
                     Vector2 pos = note.Rect.anchoredPosition;
                     if (_motionUsed)
