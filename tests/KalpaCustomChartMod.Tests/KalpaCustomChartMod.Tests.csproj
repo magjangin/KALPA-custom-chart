@@ -15,12 +15,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\mod\Loaders\BarLines.cs" Link="Loaders\BarLines.cs" />
+    <Compile Include="..\..\mod\Loaders\BmsControlFlow.cs" Link="Loaders\BmsControlFlow.cs" />
+    <Compile Include="..\..\mod\Loaders\BmsReader.cs" Link="Loaders\BmsReader.cs" />
+    <Compile Include="..\..\mod\Loaders\BmsTimeline.cs" Link="Loaders\BmsTimeline.cs" />
+    <Compile Include="..\..\mod\Loaders\LongNotePairs.cs" Link="Loaders\LongNotePairs.cs" />
+    <Compile Include="..\..\mod\Loaders\SongFolder.cs" Link="Loaders\SongFolder.cs" />
+    <Compile Include="..\..\mod\Loaders\SongTextReader.cs" Link="Loaders\SongTextReader.cs" />
+    <Compile Include="..\..\mod\Loaders\TextNormalizer.cs" Link="Loaders\TextNormalizer.cs" />
     <Compile Include="..\..\mod\Loaders\ChartModels.cs" Link="Loaders\ChartModels.cs" />
     <Compile Include="..\..\mod\Loaders\TrackInfoParser.cs" Link="Loaders\TrackInfoParser.cs" />
     <Compile Include="..\..\mod\Loaders\ChartParsers.cs" Link="Loaders\ChartParsers.cs" />
     <Compile Include="..\..\mod\Loaders\HwaScanner.cs" Link="Loaders\HwaScanner.cs" />
     <Compile Include="..\..\mod\Managers\ModConfigParser.cs" Link="Managers\ModConfigParser.cs" />
     <Compile Include="..\..\mod\Managers\ModConfig.cs" Link="Managers\ModConfig.cs" />
+    <Compile Include="..\..\mod\Managers\ModConfig.Apply.cs" Link="Managers\ModConfig.Apply.cs" />
+    <Compile Include="..\..\mod\Managers\ModConfig.Template.cs" Link="Managers\ModConfig.Template.cs" />
     <Compile Include="..\..\mod\Features\SoundSettingsCheck.cs" Link="Features\SoundSettingsCheck.cs" />
     <Compile Include="..\..\mod\Features\ShapeMask.cs" Link="Features\ShapeMask.cs" />
     <Compile Include="..\..\mod\Features\KeyLabel.cs" Link="Features\KeyLabel.cs" />

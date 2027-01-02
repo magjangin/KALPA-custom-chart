@@ -2,7 +2,7 @@
 
 > 本文档为韩语原版的翻译。
 
-# KALPA Custom Chart Mod v1.3.1 使用指南
+# KALPA Custom Chart Mod v1.7.0 使用指南
 
 ## 1. 基本用法
 
@@ -36,9 +36,12 @@ hwa/
 ```
 
 ### B. BMS / BME / BML 格式 (`*.bms`, `*.bme`, `*.bml`)
-- 基于 tick 公式（`time = tick * 240 / bpm`）计算 `#BPM`、`#BPMxx`、`#002`（小节长度倍率）、`#003`/`#008`（变速）。
-- 同时支持常规 2 位 BMS 与 3 位 `hwa2.bms` 格式。
-- 自动将长条音符（`51`~`55` / `#LNTYPE 1` 及 `hwa2` 长条起止键音）转换为 KALPA `Trigger.NOTE` 的 `durationMs`。
+- 按 tick 计算时间（`time = tick * 240 / bpm`），支持 `#BPM`、`#BPMxx`、`02`（小节长度）、`03`/`08`（变速）和 `09`（`#STOPxx` 停顿）。
+- 同时支持 2 位 BMS 和 3 位 `hwa2.bms` 格式。文字编码会自动识别：UTF-8、韩语（949）、日语（932）、中文（936、950）。
+- 长按音符有四种写法：键音名称（`hold 시작.wav`/`hold 끝.wav`、`홀드 시작`/`홀드 끝`、`Hold`/`Hold end`、`long start`/`long end`、`长按开始`/`长按结束`）、长按通道（`51`～`59`）、`#LNOBJ`，以及没有此类名称的 3 位谱面中的 `002`/`003`。没有结尾的长按会变成单点。
+- 有 `#RANDOM`、`#SWITCH` 分支时，始终只读取同一个分支。
+- 如果谱面在 BGM 通道（`01`、`21`）中把歌曲音频放在 0 秒之后，音符会相应提前以对齐。
+- 每个文件夹按名称顺序使用前 4 个谱面。
 
 ### C. JSON 格式 (`*.kalpa.json`, `*.json`)
 ```json

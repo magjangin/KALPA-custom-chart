@@ -1,6 +1,6 @@
 [한국어](../docs/custom_chart_guide.md) · [English](../docs-en/custom_chart_guide.md) · [日本語](../docs-ja/custom_chart_guide.md) · [简体中文](../docs-zh-CN/custom_chart_guide.md)
 
-# KALPA Custom Chart Mod v1.3.1 사용 가이드
+# KALPA Custom Chart Mod v1.7.0 사용 가이드
 
 ## 1. 기본 사용법
 
@@ -34,9 +34,12 @@ hwa/
 ```
 
 ### B. BMS / BME / BML 포맷 (`*.bms`, `*.bme`, `*.bml`)
-- 틱 기반 공식(`time = tick * 240 / bpm`)으로 `#BPM`, `#BPMxx`, `#002`(마디 길이 배율), `#003`/`#008`(변속)을 계산합니다.
-- 일반 2자리 BMS와 3자리 `hwa2.bms` 포맷을 모두 지원합니다.
-- 롱노트(`51`~`55` / `#LNTYPE 1` 및 `hwa2` 홀드 시작·끝 키음)를 KALPA `Trigger.NOTE`의 `durationMs`로 자동 변환합니다.
+- 틱 기반 공식(`time = tick * 240 / bpm`)으로 `#BPM`, `#BPMxx`, `02`(마디 길이 배율), `03`/`08`(변속), `09`(`#STOPxx` 정지)를 계산합니다.
+- 일반 2자리 BMS와 3자리 `hwa2.bms` 포맷을 모두 지원합니다. 글자는 UTF-8, 한국어(949), 일본어(932), 중국어(936·950) 중에서 자동으로 알아봅니다.
+- 롱노트는 네 가지로 적을 수 있습니다: 키음 이름(`hold 시작.wav`/`hold 끝.wav`, `홀드 시작`/`홀드 끝`, `Hold`/`Hold end`, `long start`/`long end`), 롱노트 채널(`51`~`59`), `#LNOBJ`, 이름이 없는 3자리 채보의 `002`/`003`. 끝이 없는 롱노트는 단노트가 됩니다.
+- `#RANDOM`·`#SWITCH` 갈래가 있으면 늘 같은 하나만 읽습니다.
+- 곡 음원을 BGM 채널(`01`·`21`)에서 0초보다 뒤에 놓았으면 그만큼 노트를 당겨 맞춥니다.
+- 한 폴더에서 이름순으로 앞의 채보 4개까지 씁니다.
 
 ### C. JSON 포맷 (`*.kalpa.json`, `*.json`)
 ```json

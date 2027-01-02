@@ -34,79 +34,52 @@ namespace KalpaCustomChartMod.Features
 
             try
             {
-                if (user.Packs != null)
-                {
-                    var packs = new Il2CppSystem.Collections.Generic.List<Pack>(user.Packs);
-                    bool hasPack = false;
-                    for (int i = 0; i < packs.Count; i++)
-                    {
-                        if (packs[i] != null && packs[i].PackID == HwaSongEntry.CustomPackId)
-                        {
-                            hasPack = true;
-                            break;
-                        }
-                    }
-
-                    if (!hasPack)
-                    {
-                        packs.Add(CustomTrackRegistry.CreateCustomPack());
-                        user.Packs = packs.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Pack>>();
-                        MelonLogger.Msg("[CustomSongList] Injected 'CUSTOM' pack into Global.User.Packs.");
-                    }
-                }
-
-                if (user.Tracks != null)
-                {
-                    var existing = new Il2CppSystem.Collections.Generic.List<Track>(user.Tracks);
-                    bool alreadyInjected = false;
-                    for (int i = 0; i < existing.Count; i++)
-                    {
-                        if (existing[i] != null && HwaSongEntry.IsCustomTrackId(existing[i].TrackID))
-                        {
-                            alreadyInjected = true;
-                            break;
-                        }
-                    }
-
-                    if (!alreadyInjected)
-                    {
-                        var customTracks = CustomTrackRegistry.CreateCustomTracks();
-                        for (int i = 0; i < customTracks.Count; i++)
-                            existing.Add(customTracks[i]);
-
-                        user.Tracks = existing.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Track>>();
-                        MelonLogger.Msg($"[CustomSongList] Injected {customTracks.Count} custom track(s) into Global.User.Tracks.");
-                    }
-                }
-
-                if (user.Maps != null)
-                {
-                    var existingMaps = new Il2CppSystem.Collections.Generic.List<Map>(user.Maps);
-                    bool alreadyMaps = false;
-                    for (int i = 0; i < existingMaps.Count; i++)
-                    {
-                        if (existingMaps[i] != null && HwaSongEntry.IsCustomMapId(existingMaps[i].MapID))
-                        {
-                            alreadyMaps = true;
-                            break;
-                        }
-                    }
-
-                    if (!alreadyMaps)
-                    {
-                        var customMaps = CustomTrackRegistry.CreateCustomMaps(existingMaps);
-                        for (int i = 0; i < customMaps.Count; i++)
-                            existingMaps.Add(customMaps[i]);
-
-                        user.Maps = existingMaps.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Map>>();
-                        MelonLogger.Msg($"[CustomSongList] Injected {customMaps.Count} custom map(s) into Global.User.Maps.");
-                    }
-                }
+                InjectPack(user);
+                InjectTracks(user);
+                InjectMaps(user);
             }
             catch (Exception ex)
             {
                 MelonLogger.Error($"[CustomSongList] EnsureInjected failed: {ex}");
             }
+        }
+
+        private static void InjectPack(User user)
+        {
+            if (user.Packs == null) return;
+            var packs = new Il2CppSystem.Collections.Generic.List<Pack>(user.Packs);
+            for (int i = 0; i < packs.Count; i++)
+                if (packs[i]?.PackID == HwaSongEntry.CustomPackId) return;
+
+            packs.Add(CustomTrackRegistry.CreateCustomPack());
+            user.Packs = packs.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Pack>>();
+            MelonLogger.Msg("[CustomSongList] Injected 'CUSTOM' pack into Global.User.Packs.");
+        }
+
+        private static void InjectTracks(User user)
+        {
+            if (user.Tracks == null) return;
+            var tracks = new Il2CppSystem.Collections.Generic.List<Track>(user.Tracks);
+            for (int i = 0; i < tracks.Count; i++)
+                if (tracks[i] != null && HwaSongEntry.IsCustomTrackId(tracks[i].TrackID)) return;
+
+            var custom = CustomTrackRegistry.CreateCustomTracks();
+            for (int i = 0; i < custom.Count; i++) tracks.Add(custom[i]);
+            user.Tracks = tracks.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Track>>();
+            MelonLogger.Msg($"[CustomSongList] Injected {custom.Count} custom track(s) into Global.User.Tracks.");
+        }
+
+        private static void InjectMaps(User user)
+        {
+            if (user.Maps == null) return;
+            var maps = new Il2CppSystem.Collections.Generic.List<Map>(user.Maps);
+            for (int i = 0; i < maps.Count; i++)
+                if (maps[i] != null && HwaSongEntry.IsCustomMapId(maps[i].MapID)) return;
+
+            var custom = CustomTrackRegistry.CreateCustomMaps(maps);
+            for (int i = 0; i < custom.Count; i++) maps.Add(custom[i]);
+            user.Maps = maps.Cast<Il2CppSystem.Collections.Generic.IEnumerable<Map>>();
+            MelonLogger.Msg($"[CustomSongList] Injected {custom.Count} custom map(s) into Global.User.Maps.");
         }
 
         [HarmonyPatch(typeof(SceneLobby), nameof(SceneLobby.OnInit))]

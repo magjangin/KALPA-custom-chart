@@ -108,19 +108,15 @@ namespace KalpaCustomChartMod.Features
                 _completedNormally = true;
         }
 
-        public static void OnResultShown(ScenePlayResult resultScene)
+        public static void OnResultShown()
         {
             _transitioning = false;
             if (!IsActive) return;
 
-            if (!_completedNormally || resultScene == null || !HwaSongEntry.IsCustomTrackId(resultScene.mapID == 0 && resultScene.track != null ? resultScene.track.TrackID : resultScene.track?.TrackID ?? 0))
+            if (!_completedNormally)
             {
-                // 결과창에 들어왔지만 정상 커스텀 완주가 아니면 안전하게 정리
-                if (!_completedNormally)
-                {
-                    Abort();
-                    return;
-                }
+                Abort(); // 중간에 나가거나 실패한 결과창
+                return;
             }
 
             _resultShownAt = Time.time;
@@ -169,23 +165,7 @@ namespace KalpaCustomChartMod.Features
                 return false;
             }
 
-            HwaSongEntry nextSong = null;
-            Track nextTrack = null;
-            Map nextMap = null;
-            while (Queue.Count > 0)
-            {
-                var candidate = Queue[0];
-                Queue.RemoveAt(0);
-                if (candidate != null && IsStillPlayable(candidate) &&
-                    CustomTrackRegistry.TryGetInjectedTrackAndMap(candidate.TrackId, _preferredLaneType, _preferredMode, out nextTrack, out nextMap))
-                {
-                    nextSong = candidate;
-                    break;
-                }
-                _total--;
-            }
-
-            if (nextSong == null || nextTrack == null || nextMap == null)
+            if (!TryTakeNextSong(out var nextSong, out var nextTrack, out var nextMap))
             {
                 MelonLogger.Msg("[Marathon] 남은 커스텀 곡이 없어 곡 목록으로 돌아감");
                 Abort();
@@ -217,6 +197,25 @@ namespace KalpaCustomChartMod.Features
                 Abort();
                 return false;
             }
+        }
+
+        /// <summary>대기열에서 지금도 칠 수 있는 첫 곡을 꺼낸다. 그사이 지워진 곡은 건너뛰고 전체 수에서 뺀다.</summary>
+        private static bool TryTakeNextSong(out HwaSongEntry song, out Track track, out Map map)
+        {
+            while (Queue.Count > 0)
+            {
+                song = Queue[0];
+                Queue.RemoveAt(0);
+                if (song != null && IsStillPlayable(song) &&
+                    CustomTrackRegistry.TryGetInjectedTrackAndMap(song.TrackId, _preferredLaneType, _preferredMode, out track, out map) &&
+                    track != null && map != null)
+                    return true;
+                _total--;
+            }
+            song = null;
+            track = null;
+            map = null;
+            return false;
         }
 
         public static void Update(float now)

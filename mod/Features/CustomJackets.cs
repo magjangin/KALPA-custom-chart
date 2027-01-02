@@ -54,7 +54,10 @@ namespace KalpaCustomChartMod.Features
 
                 var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 if (!UnityEngine.Il2CppImageConversionManager.LoadImage(tex, bytes, false))
+                {
+                    UnityEngine.Object.Destroy(tex);
                     return null;
+                }
 
                 tex.hideFlags = HideFlags.HideAndDontSave;
                 var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);

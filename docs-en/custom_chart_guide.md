@@ -2,7 +2,7 @@
 
 > This is a translation of the Korean document.
 
-# KALPA Custom Chart Mod v1.3.1 User Guide
+# KALPA Custom Chart Mod v1.7.0 User Guide
 
 ## 1. Basic Usage
 
@@ -36,9 +36,12 @@ hwa/
 ```
 
 ### B. BMS / BME / BML Format (`*.bms`, `*.bme`, `*.bml`)
-- Calculates `#BPM`, `#BPMxx`, `#002` (measure length multiplier), and `#003`/`#008` (BPM changes) using the tick-based formula (`time = tick * 240 / bpm`).
-- Supports both standard 2-digit BMS and 3-digit `hwa2.bms` formats.
-- Automatically converts long notes (`51`–`55` / `#LNTYPE 1` and `hwa2` hold start/end keysounds) into KALPA `Trigger.NOTE` `durationMs`.
+- Timing is tick based (`time = tick * 240 / bpm`) and covers `#BPM`, `#BPMxx`, `02` (measure length), `03`/`08` (tempo changes) and `09` (`#STOPxx` stops).
+- Both 2-digit BMS and the 3-digit `hwa2.bms` format work. Text may be UTF-8, Korean (949), Japanese (932) or Chinese (936/950); the encoding is detected.
+- Long notes can be written four ways: key sound names (`hold 시작.wav`/`hold 끝.wav`, `홀드 시작`/`홀드 끝`, `Hold`/`Hold end`, `long start`/`long end`), long note channels (`51`-`59`), `#LNOBJ`, or `002`/`003` in a 3-digit chart without such names. A long note without an end becomes a tap.
+- With `#RANDOM`/`#SWITCH` branches, the same single branch is always read.
+- If the chart places the song audio later than 0 s on a BGM channel (`01`/`21`), the notes are shifted to match.
+- The first 4 charts of a folder, in name order, are used.
 
 ### C. JSON Format (`*.kalpa.json`, `*.json`)
 ```json
