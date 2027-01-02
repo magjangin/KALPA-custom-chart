@@ -28,7 +28,8 @@ namespace KalpaCustomChartMod.Features
         private const float TickSeconds = 0.25f, ScreenTimeoutSeconds = 120f, PlayTimeoutSeconds = 900f;
 
         // 타이틀에서 로비로 넘어가는 동안 곡 데이터를 읽는다. 그 전에 목록으로 가면 빈 목록이 뜬다.
-        private const float LobbySeconds = 3.5f, ListSeconds = 2.5f, SelectSeconds = 10f;
+        private const float LobbySeconds = 3.5f, ListSeconds = 30f, SelectSeconds = 10f;
+        private const int ListReadyTicks = 6; // 목록에 곡이 뜬 채로 1.5초
 
         private const int MissGrade = 9; // 게임의 판정 번호(0~3)와 겹치지 않는 값
 
@@ -38,7 +39,7 @@ namespace KalpaCustomChartMod.Features
         private static Queue<HwaSongEntry> _songs;
         private static HwaSongEntry _song;
         private static float _enteredAt, _nextTick;
-        private static int _selectTicks;
+        private static int _listTicks, _selectTicks;
         private static Step _step;
         private static bool _muted, _played;
 
@@ -91,7 +92,10 @@ namespace KalpaCustomChartMod.Features
                     SceneManager.SceneTo<ScenePlayList>(SceneParameters.Empty.Cast<ISceneParameters>(), true);
                     Enter(Step.List);
                     break;
-                case Step.List when scene == nameof(ScenePlayList) && stayed > ListSeconds:
+                case Step.List when scene == nameof(ScenePlayList):
+                    // 탭이 만들어지기 전에 곡을 고르면 게임 안에서 예외가 난다. 시간만 재면 느린 PC에서 걸린다.
+                    _listTicks = IsListShown() ? _listTicks + 1 : 0;
+                    if (_listTicks < ListReadyTicks && stayed < ListSeconds) break;
                     // 안내 팝업은 닫으면 "본 것"으로 저장되므로 가리기만 한다.
                     PopupManager.HideAllPopup();
                     PopupManager.Instance.Blinder?.SetActive(false);
@@ -136,6 +140,18 @@ namespace KalpaCustomChartMod.Features
             catch (Exception)
             {
                 return false;
+            }
+        }
+
+        private static bool IsListShown()
+        {
+            try
+            {
+                return UnityEngine.Object.FindObjectOfType<ScenePlayList>()?.CurrentPlayListTrackPC?.Track != null;
+            }
+            catch (Exception)
+            {
+                return false; // 화면이 아직 만들어지는 중
             }
         }
 

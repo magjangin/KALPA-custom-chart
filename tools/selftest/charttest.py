@@ -131,11 +131,14 @@ def main():
         print('\n'.join(seen.splitlines()[-8:]))
         sys.exit('FAIL 결과 화면까지 가지 못했습니다(위는 로그 끝부분).')
     worst, missing, extra, not_best = result
-    errors = len(re.findall(r'(?m)^.*(?:\[ERROR\]|Exception).*$', seen))
+    faults = re.findall(r'(?m)^.*(?:\[ERROR\]|Exception).*$', seen)
+    errors = len(faults)
     titled = f"'{TITLE}'" in seen
     ok = worst <= MAX_ERROR_MS and not missing and not extra and not not_best and not errors and titled
     print(f'{"PASS" if ok else "FAIL"} 노트 {len(want)}개, 시각 오차 최대 {worst}ms, 안 나온 노트 {len(missing)}개, 계산에 없는 것 {len(extra)}개, '
           f'최고 판정이 아닌 것 {not_best}개, 로그 오류 {errors}줄{"" if titled else ", 제목이 깨짐"}')
+    for line in faults[:6]:
+        print('  ', line[:200])
     if missing or extra:
         print('안 나옴', missing[:8], '남음', extra[:8])
     return ok
