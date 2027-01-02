@@ -22,6 +22,15 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal(new[] { 0, 1000, 3000 }, Times(chart));
         }
 
+        [Theory]
+        [InlineData('\u3000')]
+        [InlineData('\u00A0')]
+        public void Headers_SeparatedByFullWidthBlanks_AreRead(char blank)
+        {
+            var chart = ChartParsers.ParseBmsText($"#BPM{blank}160\n#BPM01{blank}240\n#00108:01\n#00211:01 00 01 00\n");
+            Assert.Equal(new[] { 2500, 3000 }, Times(chart));
+        }
+
         [Fact]
         public void Stop_UsesTheTempoThatStartsOnTheSameSpot()
         {

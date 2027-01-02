@@ -189,6 +189,23 @@ namespace KalpaCustomChartMod.Tests
         }
 
         [Fact]
+        public void ModConfigParser_ReadsSameLinesAsTheOtherCustomChartMods()
+        {
+            ModConfig.ApplyText("AutoPlay: 1\nAllPerfect＝ＯＮ\nBlockSave=사용 안 함\nEnableCinema：예\nCinemaOpacity=0,75\nCinemaOffsetMs=－１５０\nDebugLog=有効\n");
+            Assert.True(ModConfig.AutoPlay);
+            Assert.True(ModConfig.AllPerfect);
+            Assert.False(ModConfig.BlockSave);
+            Assert.True(ModConfig.EnableCinema);
+            Assert.Equal(0.75f, ModConfig.CinemaOpacity, 3);
+            Assert.Equal(-150, ModConfig.CinemaOffsetMs);
+            Assert.True(ModConfig.DebugLog);
+
+            string[] reset = ModConfigParser.ResetChallengeLines(new[] { "Sudden: 25", "Hidden＝０", "FadeIn=끔" }, new[] { "Sudden", "Hidden", "FadeIn" }, out bool changed);
+            Assert.True(changed);
+            Assert.Equal(new[] { "Sudden=0", "Hidden＝０", "FadeIn=끔" }, reset);
+        }
+
+        [Fact]
         public void ModConfigParser_SupportsExpandedBooleansAndInlineComments()
         {
             ModConfig.ApplyText(

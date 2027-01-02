@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using KalpaCustomChartMod.Loaders;
 
 namespace KalpaCustomChartMod.Managers
 {
@@ -10,8 +11,20 @@ namespace KalpaCustomChartMod.Managers
     /// </summary>
     public static class ModConfigParser
     {
-        private static readonly string[] TrueWords = { "1", "true", "t", "on", "yes", "y", "enable", "enabled", "켜짐", "켜기", "사용", "활성화", "참", "트루" };
-        private static readonly string[] FalseWords = { "0", "false", "f", "off", "no", "n", "disable", "disabled", "꺼짐", "끄기", "미사용", "비활성화", "거짓", "폴스" };
+        /// <summary>info.txt와 같은 구분자. <c>AutoPlay: 1</c>이나 전각 <c>AutoPlay＝1</c>이 조용히 무시되지 않게 한다.</summary>
+        private static readonly char[] KeyValueSeparators = { '=', ':', '＝', '：' };
+
+        /// <summary>커스텀 모드들이 같은 뜻으로 읽는 낱말. 한 모드의 config.txt에서 되던 낱말이 다른 모드에서 "알 수 없는 값"이 되지 않게 목록을 맞춘다.</summary>
+        private static readonly HashSet<string> TrueWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "1", "true", "t", "on", "yes", "y", "enable", "enabled", "켜기", "켜짐", "켬", "사용", "활성", "활성화", "참", "트루", "예", "是", "开", "开启", "启用", "对", "オン", "有効"
+        };
+
+        private static readonly HashSet<string> FalseWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "0", "false", "f", "off", "no", "n", "disable", "disabled", "끄기", "꺼짐", "끔", "미사용", "사용안함", "사용 안함", "사용 안 함", "비활성", "비활성화", "거짓", "폴스", "아니오", "아니요", "否", "关", "关闭", "禁用", "错", "オフ", "無効"
+        };
+
         private static readonly string[] LineSeparators = { "\r\n", "\n", "\r" };
         private static readonly Dictionary<string, (float R, float G, float B, float A)> NamedColors = BuildNamedColors();
 
@@ -49,7 +62,7 @@ namespace KalpaCustomChartMod.Managers
                 if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal) || line.StartsWith("//", StringComparison.Ordinal))
                     continue;
 
-                int eq = line.IndexOf('=');
+                int eq = line.IndexOfAny(KeyValueSeparators);
                 if (eq <= 0) continue;
 
                 string key = line.Substring(0, eq).Trim();
@@ -89,9 +102,9 @@ namespace KalpaCustomChartMod.Managers
                 return true;
             }
 
-            string word = raw.Trim().ToLowerInvariant();
-            value = Array.IndexOf(TrueWords, word) >= 0;
-            if (value || Array.IndexOf(FalseWords, word) >= 0) return true;
+            string word = TextNormalizer.ToHalfWidth(raw).Trim();
+            value = TrueWords.Contains(word);
+            if (value || FalseWords.Contains(word)) return true;
 
             unrecognizedRaw = raw;
             value = defaultValue;
@@ -107,7 +120,7 @@ namespace KalpaCustomChartMod.Managers
                 return true;
             }
 
-            if (int.TryParse(raw.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+            if (int.TryParse(TextNormalizer.ToHalfWidth(raw).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
             {
                 value = parsed;
                 return true;
@@ -127,7 +140,7 @@ namespace KalpaCustomChartMod.Managers
                 return true;
             }
 
-            if (float.TryParse(raw.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed))
+            if (float.TryParse(TextNormalizer.ToNumberText(raw), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed))
             {
                 value = parsed;
                 return true;
@@ -225,7 +238,7 @@ namespace KalpaCustomChartMod.Managers
                 if (trimmed.Length == 0 || trimmed.StartsWith("#", StringComparison.Ordinal) || trimmed.StartsWith("//", StringComparison.Ordinal))
                     continue;
 
-                int eq = trimmed.IndexOf('=');
+                int eq = trimmed.IndexOfAny(KeyValueSeparators);
                 if (eq <= 0) continue;
 
                 string k = trimmed.Substring(0, eq).Trim();
@@ -249,7 +262,7 @@ namespace KalpaCustomChartMod.Managers
         }
 
         private static bool IsDisabledChallengeValue(string v)
-            => v.Length == 0 || Array.IndexOf(FalseWords, v.ToLowerInvariant()) >= 0 ||
-               (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && number == 0.0);
+            => v.Length == 0 || FalseWords.Contains(TextNormalizer.ToHalfWidth(v).Trim()) ||
+               (double.TryParse(TextNormalizer.ToNumberText(v), NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && number == 0.0);
     }
 }
