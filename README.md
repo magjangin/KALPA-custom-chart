@@ -2,7 +2,7 @@
 
 # KALPA: Cosmic Symphony Custom Chart Mod
 
-Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀 차트 로더 & 플레이 보조 모드입니다.  
+Unity 6 IL2CPP (`MelonLoader 0.7.5`) 기반 **KALPA: Cosmic Symphony** 커스텀 차트 로더 & 플레이 보조 모드입니다.  
 기존 리듬게임 커스텀 차트 모드(`Sixtar Gate: STARTRAIL`, `PIU RISE`, `DEFLATE`)와 동일한 `{GameDir}\hwa\` 곡 폴더 구조 및 `{GameDir}\SaveCustomKey\config.txt` 통합 설정 규격을 사용합니다.
 
 ## 주요 기능
@@ -21,7 +21,7 @@ Unity 6 IL2CPP (`MelonLoader 0.7.3`) 기반 **KALPA: Cosmic Symphony** 커스텀
 
 ## 설치 방법
 
-1. 게임 폴더에 **MelonLoader 0.7.3** (`net6` 런타임)을 설치하고 게임을 1회 실행해 `MelonLoader\Il2CppAssemblies\`를 생성합니다.
+1. 게임 폴더에 **MelonLoader 0.7.5** (`net6` 런타임)을 설치하고 게임을 1회 실행해 `MelonLoader\Il2CppAssemblies\`를 생성합니다.
 2. [릴리즈](https://github.com/magjangin/KALPA-custom-chart/releases/latest)에서 받은(또는 직접 빌드한) `KalpaCustomChartMod.dll`을 `{GameDir}\Mods\`에 넣습니다.
 3. 게임을 실행하면 `{GameDir}\hwa\`와 `{GameDir}\SaveCustomKey\config.txt`가 자동 생성됩니다.
 
@@ -81,7 +81,7 @@ hwa/
 # (게임 경로가 다르면 -p:GameDir="경로" 또는 환경 변수 KALPA_GAME_DIR 지정, 배포 생략은 -p:SkipDeploy=true)
 dotnet build mod/KalpaCustomChartMod.csproj -c Release
 
-# 순수 모듈 단위 테스트 (게임 DLL 불필요, 72/72 통과)
+# 순수 모듈 단위 테스트 (게임 DLL 불필요, 88/88 통과)
 dotnet test tests/KalpaCustomChartMod.Tests/KalpaCustomChartMod.Tests.csproj -c Release
 ```
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased]
+
+### 수정 / 안정성 강화
+- `CustomAudioManager`: 일시정지 해제(`PlayBgm(true)`) 시 같은 프레임 오디오 상태 캐시 무효화, `PlayBgm`/`PlayPreview`에서 `setVolume` 예외 발생 시 FMOD 채널·사운드 핸들 누수 방지.
+- `CustomNoteSkin` / `CustomJackets`: 노트 스킨 PNG 읽기를 `FileShare.ReadWrite | FileShare.Delete` + 파일별 예외 격리로 변경해 잠긴·손상된 파일 하나가 전체 스킨 로드를 막지 않도록 개선, 예외 시 `Texture2D` 파괴 보장.
+- `CustomTrackRegistry`: `Rescan()` 시 이전 `InjectedTracks`·`InjectedMapsByTrack` 캐시를 비우고, `CreateCustomMaps()` 시 `ByMapId`·`ByMapFile`을 새로 채워 재스캔 시 구 데이터 잔류 방지. 변속 곡의 BPM 범위를 로그에 표시.
+- `ChartParsers` / `CustomSongListPatches` / `CustomMarathon` / `SmokeTest`: `ParseJsonText(null/공백)` 방어, `song.Charts` null·빈 목록 방어, `SmokeTest`의 `ScenePlayList` null 가드 추가.
+- `ModConfigParser` / `ModConfig`: `TryParseRgba`에서 전각 색 코드·쉼표 숫자를 반각 정규화 후 해석하도록 통일하고, `config.txt` 저장을 임시 파일 기록 후 원자적 교체로 변경해 중단 시 설정 파일 손상 방지.
+
+### 리팩토링 / 성능
+- `CustomTrackRegistry`: 중복된 4K/5K 맵 등록 로직을 `RegisterLaneSlot` 헬퍼로 통합.
+- `CustomMarathon`: 중복 상태 초기화를 `ResetRoundState` 헬퍼로 통합하고 `System.Random.Shared` 사용.
+- `CustomSongListPatches`: `GetDefaultFilterList`에서 `CUSTOM` 탭 존재 여부를 먼저 확인해 불필요한 `StringBuilder` 할당 제거.
+- `BmsTimeline` / `TrackInfoParser`: 키음 롱노트 역할(`RoleOfFile`)을 WAV ID별로 캐시해 노트 수만큼 반복되던 문자열 할당 제거, `ConvertFullWidthDigits`에서 전각 숫자가 없을 때 무할당 조기 반환.
+- `tools/selftest`: `drive.py`에서 `with open(...)` 컨텍스트 매니저로 파일 핸들 누수 방지, `charttest.py`에 명시적 UTF-8 인코딩 적용.
+
+### 테스트
+- `LoaderEdgeCaseTests.cs` 추가(정규화·전각 색상·혼합 `#BPM001` 폭·고아 롱노트·`BarLines` `MinBarMs`·`SongTextReader` BOM 등 11건) 및 `ChartReadingTests.cs`에 설정 템플릿 버전·`SaveGuard` 선행 설치 계약 테스트 2건 추가(총 88/88 통과).
+
+### 검증
+- 오프라인 빌드·단위 테스트 검증(이번 회차 실기 게임 실행 점검은 미실시). Release 빌드 경고 0 / 오류 0, 단위 테스트 88/88 통과, `tools/selftest/*.py` 구문·`compare()` 검증 통과.
+
 ## [1.8.1] - 2027-01-02
 
 ### 수정
