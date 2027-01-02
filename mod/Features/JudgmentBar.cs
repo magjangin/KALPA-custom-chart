@@ -66,6 +66,9 @@ namespace KalpaCustomChartMod.Features
             HitHistory.Clear();
             _firstActiveIndex = 0;
             _lastHitTime = -999f;
+            _lastHitOffsetMs = 0f;
+            _lastHitJudge = -1;
+            _lastHitColor = UnknownJudge;
             _lastHitText = "";
             _labelDirty = false;
             ShapeFailed.Clear();
@@ -130,11 +133,13 @@ namespace KalpaCustomChartMod.Features
             var ranges = PlayState.RangeMs;
 
             DrawShape(shape, bar, Background);
-            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[2] * 2f * pxPerMs, YellowRange, rangeShape);
-            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[1] * 2f * pxPerMs, WhiteRange, rangeShape);
-            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, ranges[0] * 2f * pxPerMs, BlueRange, rangeShape);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, SafeRange(ranges[2]) * 2f * pxPerMs, YellowRange, rangeShape);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, SafeRange(ranges[1]) * 2f * pxPerMs, WhiteRange, rangeShape);
+            DrawRangeBox(cx, cy, bar.W, bar.H, vertical, SafeRange(ranges[0]) * 2f * pxPerMs, BlueRange, rangeShape);
             Overlay.Rect(CrossLine(bar, vertical, 0f, 2f), CenterLine);
         }
+
+        private static float SafeRange(float ms) => ms > 0f && float.IsFinite(ms) ? ms : 0f;
 
         private static void DrawHits(Box bar, bool vertical, float pxPerMs, float maxMs, float now)
         {
@@ -198,11 +203,15 @@ namespace KalpaCustomChartMod.Features
             }
 
             var key = (shape, w, h);
-            if (!ShapeCache.TryGetValue(key, out var sprite) && !ShapeFailed.Contains(key))
+            if ((!ShapeCache.TryGetValue(key, out var sprite) || sprite == null) && !ShapeFailed.Contains(key))
             {
                 sprite = CreateShapeSprite(shape, w, h);
                 if (sprite != null) ShapeCache[key] = sprite;
-                else ShapeFailed.Add(key);
+                else
+                {
+                    ShapeCache.Remove(key);
+                    ShapeFailed.Add(key);
+                }
             }
 
             Overlay.Rect(b, color, sprite);
@@ -210,12 +219,13 @@ namespace KalpaCustomChartMod.Features
 
         private static Sprite CreateShapeSprite(int shape, int w, int h)
         {
+            Texture2D tex = null;
             try
             {
                 byte[] rgba = ShapeMask.Build(shape, w, h);
                 if (rgba == null) return null;
 
-                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
                 tex.wrapMode = TextureWrapMode.Clamp;
                 tex.filterMode = FilterMode.Bilinear;
                 tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
@@ -240,6 +250,7 @@ namespace KalpaCustomChartMod.Features
             }
             catch
             {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
                 return null;
             }
         }
