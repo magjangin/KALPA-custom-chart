@@ -157,7 +157,7 @@ namespace KalpaCustomChartMod.Managers
             rgba = default;
             if (string.IsNullOrWhiteSpace(raw)) return false;
 
-            string text = raw.Trim().ToLowerInvariant();
+            string text = TextNormalizer.ToHalfWidth(raw).Trim().ToLowerInvariant();
             return NamedColors.TryGetValue(text, out rgba) || TryParseHexColor(text.TrimStart('#'), out rgba) || TryParseColorParts(text.Split(','), out rgba);
         }
 

@@ -189,7 +189,21 @@ namespace KalpaCustomChartMod.Managers
 
         private static string[] SplitLines(string text) => (text ?? "").Split(LineSeparators, StringSplitOptions.None);
 
-        // 메모는 한글이라 UTF-8 BOM 없이 쓴다
-        private static void WriteConfig(string text) => File.WriteAllText(ConfigPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        // 메모는 한글이라 UTF-8 BOM 없이 임시 파일에 쓴 뒤 교체해 중단 시 파일 손상을 막는다
+        private static void WriteConfig(string text)
+        {
+            var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+            string tempPath = ConfigPath + ".tmp";
+            try
+            {
+                File.WriteAllText(tempPath, text, encoding);
+                File.Move(tempPath, ConfigPath, overwrite: true);
+            }
+            catch
+            {
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+                throw;
+            }
+        }
     }
 }
