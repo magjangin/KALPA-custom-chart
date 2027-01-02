@@ -318,7 +318,6 @@ namespace KalpaCustomChartMod.Features
                 bool isCustomTab = __instance.CategoryPath == CustomCategoryKey;
                 if (isCustomTab && source != null && __instance.categoryPlayListItemInfoList != null)
                 {
-                    __instance.CategoryPath = CustomCategoryKey;
                     __instance.categoryPlayListItemInfoList.Clear();
                     for (int i = 0; i < source.Count; i++)
                     {

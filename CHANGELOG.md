@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.6.1] - 2027-01-02
+
+### 수정
+- `CustomMarathon.OnResultShown`에서 비커스텀 트랙이나 `null` 결과 화면일 때도 마라톤 상태가 정리되지 않던 버그와 중복 조건식 수정. `IsStillPlayable`이 첫 채보뿐 아니라 존재하는 채보 파일 중 하나라도 있으면 통과하도록 보완.
+- `CustomJackets`에서 이미지 디코딩 또는 `Sprite.Create` 실패 시 `Texture2D`가 파괴되지 않던 누수 수정.
+- `CustomAudioManager.SetBgmPaused` 호출 시 같은 프레임의 오디오 상태 캐시가 갱신되지 않던 문제 수정 및 `LoadBgm`에서 `getLength` 반환 코드 확인.
+- `IngameLogic.AddInput` 예외 발생 시에도 `_currentInputMs`가 남지 않도록 `Postfix`를 `Finalizer`로 교체.
+- `NoteEffects.PanelUpdate_Postfix`에서 `note.Rect == null` 방어 코드 추가.
+
+### 정리 / 내부 구조 개선
+- 701줄 `CustomGameplayPatches.cs`를 `CustomGameplayPatches.cs`(407줄), `CustomAudioPatches.cs`(248줄), `CustomGuardAndMarathonPatches.cs`(80줄)로 분할(37개 Harmony 패치 동일 보존).
+- `ChartParsers.cs` 미사용 변수, `HwaScanner.cs` 미사용 `using`, `CustomSongListPatches.cs` 중복 대입 제거.
+- `CustomNoteSkin.cs` / `KeyViewer.cs` 반복 배열 할당 제거 및 `CustomNoteSkin`의 `Sprite.Create` 실패 시 텍스처 정리.
+- `CustomTrackRegistry.cs` 맵 ID/키 생성 로직을 `MakeMapId` / `MakeMapKey` 헬퍼로 통합.
+- `.gitignore`에 `__pycache__/`, `*.pyc` 추가.
+
+### 검증
+- Release 빌드 경고 0 / 오류 0 (`KalpaCustomChartMod.csproj`, `KalpaSelfTest.csproj`), `drive.py` 구문 검사 통과.
+- 순수 단위 테스트 47/47 통과(`EdgeCaseTests.cs` 14건 추가, `[Collection("ModConfig")]`으로 병렬 상태 경합 제거). **인게임 실기 미확인.**
+
 ## [1.6.0] - 2027-01-01
 
 ### 제거

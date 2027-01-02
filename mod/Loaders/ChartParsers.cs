@@ -115,7 +115,6 @@ namespace KalpaCustomChartMod.Loaders
             }
 
             int tokenWidth = hasThreeDigitWav ? 3 : 2;
-            string emptyToken = tokenWidth == 3 ? "000" : "00";
 
             // Detect 4K sxtg2 layout (uses channel 16 + 11,12,13 without 14,15)
             bool isSxtg4K = usedChannels.Contains("16") && !usedChannels.Contains("14") && !usedChannels.Contains("15");

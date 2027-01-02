@@ -88,12 +88,12 @@ namespace KalpaCustomChartMod.Managers
                     return false;
                 }
 
-                snd.getLength(out uint len, TIMEUNIT.MS);
+                RESULT lr = snd.getLength(out uint len, TIMEUNIT.MS);
                 _bgmSound = snd;
                 _hasBgmSound = true;
-                _bgmLengthMs = len;
+                _bgmLengthMs = lr == RESULT.OK ? len : 0;
                 if (ModConfig.DebugLog)
-                    MelonLogger.Msg($"[CustomAudio] Loaded BGM '{Path.GetFileName(audioPath)}' ({len} ms)");
+                    MelonLogger.Msg($"[CustomAudio] Loaded BGM '{Path.GetFileName(audioPath)}' ({_bgmLengthMs} ms)");
                 return true;
             }
             catch (Exception ex)
@@ -147,6 +147,7 @@ namespace KalpaCustomChartMod.Managers
         public static void SetBgmPaused(bool paused)
         {
             _isBgmPaused = paused;
+            _cachedFrame = -1;
             if (!_hasBgmChannel) return;
             try { _bgmChannel.setPaused(paused); } catch { }
         }
