@@ -179,31 +179,8 @@ namespace KalpaCustomChartMod.Features
                     string name = Path.GetFileName(file);
                     if (name.StartsWith("._", StringComparison.Ordinal)) continue;
 
-                    byte[] bytes = File.ReadAllBytes(file);
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    if (!ImageConversion.LoadImage(tex, bytes, false))
-                    {
-                        UnityEngine.Object.Destroy(tex);
-                        continue;
-                    }
-
-                    tex.wrapMode = TextureWrapMode.Clamp;
-                    tex.filterMode = FilterMode.Bilinear;
-                    tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
-
-                    var sprite = Sprite.Create(
-                        tex,
-                        new UnityEngine.Rect(0f, 0f, tex.width, tex.height),
-                        new Vector2(0.5f, 0.5f),
-                        100f,
-                        0u,
-                        SpriteMeshType.FullRect);
-                    if (sprite == null)
-                    {
-                        UnityEngine.Object.Destroy(tex);
-                        continue;
-                    }
-                    sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    Sprite sprite = LoadSprite(file);
+                    if (sprite == null) continue;
 
                     string key = Path.GetFileNameWithoutExtension(file);
                     Sprites[key] = sprite;
@@ -215,6 +192,53 @@ namespace KalpaCustomChartMod.Features
             catch (Exception ex)
             {
                 MelonLogger.Warning($"[CustomNoteSkin] ReloadSprites failed: {ex.Message}");
+            }
+        }
+
+        private static Sprite LoadSprite(string file)
+        {
+            Texture2D tex = null;
+            try
+            {
+                byte[] bytes;
+                using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var ms = new MemoryStream())
+                {
+                    fs.CopyTo(ms);
+                    bytes = ms.ToArray();
+                }
+
+                tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!ImageConversion.LoadImage(tex, bytes, false))
+                {
+                    UnityEngine.Object.Destroy(tex);
+                    return null;
+                }
+
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.filterMode = FilterMode.Bilinear;
+                tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
+
+                var sprite = Sprite.Create(
+                    tex,
+                    new UnityEngine.Rect(0f, 0f, tex.width, tex.height),
+                    new Vector2(0.5f, 0.5f),
+                    100f,
+                    0u,
+                    SpriteMeshType.FullRect);
+                if (sprite == null)
+                {
+                    UnityEngine.Object.Destroy(tex);
+                    return null;
+                }
+                sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                return sprite;
+            }
+            catch (Exception ex)
+            {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+                MelonLogger.Warning($"[CustomNoteSkin] Failed to load '{file}': {ex.Message}");
+                return null;
             }
         }
 
