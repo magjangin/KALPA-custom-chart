@@ -1,7 +1,7 @@
 # KALPA CosmicSymphony Modding Project (`AGENTS.md`)
 
 **KALPA CosmicSymphony** (`QueseraGames`, Steam AppID: `2717010`)용 커스텀 차트·시네마·노트 스킨·마라톤 모드(`KalpaCustomChartMod`) 인수인계 허브 문서.
-- **엔진 / 백엔드:** Unity `6000.3.29f1` · IL2CPP (`global-metadata.dat` v39, `GameAssembly.dll` SHA-256 덤프 기준 `c336f45f...77c8`, 현재 설치본은 2026-12-25 업데이트된 `fb23b97d...84f9`, 빌드 `27654747`) · MelonLoader 0.7.3 (`net6.0`, 124개 Interop DLL)
+- **엔진 / 백엔드:** Unity `6000.3.29f1` · IL2CPP (`global-metadata.dat` v39, `GameAssembly.dll` SHA-256 덤프 기준 `c336f45f...77c8`, 현재 설치본은 2026-12-25 업데이트된 `fb23b97d...84f9`, 빌드 `27654747`) · MelonLoader 0.7.5 (2027-01-02 실기 로그 기준, 이전 0.7.3, `net6.0`, 124개 Interop DLL)
 - **검증 상태:** 순수 단위 테스트 72개 통과(`InvariantGlobalization=true`), 실기 검증 로그 `logs\MelonLoader_Hwa_Latest.log`(v1.2.0까지). **v1.3.0(마라톤·노트 스킨·레인 가림 수정)과 v1.3.1(속도 카오스·흔들림 수정)은 2026-12-19 배포만 했고 실기 미확인**
 - **v1.3.2 (2026-12-19 실기):** 새 게임 빌드에서 로딩·곡 주입·시간 맞추기·`NoteSpeedChaos`(노트별)·`NoteSway`·`Hidden`·`Sudden`은 확인. 누르는 롱노트·페이드·레인별 카오스·마라톤·노트 스킨은 미확인. 이때 남은 일시정지 3초 건너뜀은 v1.3.4에서 고쳤다.
 - **v1.3.3 (2026-12-28):** 빌드 27654747에서 빠지던 곡 목록 자켓 패치 수정. 새 빌드 로그에서 로딩·곡 목록 주입·커스텀 곡 시작까지 오류 0건(자켓이 화면에 맞게 나오는지는 미확인).

@@ -6,7 +6,7 @@
 - **엔진 / 백엔드:** Unity `6000.3.29f1` / IL2CPP (`global-metadata.dat` v39)
 - **GameAssembly.dll SHA-256:** `c336f45f199c526e14fb5a7b4266eee498eadb84acfea489b907a75a4a3077c8` (ImageBase: `0x180000000`)
 - **⚠ 덤프 뒤에 게임이 업데이트됨:** 덤프·Interop은 2026-12-14 07시에 위 SHA로 만들었고, 같은 날 14:02에 `GameAssembly.dll`이 `86da95b9d96387215a18c24a1a4e0a22a8d9675f787e685bb7c981f8b05165f1`(Steam buildid `27370358`, 자동 업데이트 켜짐)로, 2026-12-25 16:38에 다시 `fb23b97d23b969fcf597500deeb58c5acd52c1ca38f3e4a7397b3d799984f789`(buildid `27654747`)로 바뀌었다. Interop은 2026-12-28 17:29 실행 때 새로 만들어졌다. `il2cpp_dump`의 RVA는 새 빌드와 맞지 않는다.
-- **모드 로더:** MelonLoader 0.7.3 (`net6.0` 런타임, `MelonLoader\Il2CppAssemblies` 124개 DLL 생성 완료)
+- **모드 로더:** MelonLoader 0.7.5 (2027-01-02 실기 로그 기준, 이전 0.7.3, `net6.0` 런타임, `MelonLoader\Il2CppAssemblies` 124개 DLL 생성 완료)
 
 ## 2. 런타임 데이터 경로 (기존 리듬게임 커스텀 차트 레포 공통 규격)
 - `{GameDir}\hwa\` — 커스텀 곡 폴더 (`info.txt`, `.bms`/`.bme`/`.bml`/`.json`, `.ogg`/`.mp3`/`.wav`/`.flac`, `cover.png`/`jacket.png`, 시네마/BGA `.mp4`/`.webm`/`.mov`/`.m4v`)
