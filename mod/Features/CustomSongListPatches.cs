@@ -146,13 +146,15 @@ namespace KalpaCustomChartMod.Features
                 if (__result == null || CustomTrackRegistry.Songs.Count == 0)
                     return;
 
+                for (int i = 0; i < __result.Count; i++)
+                    if (__result[i] == CustomCategoryKey)
+                        return;
+
                 var existingKeys = new System.Text.StringBuilder();
                 for (int i = 0; i < __result.Count; i++)
                 {
                     if (i > 0) existingKeys.Append(", ");
                     existingKeys.Append(__result[i]);
-                    if (__result[i] == CustomCategoryKey)
-                        return;
                 }
 
                 // Append CUSTOM at the END. ControlHorizonTabCategory.InitCategoryItemAsync falls back to
@@ -314,7 +316,7 @@ namespace KalpaCustomChartMod.Features
                 if (track == null || !CustomTrackRegistry.TryGetSongByTrackId(track.TrackID, out var song))
                     return;
 
-                if (__instance.Difficultys != null)
+                if (__instance.Difficultys != null && song.Charts != null && song.Charts.Count > 0)
                 {
                     __instance.Difficultys.Clear();
                     for (int m = 0; m < 3; m++)

@@ -126,13 +126,16 @@ namespace KalpaCustomChartMod.Loaders
 
         private static string ConvertFullWidthDigits(string s)
         {
-            char[] buf = s.ToCharArray();
-            for (int i = 0; i < buf.Length; i++)
+            char[] buf = null;
+            for (int i = 0; i < s.Length; i++)
             {
-                if (buf[i] >= '０' && buf[i] <= '９')
-                    buf[i] = (char)('0' + (buf[i] - '０'));
+                if (s[i] >= '０' && s[i] <= '９')
+                {
+                    buf ??= s.ToCharArray();
+                    buf[i] = (char)('0' + (s[i] - '０'));
+                }
             }
-            return new string(buf);
+            return buf == null ? s : new string(buf);
         }
 
         private static string NormalizeSpaces(string s) => s.Replace('\u3000', ' ').Trim();

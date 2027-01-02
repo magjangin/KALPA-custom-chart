@@ -163,9 +163,12 @@ namespace KalpaCustomChartMod.Features
                 return;
             }
 
+            var list = UnityEngine.Object.FindObjectOfType<ScenePlayList>();
+            var view = list?.ControlPlayListScrollViewPC;
+            if (view == null) return;
             _song = _songs.Dequeue();
             _selectTicks = 0;
-            UnityEngine.Object.FindObjectOfType<ScenePlayList>().ControlPlayListScrollViewPC.SetCategoryAndTrackID(CustomSongListPatches.CustomCategoryKey, _song.TrackId);
+            view.SetCategoryAndTrackID(CustomSongListPatches.CustomCategoryKey, _song.TrackId);
             Enter(Step.Select);
         }
 
@@ -173,6 +176,7 @@ namespace KalpaCustomChartMod.Features
         {
             if (++_selectTicks <= 4) return; // 목록이 옮겨 갈 틈
             var list = UnityEngine.Object.FindObjectOfType<ScenePlayList>();
+            if (list == null) return;
             var current = list.CurrentPlayListTrackPC?.Track;
             if (current != null && current.TrackID == _song.TrackId)
             {

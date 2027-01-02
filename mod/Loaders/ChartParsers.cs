@@ -18,7 +18,9 @@ namespace KalpaCustomChartMod.Loaders
 
         public static CustomChartData ParseJsonText(string json)
         {
-            var data = JsonConvert.DeserializeObject<CustomChartData>(json) ?? new CustomChartData();
+            var data = string.IsNullOrWhiteSpace(json)
+                ? new CustomChartData()
+                : JsonConvert.DeserializeObject<CustomChartData>(json) ?? new CustomChartData();
             if (!(data.Bpm > 0) || !double.IsFinite(data.Bpm)) data.Bpm = 120.0;
             if (data.Lanes <= 0) data.Lanes = 5;
             if (data.Level <= 0) data.Level = 10;

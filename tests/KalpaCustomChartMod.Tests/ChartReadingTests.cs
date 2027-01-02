@@ -195,8 +195,28 @@ namespace KalpaCustomChartMod.Tests
             string mod = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "mod");
             string project = File.ReadAllText(Path.Combine(mod, "KalpaCustomChartMod.csproj"));
             string core = File.ReadAllText(Path.Combine(mod, "Core.cs"));
-            string version = System.Text.RegularExpressions.Regex.Match(project, "<Version>(.+?)</Version>").Groups[1].Value;
+            string version = System.Text.RegularExpressions.Regex.Match(project, "<Version>(.+?)</Version>", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1)).Groups[1].Value;
             Assert.Contains($"Version = \"{version}\"", core);
+        }
+
+        [Fact]
+        public void ModConfig_TemplateVersionMatchesDefaultTemplate()
+        {
+            Assert.Contains($"ConfigVersion={Managers.ModConfig.TemplateVersion}", Managers.ModConfig.DefaultTemplate);
+        }
+
+        [Fact]
+        public void SaveGuard_IsListedAndInstalledBeforeOtherHooks()
+        {
+            string mod = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "mod");
+            string installer = File.ReadAllText(Path.Combine(mod, "HookInstaller.cs"));
+            string resultPatches = File.ReadAllText(Path.Combine(mod, "Features", "CustomGameplayPatches.Result.cs"));
+
+            int guardLoop = installer.IndexOf("foreach (var hook in hooks[true])", StringComparison.Ordinal);
+            int otherLoop = installer.IndexOf("foreach (var hook in hooks[false])", StringComparison.Ordinal);
+            Assert.True(guardLoop >= 0 && otherLoop > guardLoop);
+            Assert.Contains("typeof(Patch_SaveGuard_ApiPlayEnd)", resultPatches);
+            Assert.Contains("typeof(Patch_SaveGuard_SavePlayRecord)", resultPatches);
         }
 
         private sealed class TempSongFolder : IDisposable

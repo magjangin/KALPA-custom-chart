@@ -75,7 +75,7 @@ def make_song(folder):
 
 def compare(path, want):
     """판정된 노트를 (시각, 레인)으로 모아 견준다."""
-    rows = [tuple(map(int, line.split())) for line in path.read_text().splitlines()]
+    rows = [tuple(map(int, line.split())) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
     errors, missing, rest = [], [], {(ms, lane) for lane, ms, _ in rows}
     for ms, lane in want:
         near = min((s for s in rest if s[1] == lane), key=lambda s: abs(s[0] - ms), default=None)
@@ -105,7 +105,7 @@ def main():
     try:
         want, _ = make_song(folder)
         text = re.sub(r'(?mi)^[ \t]*SmokeTest[ \t]*=.*\n?', '', saved[config].decode('utf-8-sig')).rstrip()
-        config.write_bytes((text + '\r\nSmokeTest=1\r\n').encode())  # 옛 판의 설정 파일에는 이 줄이 없다
+        config.write_bytes((text + '\r\nSmokeTest=1\r\n').encode('utf-8'))  # 옛 판의 설정 파일에는 이 줄이 없다
         if a.dll:
             shutil.copy2(a.dll, GAME / 'Mods' / MOD_DLL)
         notes.unlink(missing_ok=True)

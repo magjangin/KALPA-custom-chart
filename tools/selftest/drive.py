@@ -30,10 +30,15 @@ def log():
         return ''
 
 
+def read_pid():
+    with open(PID, encoding='utf-8') as f:
+        return f.read().strip()
+
+
 def alive():
     if not os.path.exists(PID):
         return False
-    pid = open(PID).read().strip()
+    pid = read_pid()
     out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/FI', 'IMAGENAME eq KALPA CosmicSymphony.exe', '/NH'],
                          capture_output=True, text=True, errors='replace').stdout
     return pid in out
@@ -142,7 +147,7 @@ def shot(name):
     g.SelectObject.argtypes = [vp, vp]
     u.PrintWindow.argtypes, u.ReleaseDC.argtypes = [w.HWND, vp, w.UINT], [w.HWND, vp]
     g.GetDIBits.argtypes = [vp, vp, w.UINT, w.UINT, vp, vp, w.UINT]
-    pid, found = int(open(PID).read()), []
+    pid, found = int(read_pid()), []
 
     @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
     def each(h, _):

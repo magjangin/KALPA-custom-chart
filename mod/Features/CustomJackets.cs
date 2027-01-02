@@ -42,6 +42,7 @@ namespace KalpaCustomChartMod.Features
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
                 return null;
 
+            Texture2D tex = null;
             try
             {
                 byte[] bytes;
@@ -52,7 +53,7 @@ namespace KalpaCustomChartMod.Features
                     bytes = ms.ToArray();
                 }
 
-                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 if (!UnityEngine.Il2CppImageConversionManager.LoadImage(tex, bytes, false))
                 {
                     UnityEngine.Object.Destroy(tex);
@@ -71,6 +72,7 @@ namespace KalpaCustomChartMod.Features
             }
             catch (Exception ex)
             {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
                 MelonLogger.Warning($"[CustomJackets] Failed to load '{path}': {ex.Message}");
                 return null;
             }
@@ -78,21 +80,31 @@ namespace KalpaCustomChartMod.Features
 
         private static Sprite CreatePlaceholderSprite()
         {
-            var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
-            var col = new Color(0.14f, 0.22f, 0.36f, 1f);
-            for (int y = 0; y < 4; y++)
-                for (int x = 0; x < 4; x++)
-                    tex.SetPixel(x, y, col);
-            tex.Apply();
-            tex.hideFlags = HideFlags.HideAndDontSave;
-            var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
-            if (sp == null)
+            Texture2D tex = null;
+            try
             {
-                UnityEngine.Object.Destroy(tex);
+                tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                var col = new Color(0.14f, 0.22f, 0.36f, 1f);
+                for (int y = 0; y < 4; y++)
+                    for (int x = 0; x < 4; x++)
+                        tex.SetPixel(x, y, col);
+                tex.Apply();
+                tex.hideFlags = HideFlags.HideAndDontSave;
+                var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
+                if (sp == null)
+                {
+                    UnityEngine.Object.Destroy(tex);
+                    return null;
+                }
+                sp.hideFlags = HideFlags.HideAndDontSave;
+                return sp;
+            }
+            catch (Exception ex)
+            {
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+                MelonLogger.Warning($"[CustomJackets] Failed to create placeholder sprite: {ex.Message}");
                 return null;
             }
-            sp.hideFlags = HideFlags.HideAndDontSave;
-            return sp;
         }
 
         [HarmonyPatch(typeof(TrackCoverManager), nameof(TrackCoverManager.IsTrackCoverLoaded))]
