@@ -12,7 +12,9 @@ namespace KalpaCustomChartMod.Features
         public static bool IsPlaying { get; set; }
         public static int LaneCount { get; set; } = 5;
         public static readonly bool[] LanePressed = new bool[8];
+        private static readonly float[] DefaultRangeMs = { 42f, 84f, 126f, 170f };
         public static readonly float[] RangeMs = { 42f, 84f, 126f, 170f };
+        private static readonly System.Collections.Generic.List<float> RangeBuffer = new(8);
         public static ControlIngameNotePanelLogic ActivePanelLogic { get; set; }
 
         /// <summary>True while the pause menu or the game over screen is up.</summary>
@@ -55,21 +57,22 @@ namespace KalpaCustomChartMod.Features
 
         public static void UpdateRangesFromConfig(IngameLogicConfig config)
         {
+            Array.Copy(DefaultRangeMs, RangeMs, DefaultRangeMs.Length);
             if (config?.gradeConfigs == null || config.gradeConfigs.Length == 0)
                 return;
 
-            var list = new System.Collections.Generic.List<float>();
+            RangeBuffer.Clear();
             for (int i = 0; i < config.gradeConfigs.Length; i++)
             {
                 var g = config.gradeConfigs[i];
                 if (g != null && g.RangeTimeMilliseconds > 0)
-                    list.Add(g.RangeTimeMilliseconds);
+                    RangeBuffer.Add(g.RangeTimeMilliseconds);
             }
-            if (list.Count == 0) return;
-            list.Sort();
+            if (RangeBuffer.Count == 0) return;
+            RangeBuffer.Sort();
 
             for (int i = 0; i < RangeMs.Length; i++)
-                RangeMs[i] = i < list.Count ? list[i] : list[list.Count - 1];
+                RangeMs[i] = i < RangeBuffer.Count ? RangeBuffer[i] : RangeBuffer[RangeBuffer.Count - 1];
         }
     }
 }

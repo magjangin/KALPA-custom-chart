@@ -4,7 +4,7 @@
 
 - 대상 게임: `H:\steam\steamapps\common\KALPA CosmicSymphony\KALPA CosmicSymphony.exe`
 - Unity 버전: `6000.3.29f1` (IL2CPP, global-metadata v39)
-- 모드 로더: MelonLoader 0.7.3 (`Il2CppAssemblies` 124개 생성 완료)
+- 모드 로더: MelonLoader 0.7.5 (2027-01-02 실기 로그 기준, 이전 0.7.3, `Il2CppAssemblies` 124개 생성 완료)
 
 ## 단계별 진행
 - [완료] 1. IL2CPP 메타데이터 덤프 — `il2cpp_dump/` + `MelonLoader/Il2CppAssemblies/` (124개)
@@ -18,3 +18,4 @@
 - [완료] 9. v1.3.0 커스텀 곡 마라톤(`CustomMarathon`) & 커스텀 노트 스킨(`CustomNoteSkin`) 구현, `ConfigVersion=4` 마이그레이션, 빌드(경고 0/오류 0) 및 단위 테스트 11/11 통과 (인게임 실기 확인 대기)
 - [완료] 10. 서든·히든·페이드를 판정선까지의 실제 거리로 계산하도록 수정(누르는 롱노트 포함)하고 v1.3.0과 합쳐 배포, 단위 테스트 17/17 통과 (인게임 실기 확인 대기)
 - [완료] 11. v1.3.1 `NoteSway`·`NoteSpeedChaos`를 매 프레임 판정선까지의 거리로 계산하도록 수정(롱노트 길이·노트가 나오는 거리 포함), 단위 테스트 26/26 통과 (인게임 실기 확인 대기)
+- [완료] 12. v1.8.2~v1.8.3 안정성·리팩토링 10회차 풀코스(2차) — `CustomCinema`/`Overlay`/`JudgmentBar`/`KeyViewer`/`PlayState`/`CustomJackets`/`NoteEffects`/`CustomNoteSkin`/`BarLines`/`HwaScanner`/`ModConfig`/`SoundSettingsCheck`/`CustomTrackRegistry` 방어·캐시·헬퍼 정리 및 `BmsControlFlowTests.cs` 등 단위 테스트 100/100 통과 (오프라인 검증, 실기 미실시)

@@ -69,15 +69,18 @@ namespace KalpaCustomChartMod.Features
 
             try
             {
-                bool isShortHeadAvailable = ResolveHeadSprite(isOdd: true) != null || ResolveHeadSprite(isOdd: false) != null;
-                if (!isShortHeadAvailable && ResolveBodySprite() == null && ResolveTailSprite() == null)
+                Sprite oddHead = ResolveHeadSprite(isOdd: true);
+                Sprite evenHead = ResolveHeadSprite(isOdd: false);
+                Sprite body = ResolveBodySprite();
+                Sprite tail = ResolveTailSprite();
+                if (oddHead == null && evenHead == null && body == null && tail == null)
                     return;
 
-                ApplyToPage(note.PageShortNote, isLong: false);
-                ApplyToPage(note.PageShortNoteMiss, isLong: false);
-                ApplyToPage(note.PageLongNote, isLong: true);
-                ApplyToPage(note.PageLongNotePress, isLong: true);
-                ApplyToPage(note.PageLongNoteMiss, isLong: true);
+                ApplyToPage(note.PageShortNote, isLong: false, oddHead, evenHead, body, tail);
+                ApplyToPage(note.PageShortNoteMiss, isLong: false, oddHead, evenHead, body, tail);
+                ApplyToPage(note.PageLongNote, isLong: true, oddHead, evenHead, body, tail);
+                ApplyToPage(note.PageLongNotePress, isLong: true, oddHead, evenHead, body, tail);
+                ApplyToPage(note.PageLongNoteMiss, isLong: true, oddHead, evenHead, body, tail);
             }
             catch (Exception ex)
             {
@@ -86,23 +89,19 @@ namespace KalpaCustomChartMod.Features
             }
         }
 
-        private static void ApplyToPage(ControlIngameNotePage page, bool isLong)
+        private static void ApplyToPage(ControlIngameNotePage page, bool isLong, Sprite oddHead, Sprite evenHead, Sprite body, Sprite tail)
         {
             if (page == null) return;
-            ApplyToSide(page.Odd, isOdd: true, isLong: isLong);
-            ApplyToSide(page.Even, isOdd: false, isLong: isLong);
+            ApplyToSide(page.Odd, isOdd: true, isLong: isLong, head: oddHead, body: body ?? oddHead, tail: tail ?? oddHead);
+            ApplyToSide(page.Even, isOdd: false, isLong: isLong, head: evenHead, body: body ?? evenHead, tail: tail ?? evenHead);
         }
 
-        private static void ApplyToSide(GameObject sideRoot, bool isOdd, bool isLong)
+        private static void ApplyToSide(GameObject sideRoot, bool isOdd, bool isLong, Sprite head, Sprite body, Sprite tail)
         {
             if (sideRoot == null) return;
 
             var images = sideRoot.GetComponentsInChildren<Image>(true);
             if (images == null || images.Length == 0) return;
-
-            Sprite head = ResolveHeadSprite(isOdd);
-            Sprite body = ResolveBodySprite() ?? head;
-            Sprite tail = ResolveTailSprite() ?? head;
 
             for (int i = 0; i < images.Length; i++)
             {
@@ -202,8 +201,10 @@ namespace KalpaCustomChartMod.Features
             {
                 byte[] bytes;
                 using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                using (var ms = new MemoryStream())
                 {
+                    if (fs.Length == 0)
+                        return null;
+                    using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
                     fs.CopyTo(ms);
                     bytes = ms.ToArray();
                 }
@@ -262,6 +263,7 @@ namespace KalpaCustomChartMod.Features
             try
             {
                 var files = new DirectoryInfo(FolderPath).GetFiles("*.png", SearchOption.TopDirectoryOnly);
+                Array.Sort(files, (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
                 long hash = 17;
                 for (int i = 0; i < files.Length; i++)
                 {

@@ -28,7 +28,7 @@ namespace KalpaCustomChartMod.Features
             public int BufferIndex;
         }
 
-        public static List<Line> Compare(Values v) => new()
+        public static List<Line> Compare(Values v) => v == null ? new List<Line>() : new()
         {
             Volume("마스터 볼륨", v.Master),
             Volume("시스템 BGM 볼륨", v.SystemBgm),
@@ -41,11 +41,13 @@ namespace KalpaCustomChartMod.Features
         };
 
         /// <summary>Every current value on one line.</summary>
-        public static string Describe(List<Line> lines) => "현재 설정: " + string.Join(", ", lines.Select(l => $"{l.Name} {l.Current}"));
+        public static string Describe(List<Line> lines)
+            => lines == null || lines.Count == 0 ? "현재 설정: (없음)" : "현재 설정: " + string.Join(", ", lines.Select(l => $"{l.Name} {l.Current}"));
 
         /// <summary>What to change to match the recommendation, or null when everything already matches.</summary>
         public static string Request(List<Line> lines)
         {
+            if (lines == null || lines.Count == 0) return null;
             var different = lines.Where(l => !l.IsRecommended).Select(l => $"{l.Name} {l.Current} → {l.Recommended}").ToList();
             return different.Count == 0 ? null : "추천 설정이 아닙니다. Settings → SOUND에서 바꿔 주세요: " + string.Join(", ", different);
         }

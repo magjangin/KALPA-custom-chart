@@ -43,14 +43,20 @@ namespace KalpaCustomChartMod
             {
                 if (Overlay.Begin())
                 {
-                    if (drawPlay)
+                    try
                     {
-                        JudgmentBar.Draw(Time.time);
-                        KeyViewer.Draw();
+                        if (drawPlay)
+                        {
+                            JudgmentBar.Draw(Time.time);
+                            KeyViewer.Draw();
+                        }
+                        if (drawMarathon)
+                            CustomMarathon.Draw(Time.time);
                     }
-                    if (drawMarathon)
-                        CustomMarathon.Draw(Time.time);
-                    Overlay.End();
+                    finally
+                    {
+                        Overlay.End();
+                    }
                 }
             }
             else

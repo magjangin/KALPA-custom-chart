@@ -180,6 +180,76 @@ namespace KalpaCustomChartMod.Tests
             Assert.Equal("曲名", SongTextReader.Decode(utf32Le));
         }
 
+        [Fact]
+        public void BarLines_HandlesNullEmptyTemposAndNonFiniteBpm()
+        {
+            Assert.Empty(BarLines.Build(null, null, 1000));
+            Assert.Empty(BarLines.Build(new CustomChartData(), Array.Empty<CustomBpmChange>(), 1000));
+
+            var chart = new CustomChartData { BarTimesMs = new List<int> { 0, 500 } };
+            var badTempos = new List<CustomBpmChange> { new() { TimeMs = 0, Bpm = double.NaN, Beat = 4 } };
+            var bars = BarLines.Build(chart, badTempos, 2000);
+            Assert.Equal(new[] { 0 }, bars);
+
+            Assert.Empty(BarLines.Build(new CustomChartData(), new[] { new CustomBpmChange { TimeMs = 0, Bpm = 0 } }, 2000));
+        }
+
+        [Fact]
+        public void HwaScanner_HandlesWhitespaceRootAndInvalidAudioPath()
+        {
+            Assert.Empty(HwaScanner.Scan(""));
+            Assert.Empty(HwaScanner.Scan("   "));
+
+            using var dir = System.IO.Directory.CreateTempSubdirectory("kalpa-audio-edge-").FullName is string root
+                ? new DisposableDir(root)
+                : null;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir.Path, "chart.bms"), "#BPM 120\n#AUDIO bad\0name.ogg\n#00011:01\n");
+
+            var song = HwaScanner.ScanSongFolder(dir.Path, -1);
+            Assert.NotNull(song);
+            Assert.Equal("", song.AudioPath);
+        }
+
+        [Fact]
+        public void SoundSettingsCheck_HandlesNullInputsSafely()
+        {
+            Assert.Empty(SoundSettingsCheck.Compare(null));
+            Assert.Equal("현재 설정: (없음)", SoundSettingsCheck.Describe(null));
+            Assert.Null(SoundSettingsCheck.Request(null));
+            Assert.Null(SoundSettingsCheck.Request(new List<SoundSettingsCheck.Line>()));
+        }
+
+        [Fact]
+        public void NoteCoverMath_HandlesNonFiniteAndBoundaryInputs()
+        {
+            Assert.Equal(1f, NoteCoverMath.ComputeAlpha(float.NaN, 1000f, 30f, 30f, 10f, true, 100f, 20f, true, 20f, 20f));
+            Assert.Equal(1f, NoteCoverMath.ComputeAlpha(500f, 0f, 30f, 30f, 10f, true, 100f, 20f, true, 20f, 20f));
+            Assert.Equal(0f, NoteCoverMath.ComputeSwayOffset(float.NaN, 1f, 0, 20f, 1f, true, 0.4f));
+            Assert.Equal(-1000, NoteCoverMath.WidenSpawnOffset(-1000, 0f));
+            Assert.Equal(-1000, NoteCoverMath.WidenSpawnOffset(-1000, float.NaN));
+            Assert.Equal(1.2f, NoteCoverMath.ComputeChaosMultiplier(99, 1.2f, 0.8f), 3);
+        }
+
+        [Fact]
+        public void ModConfigParser_TryParseRgba_RejectsNonFiniteAndInvalidCounts()
+        {
+            Assert.False(ModConfigParser.TryParseRgba("", out _));
+            Assert.False(ModConfigParser.TryParseRgba("NaN,0,0", out _));
+            Assert.False(ModConfigParser.TryParseRgba("1,2", out _));
+            Assert.False(ModConfigParser.TryParseRgba("1,2,3,4,5", out _));
+        }
+
+        private sealed class DisposableDir : IDisposable
+        {
+            public string Path { get; }
+            public DisposableDir(string path) => Path = path;
+            public void Dispose()
+            {
+                if (System.IO.Directory.Exists(Path))
+                    System.IO.Directory.Delete(Path, recursive: true);
+            }
+        }
+
         private static byte[] Concat(byte[] a, byte[] b)
         {
             var result = new byte[a.Length + b.Length];

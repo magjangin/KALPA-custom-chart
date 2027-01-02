@@ -46,6 +46,7 @@ namespace KalpaCustomChartMod.Features
             ByMapFile.Clear();
             InjectedTracks.Clear();
             InjectedMapsByTrack.Clear();
+            CustomJackets.ClearCache();
 
             for (int i = 0; i < Songs.Count; i++)
             {
@@ -115,6 +116,7 @@ namespace KalpaCustomChartMod.Features
 
         public static List<Track> CreateCustomTracks()
         {
+            InjectedTracks.Clear();
             var list = new List<Track>(Songs.Count);
             for (int i = 0; i < Songs.Count; i++)
             {

@@ -132,10 +132,20 @@ namespace KalpaCustomChartMod.Features
             try
             {
                 var layer = _rootObj.transform;
-                layer.SetAsLastSibling();
-                var frame = layer.parent?.Find("RECT.panelBack");
+                var parent = layer.parent;
+                var frame = parent?.Find("RECT.panelBack");
                 if (frame != null)
+                {
+                    int target = frame.GetSiblingIndex();
+                    if (layer.GetSiblingIndex() == target - 1)
+                        return;
+                    layer.SetAsLastSibling();
                     layer.SetSiblingIndex(frame.GetSiblingIndex());
+                }
+                else if (parent != null && layer.GetSiblingIndex() != parent.childCount - 1)
+                {
+                    layer.SetAsLastSibling();
+                }
             }
             catch (Exception ex)
             {
@@ -257,6 +267,7 @@ namespace KalpaCustomChartMod.Features
                 if (!_prepared)
                 {
                     _prepared = true;
+                    _lastSyncRealtime = -10f;
                     if (ModConfig.DebugLog)
                         MelonLogger.Msg($"[CustomCinema] Video prepared ({_player.width}x{_player.height}, {_player.length:F2}s): '{Path.GetFileName(_activeVideoPath)}'.");
                 }
@@ -302,6 +313,7 @@ namespace KalpaCustomChartMod.Features
             _prepared = false;
             _playRequested = false;
             _isPaused = false;
+            _lastSyncRealtime = -10f;
             _activeVideoPath = "";
 
             if (_player != null)
@@ -326,6 +338,7 @@ namespace KalpaCustomChartMod.Features
 
             if (_rootObj != null)
             {
+                try { _rootObj.SetActive(false); } catch { }
                 try { UnityEngine.Object.Destroy(_rootObj); } catch { }
                 _rootObj = null;
             }

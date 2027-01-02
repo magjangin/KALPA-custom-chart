@@ -19,6 +19,7 @@ namespace KalpaCustomChartMod.Features
         private static readonly string[] AltActionNames = { "Lane0", "Lane1", "Lane2", "Lane3", "Lane4" };
         private static readonly string[] Labels = new string[8];
         private static bool _bound;
+        private static int _boundLanes;
         private static int _bindAttempts;
         private static int _frame;
 
@@ -30,6 +31,7 @@ namespace KalpaCustomChartMod.Features
         public static void ResetBindings()
         {
             _bound = false;
+            _boundLanes = 0;
             _bindAttempts = 0;
             _frame = 0;
             Array.Clear(Labels, 0, Labels.Length);
@@ -41,6 +43,8 @@ namespace KalpaCustomChartMod.Features
                 return;
 
             int lanes = Math.Clamp(PlayState.LaneCount, 4, 5);
+            if (_boundLanes != lanes)
+                ResetBindings();
             if (!_bound && _frame++ % 10 == 0)
                 TryBindLabels(lanes);
 
@@ -72,6 +76,7 @@ namespace KalpaCustomChartMod.Features
 
         private static void TryBindLabels(int lanes)
         {
+            _boundLanes = lanes;
             try
             {
                 var playerInput = PlayState.ActivePanelLogic?.PlayerInput;
@@ -81,7 +86,7 @@ namespace KalpaCustomChartMod.Features
                     string[] candidateNames = lanes == 4 ? ActionNames4K : ActionNames5K;
 
                     int found = 0;
-                    for (int i = 0; i < lanes; i++)
+                    for (int i = 0; i < lanes && i < candidateNames.Length && i < AltActionNames.Length && i < Labels.Length; i++)
                     {
                         InputAction act = asset.FindAction(candidateNames[i], false) ?? asset.FindAction(AltActionNames[i], false);
                         if (act != null)
@@ -118,7 +123,7 @@ namespace KalpaCustomChartMod.Features
         private static void ApplyDefaultLabels(int lanes)
         {
             string[] defaults = lanes == 4 ? Default4K : Default5K;
-            for (int i = 0; i < defaults.Length; i++)
+            for (int i = 0; i < defaults.Length && i < Labels.Length; i++)
                 if (string.IsNullOrEmpty(Labels[i])) Labels[i] = defaults[i];
         }
 
