@@ -37,6 +37,18 @@ namespace KalpaCustomChartMod.Features
             return sprite;
         }
 
+        public static void ClearCache()
+        {
+            foreach (var sp in Cache.Values)
+            {
+                if (sp == null) continue;
+                var tex = sp.texture;
+                UnityEngine.Object.Destroy(sp);
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+            }
+            Cache.Clear();
+        }
+
         private static Sprite LoadFromFile(string path)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
@@ -47,8 +59,10 @@ namespace KalpaCustomChartMod.Features
             {
                 byte[] bytes;
                 using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                using (var ms = new MemoryStream())
                 {
+                    if (fs.Length == 0)
+                        return null;
+                    using var ms = new MemoryStream((int)Math.Min(fs.Length, int.MaxValue));
                     fs.CopyTo(ms);
                     bytes = ms.ToArray();
                 }
@@ -60,14 +74,8 @@ namespace KalpaCustomChartMod.Features
                     return null;
                 }
 
-                tex.hideFlags = HideFlags.HideAndDontSave;
-                var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
-                if (sp == null)
-                {
-                    UnityEngine.Object.Destroy(tex);
-                    return null;
-                }
-                sp.hideFlags = HideFlags.HideAndDontSave;
+                var sp = CreateSpriteFromTexture(tex, tex.width, tex.height);
+                tex = null; // CreateSpriteFromTexture가 실패 시 텍스처를 직접 정리한다
                 return sp;
             }
             catch (Exception ex)
@@ -89,14 +97,8 @@ namespace KalpaCustomChartMod.Features
                     for (int x = 0; x < 4; x++)
                         tex.SetPixel(x, y, col);
                 tex.Apply();
-                tex.hideFlags = HideFlags.HideAndDontSave;
-                var sp = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
-                if (sp == null)
-                {
-                    UnityEngine.Object.Destroy(tex);
-                    return null;
-                }
-                sp.hideFlags = HideFlags.HideAndDontSave;
+                var sp = CreateSpriteFromTexture(tex, 4, 4);
+                tex = null;
                 return sp;
             }
             catch (Exception ex)
@@ -105,6 +107,19 @@ namespace KalpaCustomChartMod.Features
                 MelonLogger.Warning($"[CustomJackets] Failed to create placeholder sprite: {ex.Message}");
                 return null;
             }
+        }
+
+        private static Sprite CreateSpriteFromTexture(Texture2D tex, float width, float height)
+        {
+            tex.hideFlags = HideFlags.HideAndDontSave;
+            var sp = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+            if (sp == null)
+            {
+                UnityEngine.Object.Destroy(tex);
+                return null;
+            }
+            sp.hideFlags = HideFlags.HideAndDontSave;
+            return sp;
         }
 
         [HarmonyPatch(typeof(TrackCoverManager), nameof(TrackCoverManager.IsTrackCoverLoaded))]
