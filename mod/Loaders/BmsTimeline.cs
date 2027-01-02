@@ -23,6 +23,7 @@ namespace KalpaCustomChartMod.Loaders
         private readonly CustomChartData _chart;
         private readonly bool _isFourLane;
         private readonly bool _holdIdsByNumber;
+        private readonly Dictionary<string, HoldRole> _holdRoles;
         private readonly LongNotePairs _lanes;
         private int _unknownStops;
 
@@ -33,7 +34,8 @@ namespace KalpaCustomChartMod.Loaders
             _bms = bms;
             // sxtg2 형식의 4레인 배치: 16·11·12·13을 쓰고 14·15는 쓰지 않는다
             _isFourLane = bms.Channels.Contains("16") && !bms.Channels.Contains("14") && !bms.Channels.Contains("15");
-            _holdIdsByNumber = bms.IdWidth == 3 && !HasNamedHold(bms.Wavs);
+            _holdRoles = BuildHoldRoles(bms.Wavs);
+            _holdIdsByNumber = bms.IdWidth == 3 && _holdRoles.Count == 0;
             _chart = new CustomChartData
             {
                 Title = bms.Title,
@@ -163,14 +165,18 @@ namespace KalpaCustomChartMod.Loaders
         private HoldRole RoleOf(string id)
         {
             if (_holdIdsByNumber) return id switch { "002" => HoldRole.Start, "003" => HoldRole.End, _ => HoldRole.None };
-            return _bms.Wavs.TryGetValue(id, out string file) ? RoleOfFile(file) : HoldRole.None;
+            return _holdRoles.TryGetValue(id, out var role) ? role : HoldRole.None;
         }
 
-        private static bool HasNamedHold(Dictionary<string, string> wavs)
+        private static Dictionary<string, HoldRole> BuildHoldRoles(Dictionary<string, string> wavs)
         {
-            foreach (string file in wavs.Values)
-                if (RoleOfFile(file) != HoldRole.None) return true;
-            return false;
+            var roles = new Dictionary<string, HoldRole>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (id, file) in wavs)
+            {
+                var role = RoleOfFile(file);
+                if (role != HoldRole.None) roles[id] = role;
+            }
+            return roles;
         }
 
         // 형제 모드(DEFLATE·PIU·STARGAZER·PLATiNA)와 같은 이름을 받는다. 바꿀 때 함께 고칠 것.
