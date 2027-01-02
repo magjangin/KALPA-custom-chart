@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.8.3] - 2027-01-02
+
+### 수정 / 안정성 강화
+- `CustomCinema`: `Cleanup()` 시 동기화 타이머(`_lastSyncRealtime`) 초기화 및 오브젝트 즉시 비활성화, 영상 준비 완료 시 첫 드리프트 보정 보장.
+- `Overlay` / `Core`: 스케일 `NaN`/비유한수 방어, `_whiteSprite` 누락 시 재시도 복구, `End()` 빈 프레임 `_anyVisible` 정리, `Core.OnUpdate`에서 `Overlay.End()` `finally` 보장.
+- `JudgmentBar`: 캐시에 남은 파괴된 스프라이트 재생성 복구, `CreateShapeSprite` 예외 시 `Texture2D` 누수 방지, `Reset()` 상태 완전 초기화, 비정상 판정 범위값(`NaN`/음수) 가드.
+- `KeyViewer` / `PlayState`: 레인 수 변경(4K↔5K) 시 자동 재바인딩 및 배열 경계 가드, `PlayState.UpdateRangesFromConfig` 기본 판정 범위 초기화 및 버퍼 재사용으로 할당 제거.
+- `NoteEffects` / `CustomNoteSkin`: `NoteEffects` 음수 레인 인덱스 및 `note.Note == null` 가드, `CustomNoteSkin` 빈 PNG 조기 반환·폴더 스탬프 파일명 정렬로 불필요한 재로딩 방지.
+- `BarLines` / `HwaScanner` / `ModConfig` / `SoundSettingsCheck`: null/빈 목록·비유한 BPM·비정상 오디오 경로 문자 방어, `ModConfig.Initialize` 메타데이터 캐시 초기화, `SoundSettingsCheck` null 안전 처리.
+
+### 리팩토링 / 성능
+- `CustomCinema.EnsureLayerOrder`: 이미 목표 형제 순서(`RECT.panelBack` 바로 뒤)일 때 불필요한 재배치 생략.
+- `Overlay`: `_whiteSprite` 생성 로직을 `EnsureWhiteSprite()` 헬퍼로 통합.
+- `CustomJackets`: 중복된 `Sprite.Create`·실패 정리 로직을 `CreateSpriteFromTexture` 헬퍼로 통합하고 `ClearCache()` 추가.
+- `CustomTrackRegistry`: `Rescan()` 시 `CustomJackets.ClearCache()` 연동 및 `CreateCustomTracks()` 재주입 전 `InjectedTracks` 초기화.
+- `CustomNoteSkin`: `ApplyToNote`에서 머리/몸통/꼬리 스프라이트를 1회만 조회해 페이지·면별 중복 조회 제거.
+
+### 테스트
+- `BmsControlFlowTests.cs` 신규 추가(무할당 패스스루, `#SETRANDOM`/`#ELSEIF`/`#ELSE`, `#SWITCH`/`#CASE`/`#SKIP`/`#DEF`, 중첩 분기, 미닫힘·고아 `#IF` 등 7건) 및 `LoaderEdgeCaseTests.cs` 경계 테스트 5건 추가(총 100/100 통과).
+
+### 검증
+- 오프라인 빌드·단위 테스트 검증(이번 회차 실기 게임 실행 점검은 미실시). Release 빌드 경고 0 / 오류 0, 단위 테스트 100/100 통과, `tools/selftest/*.py` 구문 검사 통과.
+
 ## [1.8.2] - 2027-01-02
 
 ### 수정 / 안정성 강화
