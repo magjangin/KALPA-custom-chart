@@ -2,7 +2,7 @@
 
 > このドキュメントは韓国語版の翻訳です。
 
-# KALPA Custom Chart Mod v1.8.0 使用ガイド
+# KALPA Custom Chart Mod v1.8.1 使用ガイド
 
 ## 1. 基本的な使い方
 

@@ -14,7 +14,8 @@ namespace KalpaCustomChartMod.Loaders
         internal readonly record struct BmsObject(int Measure, double Fraction, string Channel, string Value);
 
         private static readonly string[] LineSeparators = { "\r\n", "\n", "\r" };
-        private static readonly char[] Blanks = { ' ', '\t' };
+        /// <summary>이름과 값 사이의 빈칸. 일본어·한국어 입력 상태에서 들어가는 전각 공백과, 웹에서 복사할 때 딸려 오는 줄바꿈 없는 공백도 빈칸이다.</summary>
+        private static readonly char[] Blanks = { ' ', '\t', '\u3000', '\u00A0' };
         private const double MaxStopValue = 192 * 10000; // 4/4 마디 1만 개. 잘못 적은 값 하나가 곡 전체를 밀어내지 않게 한다
 
         public string Title { get; private set; } = "";
@@ -181,6 +182,6 @@ namespace KalpaCustomChartMod.Loaders
             => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value) && value > 0;
 
         private static string RemoveBlanks(string text)
-            => text.IndexOfAny(Blanks) < 0 ? text : text.Replace(" ", "").Replace("\t", "");
+            => text.IndexOfAny(Blanks) < 0 ? text : string.Concat(text.Split(Blanks));
     }
 }
