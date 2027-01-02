@@ -12,7 +12,7 @@ namespace KalpaCustomChartMod
 {
     public class Core : MelonMod
     {
-        internal const string Version = "1.8.1"; // csproj의 Version과 같아야 한다(시험이 확인)
+        internal const string Version = "1.8.2"; // csproj의 Version과 같아야 한다(시험이 확인)
 
         private bool _ready;
 

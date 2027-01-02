@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.8.2] - 2027-01-02
 
 ### 수정 / 안정성 강화
 - `CustomAudioManager`: 일시정지 해제(`PlayBgm(true)`) 시 같은 프레임 오디오 상태 캐시 무효화, `PlayBgm`/`PlayPreview`에서 `setVolume` 예외 발생 시 FMOD 채널·사운드 핸들 누수 방지.
